@@ -5,6 +5,7 @@ import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
 import { AuthProvider } from "../lib/auth-context";
 import { CartProvider } from "../lib/cart-context";
+import { FavoritesProvider } from "../lib/favorites-context";
 import { LEGAL_CONFIG } from "../config/legal";
 import { resolvePublicSiteUrl } from "../lib/site-url";
 
@@ -83,11 +84,13 @@ export default function RootLayout({
     <html lang="ru" className={`${playfair.variable} ${inter.variable}`}>
       <body className="antialiased flex flex-col min-h-screen text-brand-graphite bg-white selection:bg-brand-ivory selection:text-brand-chocolate">
         <AuthProvider>
-          <CartProvider>
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </CartProvider>
+          <FavoritesProvider>
+            <CartProvider>
+              <Navbar />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </CartProvider>
+          </FavoritesProvider>
         </AuthProvider>
       </body>
     </html>

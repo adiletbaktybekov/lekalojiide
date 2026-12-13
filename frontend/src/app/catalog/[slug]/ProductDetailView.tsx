@@ -6,6 +6,7 @@ import { Product, ProductVariant } from "../../../types";
 import { api } from "../../../lib/api";
 import { useCart } from "../../../lib/cart-context";
 import { useAuth } from "../../../lib/auth-context";
+import { useFavorites } from "../../../lib/favorites-context";
 import { Button } from "../../../components/ui/Button";
 import { TrustGuaranteeStrip } from "../../../components/shared/TrustGuaranteeStrip";
 import { DifficultyBadge } from "../../../components/ui/Badge";
@@ -33,6 +34,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   ArrowRight,
+  Heart,
   Info,
   Box,
   RotateCcw,
@@ -146,6 +148,7 @@ export default function ProductDetailView({
 }: ProductDetailViewProps) {
   const { user } = useAuth();
   const { addItem, isLoading: cartLoading } = useCart();
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   const [product, setProduct] = useState<Product | null>(initialProduct);
   const [loading, setLoading] = useState<boolean>(!initialProduct && !initialError);
@@ -1296,6 +1299,29 @@ export default function ProductDetailView({
                 </Button>
                   );
                 })()}
+
+                <button
+                  type="button"
+                  data-testid="product-detail-favorite-toggle"
+                  onClick={() => toggleFavorite(product)}
+                  aria-pressed={isFavorite(product.id)}
+                  className={`w-full py-2.5 px-4 rounded-md border text-xs font-medium flex items-center justify-center gap-2 transition-all ${
+                    isFavorite(product.id)
+                      ? "bg-rose-50/70 border-brand-rose/50 text-brand-chocolate"
+                      : "bg-white border-[#DFD8CE] text-[#5C4F47] hover:border-brand-chocolate hover:text-brand-chocolate"
+                  }`}
+                >
+                  <Heart
+                    className={`w-4 h-4 ${
+                      isFavorite(product.id)
+                        ? "fill-brand-rose text-brand-rose"
+                        : "text-brand-rose stroke-[1.7]"
+                    }`}
+                  />
+                  <span>
+                    {isFavorite(product.id) ? "В избранном (удалить)" : "Сохранить в избранное"}
+                  </span>
+                </button>
               </div>
             </div>
 

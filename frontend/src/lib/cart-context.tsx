@@ -12,6 +12,8 @@ interface CartContextType {
   itemsCount: number;
   totalAmountKgs: number;
   isLoading: boolean;
+  cartError: string | null;
+  clearCartError: () => void;
   addItem: (productVariantId: string | null, itemData?: Partial<CartItem>) => Promise<void>;
   removeItem: (itemId: string) => Promise<void>;
   updateItemVariant: (itemId: string, newVariantId: string) => Promise<void>;
@@ -63,7 +65,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const { user, token, isLoading: authLoading } = useAuth();
   const [cart, setCart] = useState<Cart | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [cartError, setCartError] = useState<string | null>(null);
   const cartSeqRef = useRef<number>(0);
+
+  const clearCartError = useCallback(() => setCartError(null), []);
 
   // Load server cart (race-safe across account switches and logout)
   const fetchServerCart = useCallback(async () => {
@@ -72,6 +77,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
     try {
       setIsLoading(true);
+      setCartError(null);
       const res = await api.get<{ success: boolean; data: Cart }>("/api/v1/cart", { token });
       if (seq !== cartSeqRef.current) return;
       if (res.success && res.data) {
@@ -86,6 +92,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       // Keep real 5xx, 403, and network errors visible
       console.error("Failed to load user cart:", err);
+      setCartError(err?.message || "Не удалось загрузить корзину. Попробуйте обновить страницу.");
     } finally {
       if (seq === cartSeqRef.current) {
         setIsLoading(false);
@@ -290,6 +297,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         itemsCount,
         totalAmountKgs,
         isLoading,
+        cartError,
+        clearCartError,
         addItem,
         removeItem,
         updateItemVariant,

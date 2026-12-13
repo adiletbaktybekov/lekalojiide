@@ -16,9 +16,11 @@ import {
   Scissors,
   Ruler,
   ChevronDown,
+  Heart,
 } from "lucide-react";
 import { useAuth } from "../../lib/auth-context";
 import { useCart } from "../../lib/cart-context";
+import { useFavorites } from "../../lib/favorites-context";
 import { Logo } from "../ui/Logo";
 
 export function Navbar() {
@@ -26,6 +28,7 @@ export function Navbar() {
   const router = useRouter();
   const { user, logout } = useAuth();
   const { itemsCount } = useCart();
+  const { favoritesCount } = useFavorites();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -194,6 +197,29 @@ export function Navbar() {
                 </button>
               )}
             </div>
+
+            {/* Favorites */}
+            <Link
+              href="/favorites"
+              data-testid="nav-favorites"
+              className={`relative min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors rounded-full hover:bg-[#FAF8F5] ${
+                pathname === "/favorites"
+                  ? "text-brand-rose bg-[#FAF8F5]"
+                  : "text-brand-graphite/80 hover:text-brand-chocolate"
+              }`}
+              aria-label="Избранное"
+              title="Избранное"
+            >
+              <Heart className={`w-[18px] h-[18px] ${favoritesCount > 0 ? "text-brand-rose fill-brand-rose/15 stroke-[1.7]" : "stroke-[1.6]"}`} />
+              {favoritesCount > 0 && (
+                <span
+                  data-testid="nav-favorites-count"
+                  className="absolute top-1.5 right-1.5 flex items-center justify-center min-w-[17px] h-[17px] px-1 text-[10px] font-semibold text-white bg-brand-rose rounded-full shadow-xs"
+                >
+                  {favoritesCount}
+                </span>
+              )}
+            </Link>
 
             {/* Cart */}
             <Link
@@ -383,6 +409,20 @@ export function Navbar() {
                 </Link>
               );
             })}
+
+            <Link
+              href="/favorites"
+              data-testid="nav-mobile-favorites"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-between text-sm text-brand-graphite/90 py-2.5 px-2 rounded-md hover:bg-[#FAF8F5]"
+            >
+              <span>Избранное</span>
+              {favoritesCount > 0 && (
+                <span className="px-2 py-0.5 text-xs font-medium text-white bg-brand-rose rounded-full">
+                  {favoritesCount}
+                </span>
+              )}
+            </Link>
 
             <Link
               href="/cart"

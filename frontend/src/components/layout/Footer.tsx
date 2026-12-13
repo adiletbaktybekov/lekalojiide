@@ -126,6 +126,11 @@ export function Footer() {
             </h5>
             <ul className="space-y-2 text-[13px] text-brand-graphite/80">
               <li>
+                <Link href="/favorites" className="hover:text-brand-chocolate transition-colors">
+                  Избранные выкройки
+                </Link>
+              </li>
+              <li>
                 <Link href="/cabinet" className="hover:text-brand-chocolate transition-colors">
                   Личный кабинет
                 </Link>

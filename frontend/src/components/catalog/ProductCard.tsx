@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Product } from "../../types";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Heart } from "lucide-react";
+import { useFavorites } from "../../lib/favorites-context";
 
 interface ProductCardProps {
   product: Product;
@@ -49,6 +50,8 @@ function resolveProductImageCandidates(product: Product): string[] {
 }
 
 export function ProductCard({ product, priority = false }: ProductCardProps) {
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const liked = isFavorite(product.id);
   const imageCandidates = useMemo(() => resolveProductImageCandidates(product), [product]);
   const imageStateKey = `${product.id}::${imageCandidates.join("|")}`;
   const [imageState, setImageState] = useState<{ key: string; index: number }>({
@@ -129,6 +132,26 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             </span>
           </div>
         )}
+
+        {/* Top-right favorite toggle button */}
+        <button
+          type="button"
+          data-testid={`favorite-toggle-${product.slug}`}
+          aria-label={liked ? "Удалить из избранного" : "Добавить в избранное"}
+          aria-pressed={liked}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleFavorite(product);
+          }}
+          className={`absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-xs border transition-all ${
+            liked
+              ? "bg-white text-brand-rose border-brand-rose/40 shadow-xs"
+              : "bg-white/90 text-brand-graphite/75 border-[#EAE4DC] hover:text-brand-rose hover:border-brand-rose/40"
+          }`}
+        >
+          <Heart className={`w-4 h-4 ${liked ? "fill-brand-rose text-brand-rose" : "stroke-[1.7]"}`} />
+        </button>
 
         {/* Subtle hover quick-open pill */}
         <div className="absolute bottom-3 right-3 z-10 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 hidden sm:flex items-center space-x-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-[11px] font-medium text-brand-chocolate shadow-xs border border-[#EAE4DC]">
