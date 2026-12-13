@@ -130,7 +130,7 @@ export function Navbar() {
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-5 lg:space-x-7" aria-label="Основная навигация">
+          <nav className="hidden lg:flex items-center space-x-5 xl:space-x-7" aria-label="Основная навигация">
             {navLinks.map((link) => {
               const active = isLinkActive(link.href);
               return (
@@ -364,7 +364,7 @@ export function Navbar() {
               type="button"
               data-testid="nav-mobile-toggle"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-brand-graphite hover:text-brand-chocolate hover:bg-[#FAF8F5] rounded-full transition-colors"
+              className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-brand-graphite hover:text-brand-chocolate hover:bg-[#FAF8F5] rounded-full transition-colors"
               aria-label="Меню"
               aria-expanded={mobileMenuOpen}
             >
@@ -376,7 +376,7 @@ export function Navbar() {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-t border-[#EAE4DC] shadow-lg px-4 pt-4 pb-6 space-y-4">
+        <div className="lg:hidden bg-white border-t border-[#EAE4DC] shadow-lg px-4 pt-4 pb-6 space-y-4">
           {/* Mobile Search */}
           <form onSubmit={handleSearchSubmit} className="relative">
             <Search className="w-4 h-4 text-[#8C7E75] absolute left-3.5 top-1/2 -translate-y-1/2" />

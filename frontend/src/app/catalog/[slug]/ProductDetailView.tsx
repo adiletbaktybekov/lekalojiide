@@ -411,7 +411,7 @@ export default function ProductDetailView({
     if (product.images) {
       for (const img of product.images) {
         const url = typeof img === "string" ? img : img?.imageUrl;
-        if (url && !list.includes(url)) {
+        if (url && !isDeprecatedStorageUrl(url) && !list.includes(url)) {
           list.push(url);
         }
       }
