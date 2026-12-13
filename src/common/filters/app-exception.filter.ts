@@ -47,12 +47,11 @@ export class AppExceptionFilter implements ExceptionFilter {
     const isServerError = errorStatus >= 500;
 
     if (isServerError) {
-      console.error(
-        `[AppExceptionFilter] HTTP ${errorStatus} (${errorCode}):`,
-        exception instanceof Error ? exception.message : exception
-      );
+      const safeName = exception instanceof Error ? exception.name : "UnknownError";
+      console.error(`[AppExceptionFilter] HTTP ${errorStatus} (${safeName})`);
     }
 
+    // C-02: В production внутренние детали ORM/SQL/инфраструктуры не раскрываются клиенту
     const safeMessage =
       isServerError && isProd
         ? "Внутренняя ошибка сервера"
@@ -63,7 +62,6 @@ export class AppExceptionFilter implements ExceptionFilter {
     const safeCode = isServerError && isProd ? "INTERNAL_SERVER_ERROR" : errorCode;
 
     // Обработка непредвиденных серверных ошибок и системных исключений фреймворка
-    // В production внутренние детали ORM/SQL/инфраструктуры не раскрываются клиенту
     return reply.status(errorStatus).send({
       success: false,
       error: {

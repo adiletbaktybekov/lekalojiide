@@ -20,6 +20,12 @@ export const E2E_FIXTURE_SLUG_PREFIXES = [
   "task61-test-",
 ] as const;
 
+/**
+ * C-03: Известные некоммерческие/мусорные тестовые slug'и, созданные при ранней проверке.
+ * Исключаются из публичного каталога без удаления записей из БД (админка продолжает их видеть).
+ */
+export const KNOWN_NON_COMMERCIAL_TEST_SLUGS = ["sgsgesg"] as const;
+
 export const E2E_FIXTURE_CATEGORY_SLUG_PREFIXES = [
   "test-cat-e2e-",
   "fp-cat-",
@@ -83,6 +89,9 @@ export function isTestOrE2EProduct(product: {
   if (E2E_FIXTURE_SLUG_PREFIXES.some((prefix) => slug.startsWith(prefix))) {
     return true;
   }
+  if ((KNOWN_NON_COMMERCIAL_TEST_SLUGS as readonly string[]).includes(slug)) {
+    return true;
+  }
   if (E2E_FIXTURE_CATEGORY_SLUG_PREFIXES.some((prefix) => catSlug.startsWith(prefix))) {
     return true;
   }
@@ -98,7 +107,7 @@ export function isTestOrE2EProduct(product: {
 }
 
 /**
- * Prisma WHERE-условие исключения известных E2E-фикстур из публичной витрины каталога.
+ * Prisma WHERE-условие исключения известных E2E-фикстур и тестовых товаров из публичной витрины каталога.
  * Админ-панель (`isPublic = false`) продолжает видеть все записи для аудита и ручной очистки.
  */
 export function buildPublicCatalogTestExclusionWhere(): Prisma.ProductWhereInput {
@@ -106,6 +115,9 @@ export function buildPublicCatalogTestExclusionWhere(): Prisma.ProductWhereInput
     AND: [
       ...E2E_FIXTURE_SLUG_PREFIXES.map((prefix) => ({
         NOT: { slug: { startsWith: prefix } },
+      })),
+      ...KNOWN_NON_COMMERCIAL_TEST_SLUGS.map((slug) => ({
+        NOT: { slug: { equals: slug, mode: "insensitive" as const } },
       })),
       ...E2E_FIXTURE_CATEGORY_SLUG_PREFIXES.map((prefix) => ({
         NOT: { category: { slug: { startsWith: prefix } } },

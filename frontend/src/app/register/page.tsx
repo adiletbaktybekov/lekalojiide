@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "../../lib/auth-context";
@@ -20,7 +20,7 @@ function getSafeRedirectUrl(param: string | null): string {
   return "/cabinet";
 }
 
-export default function RegisterPage() {
+function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { register } = useAuth();
@@ -328,5 +328,21 @@ export default function RegisterPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="bg-[#FAF8F5] min-h-[75vh] flex items-center justify-center py-12 px-4">
+          <div className="max-w-md w-full bg-white p-8 border border-[#EAE4DC] rounded-xl text-center text-xs text-[#8C7E75]">
+            Загрузка формы регистрации...
+          </div>
+        </div>
+      }
+    >
+      <RegisterForm />
+    </Suspense>
   );
 }

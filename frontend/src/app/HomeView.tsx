@@ -6,6 +6,7 @@ import { Product } from "../types";
 import { api } from "../lib/api";
 import { ProductCard } from "../components/catalog/ProductCard";
 import { Button } from "../components/ui/Button";
+import { TrustGuaranteeStrip } from "../components/shared/TrustGuaranteeStrip";
 import {
   ArrowRight,
   Scissors,
@@ -201,7 +202,7 @@ export function HomeView({
         const [prodRes, homeRes] = await Promise.allSettled([
           hasInitialProducts
             ? Promise.resolve(null)
-            : api.get<{ success: boolean; data: Product[] }>("/api/v1/catalog/products?limit=24"),
+            : api.get<{ success: boolean; data: Product[] }>("/api/v1/catalog/products?limit=100"),
           initialHomepageConfig
             ? Promise.resolve(null)
             : api.get<{ success: boolean; data: HomepageConfigState }>("/api/v1/catalog/homepage"),
@@ -240,34 +241,30 @@ export function HomeView({
   const tabProducts = useMemo(() => {
     const list = products;
     if (activeTab === "dresses") {
-      return list
-        .filter((p) => {
-          const cat = (p.category as any)?.slug || (p.category as any)?.title || "";
-          return (
-            cat.toLowerCase().includes("plat") ||
-            p.title.toLowerCase().includes("платье") ||
-            p.title.toLowerCase().includes("сарафан")
-          );
-        })
-        .slice(0, 8);
+      return list.filter((p) => {
+        const cat = (p.category as any)?.slug || (p.category as any)?.title || "";
+        return (
+          cat.toLowerCase().includes("plat") ||
+          p.title.toLowerCase().includes("платье") ||
+          p.title.toLowerCase().includes("сарафан")
+        );
+      });
     }
     if (activeTab === "bottoms") {
-      return list
-        .filter((p) => {
-          const cat = (p.category as any)?.slug || (p.category as any)?.title || "";
-          return (
-            cat.toLowerCase().includes("yubk") ||
-            cat.toLowerCase().includes("bryuk") ||
-            p.title.toLowerCase().includes("юбк") ||
-            p.title.toLowerCase().includes("брюк")
-          );
-        })
-        .slice(0, 8);
+      return list.filter((p) => {
+        const cat = (p.category as any)?.slug || (p.category as any)?.title || "";
+        return (
+          cat.toLowerCase().includes("yubk") ||
+          cat.toLowerCase().includes("bryuk") ||
+          p.title.toLowerCase().includes("юбк") ||
+          p.title.toLowerCase().includes("брюк")
+        );
+      });
     }
     if (activeTab === "new") {
-      return list.filter((p) => p.isNew).slice(0, 8);
+      return list.filter((p) => p.isNew);
     }
-    return list.slice(0, 8);
+    return list;
   }, [products, activeTab]);
 
   // Featured hero product: only use homepageConfig.heroFeatured if its linked product actually exists;
@@ -657,8 +654,11 @@ export function HomeView({
         </div>
       </section>
 
+      {/* 5b. TRUST & QUALITY GUARANTEES */}
+      <TrustGuaranteeStrip variant="full" />
+
       {/* 6. BOTTOM EDITORIAL CTA */}
-      <section className="pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 bg-white">
+      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-white">
         <div className="max-w-7xl mx-auto bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-6 py-10 sm:px-12 sm:py-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="max-w-xl">
             <div className="inline-flex items-center space-x-2 text-xs text-brand-rose font-medium mb-2">

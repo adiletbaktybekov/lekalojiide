@@ -32,25 +32,43 @@ export class AuthService {
   private prisma: PrismaClient;
   private rateLimiter: InMemoryRateLimiter;
   private mailService?: IMailService;
+  private registerRateLimiter: InMemoryRateLimiter;
 
   constructor(
     prismaClient?: PrismaClient,
     rateLimiter?: InMemoryRateLimiter,
-    mailService?: IMailService
+    mailService?: IMailService,
+    registerRateLimiter?: InMemoryRateLimiter
   ) {
     this.prisma = prismaClient || defaultPrisma;
     this.rateLimiter = rateLimiter || new InMemoryRateLimiter();
     this.mailService = mailService;
+    this.registerRateLimiter =
+      registerRateLimiter ||
+      new InMemoryRateLimiter(
+        15 * 60 * 1000, // 15 минут
+        10,             // максимум 10 попыток регистрации с одного IP
+        10_000,
+        "REGISTER_RATE_LIMITED",
+        "Слишком много попыток регистрации. Повторите попытку позже."
+      );
   }
 
   /**
    * Регистрация нового покупателя с транзакционной гарантией целостности БД
    */
   async register(rawDto: unknown, metadata: SessionMetadata = {}): Promise<AuthResult> {
+    // H-04: Защита от массовой спам-регистрации (rate limiting по IP)
+    const registerRateKey = `register:${metadata.ipAddress || "ip"}`;
+    this.registerRateLimiter.check(registerRateKey);
+
     const parseResult = RegisterDtoSchema.safeParse(rawDto);
     if (!parseResult.success) {
+      this.registerRateLimiter.increment(registerRateKey);
       throw new UnprocessableEntityError("VALIDATION_ERROR", "Ошибка валидации данных регистрации", parseResult.error.format());
     }
+
+    this.registerRateLimiter.increment(registerRateKey);
 
     const dto = parseResult.data;
 

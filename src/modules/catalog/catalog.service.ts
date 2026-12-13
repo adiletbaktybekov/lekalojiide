@@ -35,6 +35,7 @@ import {
   buildPublicCatalogTestExclusionWhere,
   E2E_FIXTURE_CATEGORY_SLUG_PREFIXES,
   E2E_FIXTURE_SLUG_PREFIXES,
+  KNOWN_NON_COMMERCIAL_TEST_SLUGS,
   isTestOrE2EProduct,
 } from "../../utils/test-data-guard";
 
@@ -74,9 +75,9 @@ export function isProductAllowedInPublicCatalog(
 ): boolean {
   if (!product.isActive) return false;
   const slugLower = (product.slug || "").toLowerCase();
-  const isKnownE2EFixture = E2E_FIXTURE_SLUG_PREFIXES.some((prefix) =>
-    slugLower.startsWith(prefix)
-  );
+  const isKnownE2EFixture =
+    E2E_FIXTURE_SLUG_PREFIXES.some((prefix) => slugLower.startsWith(prefix)) ||
+    (KNOWN_NON_COMMERCIAL_TEST_SLUGS as readonly string[]).includes(slugLower);
   if (isKnownE2EFixture) return false;
   const isProd = (env.NODE_ENV || "").trim().toLowerCase() === "production";
   if (isProd && isTestOrE2EProduct(product)) return false;

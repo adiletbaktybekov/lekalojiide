@@ -119,6 +119,12 @@ export class HealthService {
         infrastructure,
       };
     } catch (err) {
+      const isProd = process.env.NODE_ENV === "production";
+      if (isProd) {
+        console.error(
+          `[HealthService] Database readiness check failed (${err instanceof Error ? err.name : "Error"})`
+        );
+      }
       return {
         status: "not_ready",
         timestamp,
@@ -126,7 +132,12 @@ export class HealthService {
           status: "disconnected",
           provider: "postgresql",
           latencyMs: Date.now() - startMs,
-          error: err instanceof Error ? err.message : "Database connection failed",
+          // C-02: В production не раскрываем внутренние детали Prisma / env-переменных в публичном /health/ready
+          error: isProd
+            ? "Database connection failed"
+            : err instanceof Error
+            ? err.message
+            : "Database connection failed",
         },
         infrastructure,
       };
