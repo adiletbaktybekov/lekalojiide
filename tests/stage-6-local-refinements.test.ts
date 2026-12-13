@@ -108,15 +108,18 @@ async function main() {
           "app/about/page.tsx",
           "app/payment/page.tsx",
           "app/contacts/page.tsx",
-          "components/shared/TrustGuaranteeStrip.tsx",
+          "app/page.tsx",
           "app/HomeView.tsx",
+          "app/catalog/CatalogView.tsx",
+          "components/layout/Footer.tsx",
+          "components/shared/TrustGuaranteeStrip.tsx",
         ];
 
         for (const rel of pages) {
           const src = fs.readFileSync(path.join(frontendSrc, rel), "utf8");
           assert.equal(/freedompay|freedom pay/i.test(src), false, `${rel} must not mention FreedomPay`);
           assert.equal(/в течение 24 часов/i.test(src), false, `${rel} must not promise unverified 24h SLA`);
-          assert.equal(/припуски 1 см|припусков на швы \(1 см\)/i.test(src), false, `${rel} must not hardcode 1 cm seam allowance for all models`);
+          assert.equal(/припуск[^"'\n]*1\s*см/i.test(src), false, `${rel} must not hardcode 1 cm seam allowance for all models`);
           assert.equal(/\bDXF\b/.test(src), false, `${rel} must not promise DXF downloads on storefront`);
         }
       },

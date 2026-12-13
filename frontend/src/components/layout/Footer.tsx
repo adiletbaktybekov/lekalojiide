@@ -44,10 +44,10 @@ export function Footer() {
               </div>
               <div>
                 <h4 className="font-sans font-semibold text-xs tracking-wider uppercase text-brand-chocolate">
-                  PDF A4, плоттер и DXF
+                  PDF A4 и плоттер 900 мм
                 </h4>
                 <p className="text-xs text-brand-graphite/75 mt-1 leading-relaxed">
-                  Мгновенный доступ в личной библиотеке сразу после оплаты с инструкцией по сборке.
+                  Доступ в личной библиотеке после подтверждения оплаты вместе с инструкцией по пошиву.
                 </p>
               </div>
             </div>

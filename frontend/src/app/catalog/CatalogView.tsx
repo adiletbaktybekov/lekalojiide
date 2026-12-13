@@ -394,7 +394,7 @@ function CatalogContent() {
             </span>
           </div>
           <p className="text-xs sm:text-sm text-brand-graphite/75 mt-1.5 max-w-2xl">
-            Готовые цифровые выкройки с припусками 1 см, инструкцией по пошиву и форматами A4, плоттер и DXF.
+            Готовые цифровые выкройки с инструкциями по пошиву. Доступные форматы и комплектация указаны в карточке каждой модели.
           </p>
 
           {/* Quick Category Pills Bar (1-click browsing) */}
