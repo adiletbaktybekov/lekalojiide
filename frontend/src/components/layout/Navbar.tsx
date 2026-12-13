@@ -334,9 +334,10 @@ export function Navbar() {
                     <div className="mt-1 pt-1 border-t border-[#F2EDE6]">
                       <button
                         type="button"
-                        onClick={() => {
+                        data-testid="nav-logout-btn"
+                        onClick={async () => {
                           setUserMenuOpen(false);
-                          logout();
+                          await logout();
                         }}
                         className="flex items-center space-x-2.5 w-full text-left px-4 py-2 text-red-600 hover:bg-red-50/60 transition-colors"
                       >
@@ -536,9 +537,10 @@ export function Navbar() {
               </Link>
               <button
                 type="button"
-                onClick={() => {
-                  logout();
+                data-testid="nav-mobile-logout-btn"
+                onClick={async () => {
                   setMobileMenuOpen(false);
+                  await logout();
                 }}
                 className="block w-full text-left text-sm text-red-600 py-2.5 px-2 rounded-md hover:bg-red-50/60"
               >

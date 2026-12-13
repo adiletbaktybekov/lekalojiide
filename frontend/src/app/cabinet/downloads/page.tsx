@@ -43,7 +43,7 @@ const getEntFormat = (e: any) =>
 
 export default function DownloadsCenterPage() {
   const router = useRouter();
-  const { user, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading, isLoggingOut } = useAuth();
   const [entitlements, setEntitlements] = useState<PurchaseEntitlement[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeEntitlementId, setActiveEntitlementId] = useState<string>("");
@@ -53,10 +53,10 @@ export default function DownloadsCenterPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/login?redirect=/cabinet/downloads");
+    if (!authLoading && !user && !isLoggingOut) {
+      router.replace("/login?redirect=/cabinet/downloads");
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading, isLoggingOut, router]);
 
   useEffect(() => {
     async function loadData() {

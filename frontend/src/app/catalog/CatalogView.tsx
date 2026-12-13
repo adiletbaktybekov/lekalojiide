@@ -7,6 +7,10 @@ import { api } from "../../lib/api";
 import { ProductCard } from "../../components/catalog/ProductCard";
 import { CatalogFilters } from "../../components/catalog/CatalogFilters";
 import {
+  mergeCatalogCategories,
+  getCategoryDisplayTitle,
+} from "../../config/catalog-structure";
+import {
   Search,
   SlidersHorizontal,
   ArrowUpDown,
@@ -137,7 +141,9 @@ function CatalogContent() {
         ]);
 
         if (catsRes.status === "fulfilled" && catsRes.value?.data) {
-          setCategories(catsRes.value.data);
+          setCategories(mergeCatalogCategories(catsRes.value.data));
+        } else {
+          setCategories(mergeCatalogCategories([]));
         }
         if (filtersRes.status === "fulfilled" && filtersRes.value?.data) {
           setFilterMeta(filtersRes.value.data);
@@ -715,21 +721,46 @@ function CatalogContent() {
                 ))}
               </div>
             ) : (
-              <div className="bg-white border border-brand-beige rounded-xs p-12 text-center shadow-2xs">
+              <div className="bg-white border border-brand-beige rounded-xl p-10 sm:p-12 text-center shadow-2xs">
                 <AlertCircle className="w-10 h-10 text-brand-taupe mx-auto mb-3 stroke-[1.6]" />
-                <h3 className="font-serif text-lg font-bold text-brand-chocolate">
-                  Ничего не найдено
-                </h3>
-                <p className="text-xs text-brand-graphite mt-1 max-w-sm mx-auto">
-                  По заданным параметрам моделей не найдено. Попробуйте сбросить некоторые фильтры или изменить поисковый запрос.
-                </p>
-                <button
-                  type="button"
-                  onClick={handleResetFilters}
-                  className="mt-4 px-4 py-2 bg-brand-rose text-white text-xs font-semibold uppercase tracking-wider rounded-xs hover:bg-brand-roseHover transition-colors"
-                >
-                  Сбросить фильтры
-                </button>
+                {selectedCategorySlug &&
+                !searchQuery &&
+                selectedSizes.length === 0 &&
+                selectedHeights.length === 0 &&
+                selectedFormats.length === 0 &&
+                selectedDifficulties.length === 0 ? (
+                  <>
+                    <h3 className="font-serif text-lg font-medium text-brand-chocolate">
+                      В категории «{getCategoryDisplayTitle(selectedCategorySlug, categories) || selectedCategorySlug}» пока нет опубликованных моделей
+                    </h3>
+                    <p className="text-xs text-brand-graphite mt-2 max-w-md mx-auto leading-relaxed">
+                      Мы постепенно наполняем каталог проверенными выкройками. Вы можете посмотреть все доступные модели прямо сейчас.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleResetFilters}
+                      className="mt-5 px-5 py-2.5 bg-brand-chocolate text-white text-xs font-medium uppercase tracking-wider rounded-full hover:bg-brand-chocolate/90 transition-colors"
+                    >
+                      Показать все доступные выкройки
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <h3 className="font-serif text-lg font-medium text-brand-chocolate">
+                      Ничего не найдено
+                    </h3>
+                    <p className="text-xs text-brand-graphite mt-1.5 max-w-sm mx-auto">
+                      По заданным параметрам моделей не найдено. Попробуйте сбросить некоторые фильтры или изменить поисковый запрос.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleResetFilters}
+                      className="mt-4 px-5 py-2.5 bg-brand-rose text-white text-xs font-medium uppercase tracking-wider rounded-full hover:bg-brand-roseHover transition-colors"
+                    >
+                      Сбросить фильтры
+                    </button>
+                  </>
+                )}
               </div>
             )}
 

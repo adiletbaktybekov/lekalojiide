@@ -4,23 +4,26 @@ import { Metadata } from "next";
 import { LEGAL_CONFIG } from "../../config/legal";
 
 export const metadata: Metadata = {
-  title: "Условия использования",
-  description: `Пользовательское соглашение и правила использования интернет-магазина цифровых выкроек ${LEGAL_CONFIG.brandName}.`,
+  title: "Публичная оферта и условия использования",
+  description: `Публичная оферта, пользовательское соглашение и правила использования интернет-магазина цифровых выкроек ${LEGAL_CONFIG.brandName}.`,
 };
 
 export default function TermsPage() {
   return (
     <div className="bg-[#FAF8F5] min-h-screen py-12 sm:py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white border border-[#EFECE6] rounded-xl p-6 sm:p-12 shadow-xs space-y-8">
+        <div className="bg-white border border-[#EAE4DC] rounded-xl p-6 sm:p-12 shadow-xs space-y-8">
           <div className="border-b border-[#EFECE6] pb-6 space-y-2">
-            <span className="text-[11px] font-mono uppercase tracking-widest text-brand-rose font-semibold">
+            <span className="text-[11px] uppercase tracking-widest text-brand-rose font-semibold">
               Правовая информация • {LEGAL_CONFIG.jurisdiction}
             </span>
-            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-brand-chocolate tracking-tight">
-              Условия использования сервиса
+            <h1
+              className="font-serif text-3xl sm:text-4xl font-normal text-brand-chocolate tracking-tight"
+              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+            >
+              Публичная оферта и условия использования
             </h1>
-            <p className="text-xs text-brand-graphite/70">
+            <p className="text-xs sm:text-sm text-[#6E5F57]">
               Редакция от 27 ноября 2026 года • {LEGAL_CONFIG.city}
             </p>
           </div>
@@ -45,9 +48,9 @@ export default function TermsPage() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="font-serif text-lg font-bold text-brand-chocolate">2. Предмет соглашения</h2>
+              <h2 className="font-serif text-lg font-medium text-brand-chocolate">2. Предмет соглашения</h2>
               <p>
-                Продавец предоставляет Пользователю право доступа к цифровым выкройкам одежды в формате PDF (для домашней печати А4 и плоттерной рулонной печати), а также сопутствующим техническим инструкциям и 3D-визуализациям для личного некоммерческого или мелкосерийного использования.
+                Продавец предоставляет Пользователю право доступа к цифровым выкройкам одежды в формате PDF (для домашней печати А4 и плоттерной рулонной печати), а также сопутствующим инструкциям по пошиву (и 3D-превью при наличии для конкретной модели) для личного или мелкосерийного использования.
               </p>
             </section>
 

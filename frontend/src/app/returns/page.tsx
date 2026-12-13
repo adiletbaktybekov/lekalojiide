@@ -59,7 +59,8 @@ export default function ReturnsPage() {
                 <li className="p-3.5 bg-[#FAF8F5] border border-[#EAE4DC] rounded-lg">
                   <strong className="text-brand-chocolate">Технический дефект файла:</strong> PDF
                   повреждён или не открывается в стандартных программах просмотра, и служба
-                  поддержки не смогла предоставить исправленный файл в течение 24 часов.
+                  поддержки не смогла предоставить исправленный файл в течение 2 рабочих дней с
+                  момента обращения.
                 </li>
                 <li className="p-3.5 bg-[#FAF8F5] border border-[#EAE4DC] rounded-lg">
                   <strong className="text-brand-chocolate">Ошибочное двойное списание:</strong> при

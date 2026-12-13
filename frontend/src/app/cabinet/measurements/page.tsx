@@ -57,15 +57,15 @@ function calculateHeightGroup(height: number): string | null {
 
 export default function CabinetMeasurementsPage() {
   const router = useRouter();
-  const { user, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading, isLoggingOut } = useAuth();
   const [form, setForm] = useState<PersonalMeasurements>(DEFAULT_MEASUREMENTS);
   const [savedNotice, setSavedNotice] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/login?redirect=/cabinet/measurements");
+    if (!authLoading && !user && !isLoggingOut) {
+      router.replace("/login?redirect=/cabinet/measurements");
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading, isLoggingOut, router]);
 
   const storageKey = user?.id ? `lz_personal_measurements_${user.id}` : null;
 

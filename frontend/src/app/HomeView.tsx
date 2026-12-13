@@ -8,6 +8,7 @@ import { ProductCard } from "../components/catalog/ProductCard";
 import { Button } from "../components/ui/Button";
 import { TrustGuaranteeStrip } from "../components/shared/TrustGuaranteeStrip";
 import { isDeprecatedStorageUrl } from "../lib/image-url";
+import { CATALOG_CATEGORIES } from "../config/catalog-structure";
 import {
   ArrowRight,
   Scissors,
@@ -97,14 +98,7 @@ export interface HomepageConfigState {
   };
 }
 
-const CATEGORIES_SHOWCASE = [
-  { title: "Платья и сарафаны", subtitle: "Базовые и вечерние силуэты", slug: "plate" },
-  { title: "Юбки", subtitle: "Прямые, трапеция, с запахом", slug: "yubki" },
-  { title: "Брюки", subtitle: "Точная посадка по талии", slug: "bryuki" },
-  { title: "Блузки и рубашки", subtitle: "Шёлк, хлопок и лён", slug: "bluzki-i-rubashki" },
-  { title: "Жакеты и верхняя одежда", subtitle: "Верхняя одежда с подкладкой", slug: "zhakety-i-zhilety" },
-  { title: "Домашняя одежда", subtitle: "Комфортные капсульные комплекты", slug: "domashnyaya-odezhda" },
-];
+const CATEGORIES_SHOWCASE = CATALOG_CATEGORIES;
 
 const JOURNEY_STEPS = [
   {
@@ -125,12 +119,12 @@ const JOURNEY_STEPS = [
   {
     step: "04",
     title: "Проверьте детали и посадку",
-    desc: "Точные линии кроя, припуски 1 см, 2D-чертежи и 3D-примерка.",
+    desc: "Точные линии кроя, разметка совмещения, инструкция по пошиву и 3D-превью (при наличии).",
   },
   {
     step: "05",
     title: "Получите готовый файл",
-    desc: "Мгновенная загрузка PDF A4, плоттера или DXF в личной библиотеке.",
+    desc: "Доступ к PDF-выкройкам формата A4 и плоттера 900 мм в личной библиотеке после оплаты.",
   },
 ];
 
@@ -157,8 +151,8 @@ const PLATFORM_CAPABILITIES = [
   },
   {
     icon: Printer,
-    title: "Экспорт PDF A4, плоттер и DXF",
-    desc: "Масштаб 1:1 с тестовым квадратом — для домашнего принтера, типографии или САПР.",
+    title: "Форматы PDF A4 и плоттер 900 мм",
+    desc: "Масштаб 1:1 с тестовым квадратом 10×10 см — для домашнего принтера или печати в копицентре.",
   },
   {
     icon: BookOpen,
@@ -326,7 +320,7 @@ export function HomeView({
               </h1>
 
               <p className="text-sm sm:text-base text-brand-graphite/80 leading-relaxed max-w-xl">
-                Выбирайте современные модели из каталога или создавайте лекала с учётом индивидуальных параметров. Каждая выкройка включает припуски на швы, понятную инструкцию и форматы для печати A4, плоттера и DXF.
+                Выбирайте современные модели из каталога по росту и размеру. Каждая готовая к покупке выкройка включает инструкцию по пошиву и форматы для печати A4 и плоттера 900 мм.
               </p>
 
               {/* Primary CTAs */}
@@ -352,7 +346,7 @@ export function HomeView({
                 </div>
                 <div className="flex items-center space-x-2">
                   <Check className="w-4 h-4 text-brand-rose shrink-0" />
-                  <span>Печать A4, плоттер и DXF</span>
+                  <span>Печать A4 и плоттер 900 мм</span>
                 </div>
                 <div className="flex items-center space-x-2 col-span-2 sm:col-span-1">
                   <Check className="w-4 h-4 text-brand-rose shrink-0" />

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { User } from "../types";
 import { api, ApiError } from "./api";
 
@@ -8,6 +9,7 @@ interface AuthContextType {
   user: User | null;
   token: string | null;
   isLoading: boolean;
+  isLoggingOut: boolean;
   login: (email: string, password: string) => Promise<User | undefined>;
   register: (data: {
     email: string;
@@ -16,16 +18,25 @@ interface AuthContextType {
     lastName?: string;
     phone?: string;
   }) => Promise<void>;
-  logout: () => Promise<void>;
+  logout: (redirectTo?: string) => Promise<void>;
   refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  useEffect(() => {
+    if (isLoggingOut && !pathname?.startsWith("/cabinet") && !pathname?.startsWith("/admin")) {
+      setIsLoggingOut(false);
+    }
+  }, [pathname, isLoggingOut]);
 
   const fetchCurrentUser = useCallback(async (authToken: string) => {
     try {
@@ -111,6 +122,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [fetchCurrentUser]);
 
   const login = async (email: string, password: string): Promise<User | undefined> => {
+    setIsLoggingOut(false);
     const res = await api.post<{
       success: boolean;
       data: { user: User; accessToken: string };
@@ -133,6 +145,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     lastName?: string;
     phone?: string;
   }) => {
+    setIsLoggingOut(false);
     const payload = {
       email: data.email.trim().toLowerCase(),
       password: data.password,
@@ -158,7 +171,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const logout = async () => {
+  const logout = async (redirectTo?: string) => {
+    setIsLoggingOut(true);
     try {
       await api.post("/api/v1/auth/logout", {});
     } catch {
@@ -167,6 +181,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.removeItem("lekalo_token");
       setToken(null);
       setUser(null);
+      const target =
+        redirectTo ??
+        (pathname?.startsWith("/cabinet") || pathname?.startsWith("/admin") ? "/" : undefined);
+      if (target) {
+        router.replace(target);
+      } else {
+        setIsLoggingOut(false);
+      }
     }
   };
 
@@ -183,6 +205,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         token,
         isLoading,
+        isLoggingOut,
         login,
         register,
         logout,

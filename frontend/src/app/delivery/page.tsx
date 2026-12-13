@@ -45,8 +45,8 @@ export default function DeliveryPage() {
                 <Clock className="w-4 h-4" />
                 <span className="text-[11px] uppercase tracking-wider font-semibold">Срок</span>
               </div>
-              <p className="text-sm font-semibold text-brand-chocolate">Мгновенно (до 5 мин)</p>
-              <p className="text-xs text-[#6E5F57]">Сразу после подтверждения оплаты</p>
+              <p className="text-sm font-semibold text-brand-chocolate">После подтверждения оплаты</p>
+              <p className="text-xs text-[#6E5F57]">Обычно в течение нескольких минут</p>
             </div>
             <div className="p-4 bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl space-y-1">
               <div className="flex items-center gap-2 text-brand-rose">
@@ -123,7 +123,7 @@ export default function DeliveryPage() {
                 опции «По размеру страницы» или «Уменьшить лишние поля».
               </div>
               <p className="text-xs sm:text-sm">
-                На первом листе каждой выкройки размещён <strong>контрольный квадрат 10×10 см</strong>{" "}
+                В файле выкройки предусмотрен <strong>контрольный квадрат 10×10 см</strong>{" "}
                 (100×100 мм). Проверьте его линейкой после печати первого листа, прежде чем печатать
                 весь комплект.
               </p>

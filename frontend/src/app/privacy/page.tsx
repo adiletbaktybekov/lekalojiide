@@ -12,15 +12,18 @@ export default function PrivacyPage() {
   return (
     <div className="bg-[#FAF8F5] min-h-screen py-12 sm:py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white border border-[#EFECE6] rounded-xl p-6 sm:p-12 shadow-xs space-y-8">
+        <div className="bg-white border border-[#EAE4DC] rounded-xl p-6 sm:p-12 shadow-xs space-y-8">
           <div className="border-b border-[#EFECE6] pb-6 space-y-2">
-            <span className="text-[11px] font-mono uppercase tracking-widest text-brand-rose font-semibold">
+            <span className="text-[11px] uppercase tracking-widest text-brand-rose font-semibold">
               Защита данных • Закон КР «Об информации персонального характера»
             </span>
-            <h1 className="font-serif text-2xl sm:text-4xl font-bold text-brand-chocolate tracking-tight break-words">
+            <h1
+              className="font-serif text-2xl sm:text-4xl font-normal text-brand-chocolate tracking-tight break-words"
+              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+            >
               Политика конфиденциальности
             </h1>
-            <p className="text-xs text-brand-graphite/70">
+            <p className="text-xs sm:text-sm text-[#6E5F57]">
               Действует с 27 ноября 2026 года • {LEGAL_CONFIG.city}
             </p>
           </div>
@@ -47,9 +50,9 @@ export default function PrivacyPage() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="font-serif text-lg font-bold text-brand-chocolate">3. Использование файлов cookie и журнала скачиваний</h2>
+              <h2 className="font-serif text-lg font-medium text-brand-chocolate">3. Использование файлов cookie и локального хранилища</h2>
               <p>
-                Файлы cookie используются для сохранения авторизованной сессии в личном кабинете. Учет скачиваний осуществляется исключительно для контроля соблюдения условий лицензии и защиты авторских прав конструктора.
+                Файлы cookie и локальное хранилище браузера используются для сохранения авторизованной сессии в личном кабинете, состава корзины и списка избранного. Учет скачиваний осуществляется исключительно для контроля соблюдения условий лицензии и защиты авторских прав конструктора.
               </p>
             </section>
 

@@ -27,7 +27,7 @@ import {
 
 export default function CabinetPage() {
   const router = useRouter();
-  const { user, logout, refreshUser, isLoading: authLoading } = useAuth();
+  const { user, logout, refreshUser, isLoading: authLoading, isLoggingOut } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
   const [returnOrderNumber, setReturnOrderNumber] = useState<string | null>(null);
@@ -111,10 +111,10 @@ export default function CabinetPage() {
   }, []);
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/login?redirect=/cabinet");
+    if (!authLoading && !user && !isLoggingOut) {
+      router.replace("/login?redirect=/cabinet");
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading, isLoggingOut, router]);
 
   useEffect(() => {
     async function loadOrders() {
@@ -259,9 +259,9 @@ export default function CabinetPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => {
-                  logout();
-                  router.push("/");
+                data-testid="cabinet-logout-btn"
+                onClick={async () => {
+                  await logout("/");
                 }}
               >
                 <LogOut className="w-4 h-4 mr-1.5 text-red-600" />

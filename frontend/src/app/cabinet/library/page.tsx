@@ -22,7 +22,7 @@ import {
 
 export default function CabinetLibraryPage() {
   const router = useRouter();
-  const { user, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading, isLoggingOut } = useAuth();
   const [entitlements, setEntitlements] = useState<PurchaseEntitlement[]>([]);
   const [loading, setLoading] = useState(true);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
@@ -32,10 +32,10 @@ export default function CabinetLibraryPage() {
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/login?redirect=/cabinet/library");
+    if (!authLoading && !user && !isLoggingOut) {
+      router.replace("/login?redirect=/cabinet/library");
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading, isLoggingOut, router]);
 
   useEffect(() => {
     async function loadLibrary() {
