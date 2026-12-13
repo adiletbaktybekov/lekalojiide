@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Req } from "@nestjs/common";
+import { Body, Controller, HttpCode, HttpStatus, Optional, Post, Req } from "@nestjs/common";
 import { FastifyRequest } from "fastify";
 import * as crypto from "node:crypto";
 import { z } from "zod";
@@ -50,7 +50,7 @@ export interface ContactSubmissionResult {
 export class ContactController {
   private readonly rateLimiter: InMemoryRateLimiter;
 
-  constructor(rateLimiter?: InMemoryRateLimiter) {
+  constructor(@Optional() rateLimiter?: InMemoryRateLimiter) {
     this.rateLimiter =
       rateLimiter ||
       new InMemoryRateLimiter(
