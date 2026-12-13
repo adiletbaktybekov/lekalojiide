@@ -311,17 +311,24 @@ export class CatalogService {
       ];
     }
 
-    // 4. Фильтр по сложности
-    if (query.difficulty) {
-      const difficulties = query.difficulty
+    // 4. Фильтр по сложности (поддержка difficulty и алиаса difficultyLevel)
+    const difficultyParam = query.difficulty || query.difficultyLevel;
+    if (difficultyParam) {
+      const DIFFICULTY_ALIASES: Record<string, DifficultyLevel> = {
+        BEGINNER: DifficultyLevel.BEGINNER,
+        EASY: DifficultyLevel.BEGINNER,
+        INTERMEDIATE: DifficultyLevel.INTERMEDIATE,
+        MEDIUM: DifficultyLevel.INTERMEDIATE,
+        ADVANCED: DifficultyLevel.ADVANCED,
+        HARD: DifficultyLevel.ADVANCED,
+      };
+      const difficulties = difficultyParam
         .split(",")
-        .map((d) => d.trim().toUpperCase())
-        .filter((d): d is DifficultyLevel =>
-          Object.values(DifficultyLevel).includes(d as DifficultyLevel)
-        );
+        .map((d) => DIFFICULTY_ALIASES[d.trim().toUpperCase()])
+        .filter((d): d is DifficultyLevel => Boolean(d));
 
       if (difficulties.length > 0) {
-        where.difficultyLevel = { in: difficulties };
+        where.difficultyLevel = { in: Array.from(new Set(difficulties)) };
       }
     }
 

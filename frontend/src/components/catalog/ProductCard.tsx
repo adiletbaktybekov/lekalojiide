@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Product } from "../../types";
-import { ArrowUpRight, Heart } from "lucide-react";
+import { ArrowUpRight, Heart, Scissors } from "lucide-react";
 import { useFavorites } from "../../lib/favorites-context";
+import { isDeprecatedStorageUrl } from "../../lib/image-url";
 
 interface ProductCardProps {
   product: Product;
@@ -27,7 +28,7 @@ function resolveProductImageCandidates(product: Product): string[] {
         ? (val as any).imageUrl
         : "";
     const trimmed = raw.trim();
-    if (trimmed && !seen.has(trimmed)) {
+    if (trimmed && !isDeprecatedStorageUrl(trimmed) && !seen.has(trimmed)) {
       seen.add(trimmed);
       urls.push(trimmed);
     }
@@ -115,9 +116,15 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             }
           />
         ) : (
-          <div className="flex flex-col items-center justify-center p-6 text-[#A58E80] w-full h-full">
-            <span className="text-[11px] uppercase tracking-widest text-[#A58E80]">
+          <div className="flex flex-col items-center justify-center p-6 text-center w-full h-full bg-gradient-to-b from-[#FAF7F2] to-[#F3ECE2]">
+            <div className="w-12 h-12 rounded-full bg-white/90 border border-[#E6DDD1] flex items-center justify-center mb-3 shadow-2xs">
+              <Scissors className="w-5 h-5 text-brand-rose stroke-[1.5]" />
+            </div>
+            <span className="text-[11px] font-serif tracking-widest uppercase text-brand-chocolate/80">
               LEKALO ZHIIDE
+            </span>
+            <span className="text-[10px] text-[#8C7E75] mt-1">
+              Фото модели обновляется
             </span>
           </div>
         )}

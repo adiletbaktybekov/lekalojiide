@@ -93,13 +93,18 @@ export default function CheckoutPage() {
   // Guest wall: guide to login with safe redirect
   if (!user) {
     return (
-      <div className="bg-atelier-surface min-h-[70vh] flex items-center justify-center py-16 px-4 sm:px-6">
-        <div className="max-w-md w-full mx-auto text-center bg-white p-8 sm:p-10 border border-atelier-border rounded-sm shadow-sm">
-          <CreditCard className="w-12 h-12 text-atelier-muted mx-auto mb-4 stroke-[1.2]" />
-          <h2 className="font-serif text-2xl font-bold text-brand-950">
+      <div className="bg-[#FAF8F5] min-h-[75vh] flex items-center justify-center py-16 px-4 sm:px-6">
+        <div className="max-w-md w-full mx-auto text-center bg-white p-8 sm:p-10 border border-[#EAE4DC] rounded-xl shadow-xs">
+          <div className="w-12 h-12 rounded-full bg-[#FAF8F5] border border-[#EAE4DC] flex items-center justify-center mx-auto mb-4">
+            <CreditCard className="w-5 h-5 text-brand-rose stroke-[1.6]" />
+          </div>
+          <h1
+            className="font-serif text-2xl font-normal text-brand-chocolate"
+            style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+          >
             Оформление заказа
-          </h2>
-          <p className="text-xs text-atelier-muted mt-2 leading-relaxed">
+          </h1>
+          <p className="text-xs sm:text-sm text-[#8C7E75] mt-2 leading-relaxed">
             Для оформления заказа, безопасной оплаты и сохранения цифровых выкроек в вашем личном кабинете войдите в аккаунт.
           </p>
           <div className="mt-6 flex flex-col space-y-3">
@@ -121,10 +126,10 @@ export default function CheckoutPage() {
 
   if (items.length === 0 && !createdOrder) {
     return (
-      <div className="bg-atelier-surface min-h-[70vh] flex items-center justify-center py-16 px-4 sm:px-6">
-        <div className="max-w-md w-full mx-auto text-center bg-white p-8 sm:p-10 border border-atelier-border rounded-sm shadow-sm">
+      <div className="bg-[#FAF8F5] min-h-[75vh] flex items-center justify-center py-16 px-4 sm:px-6">
+        <div className="max-w-md w-full mx-auto text-center bg-white p-8 sm:p-10 border border-[#EAE4DC] rounded-xl shadow-xs">
           {failedOrderNumber && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-800 rounded-sm text-xs text-left flex items-start space-x-2.5">
+            <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-800 rounded-lg text-xs text-left flex items-start space-x-2.5">
               <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold">Оплата заказа {failedOrderNumber} не завершена</p>
@@ -134,10 +139,13 @@ export default function CheckoutPage() {
               </div>
             </div>
           )}
-          <h2 className="font-serif text-2xl font-bold text-brand-950">
+          <h1
+            className="font-serif text-2xl font-normal text-brand-chocolate"
+            style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+          >
             В корзине нет товаров
-          </h2>
-          <p className="text-xs text-atelier-muted mt-2 leading-relaxed">
+          </h1>
+          <p className="text-xs sm:text-sm text-[#8C7E75] mt-2 leading-relaxed">
             Добавьте понравившуюся выкройку в каталоге перед оформлением.
           </p>
           <Link href="/catalog" className="inline-block mt-6">

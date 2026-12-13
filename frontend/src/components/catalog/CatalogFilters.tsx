@@ -287,21 +287,24 @@ export function CatalogFilters({
           Уровень сложности
         </h3>
         <div className="space-y-1.5">
-          {availableDifficulties.map((level) => {
+          {availableDifficulties.map((rawLevel) => {
+            const level = getFilterCode(rawLevel).toUpperCase();
+            if (!level) return null;
             const isSelected = selectedDifficulties.includes(level);
             const conf = DIFFICULTY_MAP[level] || {
-              label: level,
+              label: getFilterLabel(rawLevel) || level,
               activeClass: "bg-brand-chocolate text-white border-brand-chocolate",
             };
             return (
               <button
                 key={level}
                 type="button"
+                data-testid={`filter-difficulty-${level.toLowerCase()}`}
                 onClick={() => onToggleDifficulty(level)}
-                className={`w-full text-left px-2.5 py-1.5 text-xs rounded-xs border transition-all flex items-center justify-between ${
+                className={`w-full text-left px-3 py-2 text-xs rounded-lg border transition-all flex items-center justify-between ${
                   isSelected
                     ? `${conf.activeClass} font-semibold shadow-2xs`
-                    : "border-brand-beige bg-white text-brand-graphite hover:bg-brand-ivory/60"
+                    : "border-[#EAE4DC] bg-white text-brand-graphite hover:bg-[#FAF8F5] hover:border-brand-taupe/70"
                 }`}
               >
                 <span>{conf.label}</span>
@@ -420,7 +423,7 @@ export function CatalogFilters({
   return (
     <>
       {/* DESKTOP SIDEBAR (hidden on mobile < lg) */}
-      <aside className="hidden lg:block w-full bg-white p-5 border border-[#EAE4DC] rounded-lg sticky top-24 shadow-2xs">
+      <aside className="hidden lg:block w-full bg-white p-6 border border-[#EAE4DC] rounded-xl sticky top-24 shadow-[0_2px_12px_rgba(73,53,46,0.03)]">
         <div className="flex items-center justify-between border-b border-brand-beige/60 pb-3.5 mb-5">
           <div className="flex items-center space-x-2">
             <Filter className="w-4 h-4 text-brand-chocolate stroke-[1.6]" />

@@ -7,6 +7,7 @@ import { api } from "../lib/api";
 import { ProductCard } from "../components/catalog/ProductCard";
 import { Button } from "../components/ui/Button";
 import { TrustGuaranteeStrip } from "../components/shared/TrustGuaranteeStrip";
+import { isDeprecatedStorageUrl } from "../lib/image-url";
 import {
   ArrowRight,
   Scissors,
@@ -33,7 +34,7 @@ function collectUniqueImageUrls(items: Array<unknown>): string[] {
         ? (val as any).imageUrl
         : "";
     const trimmed = raw.trim();
-    if (trimmed && !seen.has(trimmed)) {
+    if (trimmed && !isDeprecatedStorageUrl(trimmed) && !seen.has(trimmed)) {
       seen.add(trimmed);
       result.push(trimmed);
     }
@@ -383,8 +384,19 @@ export function HomeView({
                       className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-[#A58E80]">
-                      <Scissors className="w-10 h-10 stroke-[1.2]" />
+                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#FAF7F2] to-[#F3ECE2]">
+                      <div className="w-14 h-14 rounded-full bg-white/90 border border-[#E6DDD1] flex items-center justify-center mb-3 shadow-2xs">
+                        <Scissors className="w-6 h-6 text-brand-rose stroke-[1.4]" />
+                      </div>
+                      <span
+                        className="font-serif text-sm tracking-widest uppercase text-brand-chocolate"
+                        style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                      >
+                        LEKALO ZHIIDE
+                      </span>
+                      <span className="text-[11px] text-[#8C7E75] mt-1">
+                        Твоя идея. Твоя форма.
+                      </span>
                     </div>
                   )}
                   <div className="absolute top-3 left-3">

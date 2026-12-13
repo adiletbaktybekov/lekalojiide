@@ -234,6 +234,7 @@ export const CatalogQuerySchema = z.object({
   formats: z.string().trim().optional(), // разделитель запятая: "A4,PLOTTER_900"
   format: z.string().trim().optional(),
   difficulty: z.string().trim().optional(), // разделитель запятая
+  difficultyLevel: z.string().trim().optional(), // алиас для difficulty
   search: z.string().trim().optional(),
   sort: z
     .enum(["newest", "price_asc", "price_desc", "title_asc"])

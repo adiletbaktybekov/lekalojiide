@@ -7,6 +7,24 @@ const FORBIDDEN_HOSTS = new Set([
   "storage.lekalozhiide.local",
 ]);
 
+const DEPRECATED_LEGACY_IMAGE_HOSTS = new Set([
+  "susoqzykfmwivajdkvtb.storage.supabase.co",
+]);
+
+/**
+ * Определяет устаревшие недоступные URL из старого Supabase Storage (HTTP 540 / ERR_BLOCKED_BY_ORB),
+ * чтобы витрина не генерировала сетевые ошибки и корректно показывала фирменную заглушку.
+ */
+export function isDeprecatedStorageUrl(rawUrl?: string | null): boolean {
+  if (!rawUrl || typeof rawUrl !== "string") return false;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    return DEPRECATED_LEGACY_IMAGE_HOSTS.has(parsed.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 const ALLOWED_LOCAL_IMAGE_REGEX =
   /^\/images\/[a-zA-Z0-9/_\-.]+\.(jpg|jpeg|png|webp|avif|gif|svg)$/i;
 
@@ -81,6 +99,13 @@ export function validateClientImageUrl(rawUrl: string): {
     return {
       valid: false,
       reason: "Локальные, приватные и mock-storage адреса для фотографий запрещены",
+    };
+  }
+
+  if (DEPRECATED_LEGACY_IMAGE_HOSTS.has(host)) {
+    return {
+      valid: false,
+      reason: "Устаревший адрес Supabase Storage недоступен. Загрузите фото в Cloudflare R2.",
     };
   }
 

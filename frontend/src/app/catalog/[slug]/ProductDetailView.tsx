@@ -7,6 +7,7 @@ import { api } from "../../../lib/api";
 import { useCart } from "../../../lib/cart-context";
 import { useAuth } from "../../../lib/auth-context";
 import { useFavorites } from "../../../lib/favorites-context";
+import { isDeprecatedStorageUrl } from "../../../lib/image-url";
 import { Button } from "../../../components/ui/Button";
 import { TrustGuaranteeStrip } from "../../../components/shared/TrustGuaranteeStrip";
 import { DifficultyBadge } from "../../../components/ui/Badge";
@@ -114,14 +115,20 @@ interface ProductDetailViewProps {
 const extractCoverImage = (prod?: Product | null): string => {
   if (!prod) return "";
   const foundCover = prod.images?.find(
-    (img: any) => typeof img === "object" && img?.isCover
+    (img: any) =>
+      typeof img === "object" &&
+      img?.isCover &&
+      typeof img.imageUrl === "string" &&
+      !isDeprecatedStorageUrl(img.imageUrl)
   );
   const foundCoverUrl = typeof foundCover === "object" ? (foundCover as any).imageUrl : null;
-  if (foundCoverUrl) return foundCoverUrl;
-  if (prod.coverImage) return prod.coverImage;
+  if (foundCoverUrl && !isDeprecatedStorageUrl(foundCoverUrl)) return foundCoverUrl;
+  if (prod.coverImage && !isDeprecatedStorageUrl(prod.coverImage)) return prod.coverImage;
   if (prod.images && prod.images.length > 0) {
-    const firstImg = prod.images[0];
-    return typeof firstImg === "string" ? firstImg : (firstImg as any)?.imageUrl || "";
+    for (const img of prod.images) {
+      const url = typeof img === "string" ? img : (img as any)?.imageUrl || "";
+      if (url && !isDeprecatedStorageUrl(url)) return url;
+    }
   }
   return "";
 };
