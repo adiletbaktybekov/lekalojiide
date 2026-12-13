@@ -18,6 +18,8 @@ export const LEGAL_CONFIG = {
     bankDetails: LEGAL_PENDING_STATUS,
   },
   routes: {
+    about: "/about",
+    payment: "/payment",
     terms: "/terms",
     privacy: "/privacy",
     returns: "/returns",

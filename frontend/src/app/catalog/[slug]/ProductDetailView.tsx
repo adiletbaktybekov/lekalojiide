@@ -7,6 +7,7 @@ import { api } from "../../../lib/api";
 import { useCart } from "../../../lib/cart-context";
 import { useAuth } from "../../../lib/auth-context";
 import { Button } from "../../../components/ui/Button";
+import { TrustGuaranteeStrip } from "../../../components/shared/TrustGuaranteeStrip";
 import { DifficultyBadge } from "../../../components/ui/Badge";
 import { ProductCard } from "../../../components/catalog/ProductCard";
 import GarmentModelViewer from "../../../components/catalog/GarmentModelViewer";
@@ -1296,6 +1297,11 @@ export default function ProductDetailView({
                   );
                 })()}
               </div>
+            </div>
+
+            {/* QUALITY GUARANTEES & PAYMENT SECURITY */}
+            <div className="pt-5">
+              <TrustGuaranteeStrip variant="compact" />
             </div>
 
             {/* TABBED SPECIFICATIONS & ACCORDIONS */}

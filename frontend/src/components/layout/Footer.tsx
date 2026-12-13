@@ -165,6 +165,16 @@ export function Footer() {
             </h5>
             <ul className="space-y-2 text-[13px] text-brand-graphite/80">
               <li>
+                <Link href="/about" className="hover:text-brand-chocolate transition-colors">
+                  О бренде и продавце
+                </Link>
+              </li>
+              <li>
+                <Link href="/payment" className="hover:text-brand-chocolate transition-colors">
+                  Оплата и безопасность
+                </Link>
+              </li>
+              <li>
                 <Link href="/terms" className="hover:text-brand-chocolate transition-colors">
                   Публичная оферта и условия
                 </Link>
@@ -193,17 +203,23 @@ export function Footer() {
         <div className="mt-12 pt-6 border-t border-[#E6DFD6] flex flex-col md:flex-row items-center justify-between text-xs text-brand-graphite/65 gap-4">
           <p>© {new Date().getFullYear()} LEKALO ZHIIDE. Все права защищены.</p>
           <div className="flex flex-wrap justify-center gap-4 text-xs text-brand-graphite/75">
+            <Link href="/about" className="hover:text-brand-chocolate transition-colors">
+              О бренде
+            </Link>
+            <Link href="/payment" className="hover:text-brand-chocolate transition-colors">
+              Оплата
+            </Link>
+            <Link href="/delivery" className="hover:text-brand-chocolate transition-colors">
+              Доставка
+            </Link>
+            <Link href="/returns" className="hover:text-brand-chocolate transition-colors">
+              Возврат
+            </Link>
             <Link href="/terms" className="hover:text-brand-chocolate transition-colors">
               Оферта
             </Link>
             <Link href="/privacy" className="hover:text-brand-chocolate transition-colors">
               Конфиденциальность
-            </Link>
-            <Link href="/returns" className="hover:text-brand-chocolate transition-colors">
-              Возврат
-            </Link>
-            <Link href="/delivery" className="hover:text-brand-chocolate transition-colors">
-              Доставка
             </Link>
             <Link href="/contacts" className="hover:text-brand-chocolate transition-colors">
               Контакты

@@ -107,8 +107,9 @@ export function Navbar() {
     { href: "/catalog", label: "Каталог", testId: "nav-catalog" },
     { href: "/catalog?categorySlug=plate", label: "Платья", testId: "nav-dresses" },
     { href: "/catalog?isNew=true", label: "Новинки", testId: "nav-new" },
-    { href: "/catalog?isBestseller=true", label: "Бестселлеры", testId: "nav-bestsellers" },
-    { href: "/#how-it-works", label: "Как это работает", testId: "nav-how-it-works" },
+    { href: "/about", label: "О бренде", testId: "nav-about" },
+    { href: "/payment", label: "Оплата", testId: "nav-payment" },
+    { href: "/contacts", label: "Контакты", testId: "nav-contacts" },
   ];
 
   return (
@@ -396,6 +397,37 @@ export function Navbar() {
                 </span>
               )}
             </Link>
+
+            <div className="pt-2 mt-1 border-t border-[#EFECE6] grid grid-cols-2 gap-1.5 text-xs text-[#6E5F57]">
+              <Link
+                href="/delivery"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1.5 px-2 rounded hover:bg-[#FAF8F5] hover:text-brand-chocolate"
+              >
+                Доставка PDF
+              </Link>
+              <Link
+                href="/returns"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1.5 px-2 rounded hover:bg-[#FAF8F5] hover:text-brand-chocolate"
+              >
+                Возврат
+              </Link>
+              <Link
+                href="/terms"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1.5 px-2 rounded hover:bg-[#FAF8F5] hover:text-brand-chocolate"
+              >
+                Оферта
+              </Link>
+              <Link
+                href="/privacy"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1.5 px-2 rounded hover:bg-[#FAF8F5] hover:text-brand-chocolate"
+              >
+                Конфиденциальность
+              </Link>
+            </div>
           </div>
 
           {/* Account section */}
