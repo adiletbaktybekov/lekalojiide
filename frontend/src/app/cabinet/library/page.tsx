@@ -112,22 +112,21 @@ export default function CabinetLibraryPage() {
   }
 
   return (
-    <div className="bg-[#FAF8F5] min-h-screen py-10">
+    <div className="bg-brand-ivory min-h-screen py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <CabinetNav />
         {/* Header Breadcrumbs & Title */}
-        <div className="border-b border-[#EAE4DC] pb-4 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="border-b border-brand-beige pb-4 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <span className="text-[11px] uppercase tracking-widest text-brand-rose font-semibold">
+            <span className="text-xs text-brand-rose font-semibold">
               Личная библиотека
             </span>
             <h1
-              className="font-serif text-2xl sm:text-3xl font-normal text-brand-chocolate mt-1"
-              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+              className="font-display text-3xl sm:text-4xl font-semibold text-brand-chocolate mt-1"
             >
               Мои купленные выкройки
             </h1>
-            <p className="text-xs text-[#8C7E75] mt-1">
+            <p className="text-xs text-brand-taupe mt-1">
               Бессрочный доступ ко всем приобретенным электронным лекалам и обновлениям версий
             </p>
           </div>
@@ -246,17 +245,17 @@ export default function CabinetLibraryPage() {
                           )}
                           <div className="flex flex-wrap items-center gap-1.5 mt-1">
                             {(item as any).isFullBundle && (
-                              <span className="text-[10px] font-semibold text-amber-900 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-sm">
+                              <span className="text-xs font-semibold text-amber-900 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-sm">
                                 Комплект ALL — все размеры и ростовки
                               </span>
                             )}
                             {sizeStr && (
-                              <span className="text-[11px] font-medium text-brand-800 bg-brand-100 px-2 py-0.5 rounded-sm">
+                              <span className="text-xs font-medium text-brand-800 bg-brand-100 px-2 py-0.5 rounded-sm">
                                 Размер: {sizeStr} RU
                               </span>
                             )}
                             {(heightStr || formatStr) && (
-                              <span className="text-[11px] text-atelier-muted">
+                              <span className="text-xs text-atelier-muted">
                                 {[
                                   heightStr ? `Рост ${heightStr} см` : "",
                                   formatStr,
@@ -270,11 +269,11 @@ export default function CabinetLibraryPage() {
                       </div>
 
                       {item.status === "ACTIVE" ? (
-                        <span className="inline-flex items-center text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-sm">
+                        <span className="inline-flex items-center text-xs font-bold px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-sm">
                           Активно
                         </span>
                       ) : (
-                        <span className="inline-flex items-center text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-red-50 text-red-700 border border-red-200 rounded-sm">
+                        <span className="inline-flex items-center text-xs font-bold px-2 py-0.5 bg-red-50 text-red-700 border border-red-200 rounded-sm">
                           Отозвано
                         </span>
                       )}
@@ -288,7 +287,7 @@ export default function CabinetLibraryPage() {
                           {title} ({sizeStr} / {heightStr})
                         </span>
                       </div>
-                      <div className="flex justify-between text-atelier-muted text-[11px]">
+                      <div className="flex justify-between text-atelier-muted text-xs">
                         <span>Актуальная версия:</span>
                         <span>v{version}</span>
                       </div>
@@ -311,7 +310,7 @@ export default function CabinetLibraryPage() {
                     {/* Sewing instructions */}
                     {instructionId ? (
                       <div className="pt-2">
-                        <span className="text-[10px] uppercase tracking-wider text-atelier-muted block mb-1 font-semibold">
+                        <span className="text-xs text-atelier-muted block mb-1 font-semibold">
                           Инструкции по пошиву:
                         </span>
                         <button
@@ -331,7 +330,7 @@ export default function CabinetLibraryPage() {
                       </div>
                     ) : (
                       <div className="pt-2 border-t border-atelier-border/40 mt-1">
-                        <div className="flex items-center space-x-1.5 text-[11px] text-atelier-muted py-1">
+                        <div className="flex items-center space-x-1.5 text-xs text-atelier-muted py-1">
                           <FileText className="w-3.5 h-3.5 text-atelier-muted shrink-0 opacity-70" />
                           <span>Инструкция по пошиву готовится</span>
                         </div>

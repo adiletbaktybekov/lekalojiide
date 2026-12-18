@@ -22,6 +22,16 @@ export interface IMailService {
   sendRefundNotificationEmail(to: string, orderNumber: string, refundAmount: number): Promise<void>;
   sendOrderStatusChangedEmail?(to: string, orderNumber: string, newStatus: string, note?: string): Promise<void>;
   sendAdminAlertEmail?(subject: string, details: string): Promise<void>;
+  /** Заказ ждёт перевод. Реквизиты в письмо не вкладываем: они доступны только после входа в кабинет. */
+  sendAwaitingPaymentEmail?(
+    to: string,
+    orderNumber: string,
+    amountText: string,
+    methodName: string | null,
+    orderUrl: string
+  ): Promise<void>;
+  sendPaymentRejectedEmail?(to: string, orderNumber: string, reason: string, orderUrl: string): Promise<void>;
+  sendOrderCancelledEmail?(to: string, orderNumber: string, reason?: string): Promise<void>;
 }
 
 export interface SentEmailRecord {
@@ -124,6 +134,36 @@ export class ConsoleMailService implements IMailService {
     const adminEmail = process.env.ADMIN_ALERT_EMAIL || "admin@lekalojiide.com";
     this.record(adminEmail, `[ADMIN ALERT] ${subject}`, "ADMIN_ALERT", { details });
     console.warn(`[MAIL ADMIN ALERT] ${subject}`);
+  }
+
+  async sendAwaitingPaymentEmail(
+    to: string,
+    orderNumber: string,
+    amountText: string,
+    methodName: string | null,
+    orderUrl: string
+  ): Promise<void> {
+    this.record(to, `Заказ ${orderNumber} ждёт оплату — LEKALO ZHIIDE`, "AWAITING_PAYMENT", {
+      orderNumber,
+      amountText,
+      methodName,
+      orderUrl,
+    });
+    console.log(`[MAIL] Awaiting payment email recorded for ${this.maskEmail(to)}: ${orderNumber}`);
+  }
+
+  async sendPaymentRejectedEmail(to: string, orderNumber: string, reason: string, orderUrl: string): Promise<void> {
+    this.record(to, `Перевод по заказу ${orderNumber} не найден — LEKALO ZHIIDE`, "PAYMENT_REJECTED", {
+      orderNumber,
+      reason,
+      orderUrl,
+    });
+    console.log(`[MAIL] Payment rejected email recorded for ${this.maskEmail(to)}: ${orderNumber}`);
+  }
+
+  async sendOrderCancelledEmail(to: string, orderNumber: string, reason?: string): Promise<void> {
+    this.record(to, `Заказ ${orderNumber} отменён — LEKALO ZHIIDE`, "ORDER_CANCELLED", { orderNumber, reason });
+    console.log(`[MAIL] Order cancelled email recorded for ${this.maskEmail(to)}: ${orderNumber}`);
   }
 
   getLastResetUrl(to: string): string | undefined {
@@ -363,6 +403,43 @@ export class ResendMailService implements IMailService {
       `<pre>${escapeHtml(details)}</pre>`,
       details,
       "ADMIN_ALERT"
+    );
+  }
+
+  async sendAwaitingPaymentEmail(
+    to: string,
+    orderNumber: string,
+    amountText: string,
+    methodName: string | null,
+    orderUrl: string
+  ): Promise<void> {
+    const method = methodName ? ` Способ: ${methodName}.` : "";
+    await this.dispatch(
+      to,
+      `Заказ ${orderNumber} ждёт оплату — LEKALO ZHIIDE`,
+      `<p>Заказ <strong>${escapeHtml(orderNumber)}</strong> ждёт перевод на <strong>${escapeHtml(amountText)}</strong>.${escapeHtml(method)}</p><p><a href="${escapeHtml(orderUrl)}">Открыть реквизиты в личном кабинете</a></p><p>Файлы откроются, когда мы увидим зачисление в банке. Мы не присылаем реквизиты в письмах: если получили их письмом, не переводите деньги и напишите нам.</p>`,
+      `Заказ ${orderNumber} ждёт перевод на ${amountText}.${method}\nРеквизиты в личном кабинете: ${orderUrl}\nФайлы откроются, когда мы увидим зачисление в банке.\nМы не присылаем реквизиты в письмах: если получили их письмом, не переводите деньги и напишите нам.`,
+      "AWAITING_PAYMENT"
+    );
+  }
+
+  async sendPaymentRejectedEmail(to: string, orderNumber: string, reason: string, orderUrl: string): Promise<void> {
+    await this.dispatch(
+      to,
+      `Перевод по заказу ${orderNumber} не найден — LEKALO ZHIIDE`,
+      `<p>Мы не нашли зачисление по заказу <strong>${escapeHtml(orderNumber)}</strong>.</p><p>Причина: ${escapeHtml(reason)}</p><p><a href="${escapeHtml(orderUrl)}">Открыть заказ и выбрать способ оплаты</a></p><p>Если деньги уже списаны, ответьте на это письмо и приложите номер операции.</p>`,
+      `Мы не нашли зачисление по заказу ${orderNumber}.\nПричина: ${reason}\nОткрыть заказ: ${orderUrl}\nЕсли деньги уже списаны, ответьте на это письмо и приложите номер операции.`,
+      "PAYMENT_REJECTED"
+    );
+  }
+
+  async sendOrderCancelledEmail(to: string, orderNumber: string, reason?: string): Promise<void> {
+    await this.dispatch(
+      to,
+      `Заказ ${orderNumber} отменён — LEKALO ZHIIDE`,
+      `<p>Заказ <strong>${escapeHtml(orderNumber)}</strong> отменён.${reason ? ` Причина: ${escapeHtml(reason)}` : ""}</p><p>Если вы уже перевели деньги по этому заказу, напишите нам.</p>`,
+      `Заказ ${orderNumber} отменён.${reason ? ` Причина: ${reason}` : ""}\nЕсли вы уже перевели деньги по этому заказу, напишите нам.`,
+      "ORDER_CANCELLED"
     );
   }
 

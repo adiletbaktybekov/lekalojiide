@@ -2,26 +2,15 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Product } from "../types";
 import { api } from "../lib/api";
 import { ProductCard } from "../components/catalog/ProductCard";
 import { Button } from "../components/ui/Button";
-import { TrustGuaranteeStrip } from "../components/shared/TrustGuaranteeStrip";
 import { isDeprecatedStorageUrl } from "../lib/image-url";
 import { CATALOG_CATEGORIES } from "../config/catalog-structure";
-import {
-  ArrowRight,
-  Scissors,
-  Printer,
-  Check,
-  Ruler,
-  Sparkles,
-  Box,
-  BookOpen,
-  SlidersHorizontal,
-  Shirt,
-  FileCheck,
-} from "lucide-react";
+import { GarmentArt, GradedPatternSheet, resolveGarmentKind } from "../components/ui/GarmentArt";
+import { ArrowRight } from "lucide-react";
 
 function collectUniqueImageUrls(items: Array<unknown>): string[] {
   const seen = new Set<string>();
@@ -98,66 +87,22 @@ export interface HomepageConfigState {
   };
 }
 
-const CATEGORIES_SHOWCASE = CATALOG_CATEGORIES;
-
-const JOURNEY_STEPS = [
+const STEPS = [
   {
-    step: "01",
-    title: "Выберите категорию",
-    desc: "Платья, юбки, брюки, блузы, жакеты и верхняя одежда.",
+    title: "Выберите модель и размер",
+    desc: "В карточке указаны доступные размеры, ростовки, ткань и сложность пошива.",
   },
   {
-    step: "02",
-    title: "Подберите модель",
-    desc: "Изучите фото посадки, техрисунок и рекомендации по тканям.",
+    title: "Оплатите переводом",
+    desc: "После оформления заказа покажем сумму и реквизиты. Способы оплаты видны в заказе.",
   },
   {
-    step: "03",
-    title: "Укажите размер или мерки",
-    desc: "Выберите нужный размер и рост или используйте индивидуальные параметры.",
+    title: "Получите PDF в кабинете",
+    desc: "Откроем файлы, как только увидим зачисление в банке. Пришлём письмо.",
   },
   {
-    step: "04",
-    title: "Проверьте детали и посадку",
-    desc: "Точные линии кроя, разметка совмещения, инструкция по пошиву и 3D-превью (при наличии).",
-  },
-  {
-    step: "05",
-    title: "Получите готовый файл",
-    desc: "Доступ к PDF-выкройкам формата A4 и плоттера 900 мм в личной библиотеке после оплаты.",
-  },
-];
-
-const PLATFORM_CAPABILITIES = [
-  {
-    icon: Ruler,
-    title: "Индивидуальные мерки",
-    desc: "Учёт точных параметров фигуры и ростовых групп для аккуратной посадки без сложных подгонок.",
-  },
-  {
-    icon: Sparkles,
-    title: "Автоматическое построение",
-    desc: "Конструкторская база рассчитывает геометрию деталей по проверенным методикам кроя.",
-  },
-  {
-    icon: SlidersHorizontal,
-    title: "2D-редактор и техрисунки",
-    desc: "Чёткие контуры, контрольные метки, долевая нить, вытачки и припуски на швы.",
-  },
-  {
-    icon: Box,
-    title: "3D-примерка на манекене",
-    desc: "Визуальная оценка силуэта, объёмов и пропорций модели до раскроя ткани.",
-  },
-  {
-    icon: Printer,
-    title: "Форматы PDF A4 и плоттер 900 мм",
-    desc: "Масштаб 1:1 с тестовым квадратом 10×10 см — для домашнего принтера или печати в копицентре.",
-  },
-  {
-    icon: BookOpen,
-    title: "Личная библиотека выкроек",
-    desc: "Все купленные модели, версии файлов и инструкции по пошиву всегда под рукой в кабинете.",
+    title: "Распечатайте в масштабе 100%",
+    desc: "Измерьте контрольный квадрат линейкой: если 10 × 10 см, можно кроить.",
   },
 ];
 
@@ -170,6 +115,7 @@ export function HomeView({
   initialProducts = null,
   initialHomepageConfig = null,
 }: HomeViewProps) {
+  const router = useRouter();
   const hasInitialProducts = Array.isArray(initialProducts);
   const [products, setProducts] = useState<Product[]>(
     hasInitialProducts ? initialProducts : []
@@ -270,6 +216,9 @@ export function HomeView({
     products.find((p) => Boolean(p.coverImage)) || products[0] || null;
   const featuredProduct = hasValidHeroConfig ? heroFeatured!.product! : firstProductWithCover;
 
+  // Блок «Выкройка недели» показываем, только если владелец включил его в админке и товар существует.
+  const showFeatured = hasValidHeroConfig;
+
   const heroImageUrls = useMemo(() => {
     if (hasValidHeroConfig) {
       return collectUniqueImageUrls([
@@ -299,399 +248,241 @@ export function HomeView({
     ? heroFeatured?.basePrice ?? featuredProduct?.currentPrice ?? featuredProduct?.basePrice ?? 0
     : featuredProduct?.currentPrice ?? featuredProduct?.basePrice ?? 0;
 
+  const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const q = String(new FormData(e.currentTarget).get("q") || "").trim();
+    router.push(q ? `/catalog?search=${encodeURIComponent(q)}` : "/catalog");
+  };
+
   return (
     <div className="bg-white">
-      {/* 1. EDITORIAL HERO SECTION */}
-      <section className="relative bg-[#FAF8F5] border-b border-[#EAE4DC]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            {/* Left Copy */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white border border-[#E6DFD6] text-xs text-brand-chocolate">
-                <Sparkles className="w-3.5 h-3.5 text-brand-rose" />
-                <span>Цифровые выкройки и онлайн-конструирование</span>
-              </div>
-
-              <h1
-                className="font-serif text-3xl sm:text-4xl lg:text-[46px] font-normal text-brand-chocolate leading-[1.14] tracking-tight"
-                style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+      <section className="cutting-mat text-white overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-7 py-14 sm:py-20 lg:py-28">
+            <h1 className="text-white text-[2.5rem] leading-[1.02] sm:text-6xl lg:text-7xl font-extrabold">
+              Распечатайте выкройку дома и начните шить
+            </h1>
+            <p className="mt-6 text-lg sm:text-xl text-white/90 max-w-xl">
+              Готовые PDF-лекала одежды по размеру и росту. Печатайте дома на листах A4 или в копицентре на плоттере.
+            </p>
+            <form onSubmit={handleSearch} role="search" className="mt-9 flex flex-col sm:flex-row gap-3 max-w-xl">
+              <label htmlFor="home-search" className="sr-only">
+                Найти выкройку
+              </label>
+              <input
+                id="home-search"
+                name="q"
+                type="search"
+                placeholder="Платье, юбка, жакет"
+                className="flex-1 min-h-[56px] px-5 rounded-md bg-white text-brand-chocolate text-base placeholder-brand-taupe"
+              />
+              <button
+                type="submit"
+                className="min-h-[56px] px-8 rounded-md bg-tape text-brand-chocolate text-base font-bold hover:bg-tape-deep transition-colors"
               >
-                Выкройки одежды с точной посадкой и готовыми файлами для пошива
-              </h1>
-
-              <p className="text-sm sm:text-base text-brand-graphite/80 leading-relaxed max-w-xl">
-                Выбирайте современные модели из каталога по росту и размеру. Каждая готовая к покупке выкройка включает инструкцию по пошиву и форматы для печати A4 и плоттера 900 мм.
-              </p>
-
-              {/* Primary CTAs */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-                <Link href="/catalog" className="w-full sm:w-auto">
-                  <Button size="lg" className="w-full sm:w-auto">
-                    <span>Перейти в каталог</span>
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </Link>
-                <a href="#how-it-works" className="w-full sm:w-auto">
-                  <Button variant="outline" size="lg" className="w-full sm:w-auto bg-white/70">
-                    Как это работает
-                  </Button>
-                </a>
-              </div>
-
-              {/* Clean Trust Row */}
-              <div className="pt-4 border-t border-[#E8E1D8] grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs text-brand-graphite/80">
-                <div className="flex items-center space-x-2">
-                  <Check className="w-4 h-4 text-brand-rose shrink-0" />
-                  <span>Размеры 40–60 и 3 ростовки</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Check className="w-4 h-4 text-brand-rose shrink-0" />
-                  <span>Печать A4 и плоттер 900 мм</span>
-                </div>
-                <div className="flex items-center space-x-2 col-span-2 sm:col-span-1">
-                  <Check className="w-4 h-4 text-brand-rose shrink-0" />
-                  <span>Доступ сразу после оплаты</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Editorial Featured Card */}
-            <div className="lg:col-span-5">
-              <Link
-                href={heroProductLink}
-                className="group block bg-white rounded-xl border border-[#EAE4DC] p-3 sm:p-4 shadow-sm hover:shadow-md transition-all duration-300"
-              >
-                <div className="relative aspect-[4/5] rounded-lg overflow-hidden bg-[#F5EFE7]">
-                  {isLoading && !currentHeroImageUrl ? (
-                    <div className="w-full h-full animate-pulse bg-[#EFE8DE]" />
-                  ) : currentHeroImageUrl ? (
-                    <img
-                      key={currentHeroImageUrl}
-                      src={currentHeroImageUrl}
-                      alt={heroProductTitle}
-                      onError={() =>
-                        setHeroImgState((prev) => ({
-                          key: heroImageStateKey,
-                          index: (prev.key === heroImageStateKey ? prev.index : 0) + 1,
-                        }))
-                      }
-                      className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#FAF7F2] to-[#F3ECE2]">
-                      <div className="w-14 h-14 rounded-full bg-white/90 border border-[#E6DDD1] flex items-center justify-center mb-3 shadow-2xs">
-                        <Scissors className="w-6 h-6 text-brand-rose stroke-[1.4]" />
-                      </div>
-                      <span
-                        className="font-serif text-sm tracking-widest uppercase text-brand-chocolate"
-                        style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-                      >
-                        LEKALO ZHIIDE
-                      </span>
-                      <span className="text-[11px] text-[#8C7E75] mt-1">
-                        Твоя идея. Твоя форма.
-                      </span>
-                    </div>
-                  )}
-                  <div className="absolute top-3 left-3">
-                    <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-medium bg-white/95 text-brand-chocolate border border-[#EAE4DC] shadow-2xs">
-                      {heroFeatured?.badge || "Выбор редакции"}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="pt-3.5 px-1 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-[11px] text-[#8C7E75] uppercase tracking-wider">
-                      Готовая PDF-выкройка
-                    </p>
-                    <h2 className="text-sm sm:text-base font-medium text-brand-chocolate truncate mt-0.5">
-                      {heroProductTitle}
-                    </h2>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <span className="text-sm sm:text-base font-semibold text-brand-chocolate block">
-                      {Number(heroProductPrice).toLocaleString("ru-RU")} KGS
-                    </span>
-                    <span className="text-[11px] text-brand-rose font-medium group-hover:underline">
-                      Открыть →
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            </div>
+                Найти выкройку
+              </button>
+            </form>
+            <Link
+              href="/catalog"
+              className="mt-6 inline-flex items-center gap-2 text-base font-semibold text-white underline underline-offset-4 decoration-2 hover:text-tape"
+            >
+              Смотреть весь каталог
+              <ArrowRight className="w-5 h-5" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="hidden lg:block lg:col-span-5 self-end">
+            <GradedPatternSheet className="w-full max-h-[620px] " />
           </div>
         </div>
       </section>
+      <div className="tape-measure" aria-hidden="true" />
 
-      {/* 2. CATEGORIES QUICK NAVIGATION */}
-      <section className="py-12 sm:py-16 bg-white border-b border-[#EFECE6]">
+      <section className="py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
-            <div>
-              <span className="text-xs uppercase tracking-widest text-brand-rose font-medium">
-                Навигация по гардеробу
-              </span>
-              <h2
-                className="font-serif text-2xl sm:text-3xl font-normal text-brand-chocolate mt-1"
-                style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-              >
-                Категории выкроек
-              </h2>
-            </div>
-            <Link
-              href="/catalog"
-              className="text-xs sm:text-sm font-medium text-brand-chocolate hover:text-brand-rose inline-flex items-center space-x-1 transition-colors"
-            >
-              <span>Смотреть весь каталог</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-            {CATEGORIES_SHOWCASE.map((cat) => (
+          <h2>Что будем шить?</h2>
+          <div className="mt-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+            {CATALOG_CATEGORIES.map((cat) => (
               <Link
                 key={cat.slug}
                 href={`/catalog?categorySlug=${cat.slug}`}
-                className="group p-4 sm:p-5 rounded-lg bg-[#FAF8F5] border border-[#EFEAE3] hover:border-brand-rose/60 hover:bg-white hover:shadow-xs transition-all flex flex-col justify-between min-h-[112px]"
+                className="group rounded-lg bg-brand-ivory hover:bg-mat text-mat hover:text-white transition-colors p-4 sm:p-5 flex flex-col"
               >
-                <div className="w-8 h-8 rounded-full bg-white border border-[#EAE4DC] flex items-center justify-center mb-3 group-hover:border-brand-rose/40 transition-colors">
-                  <Shirt className="w-4 h-4 text-brand-rose stroke-[1.6]" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-medium text-brand-chocolate group-hover:text-brand-rose transition-colors leading-snug">
-                    {cat.title}
-                  </h3>
-                  <p className="text-[11px] text-[#8C7E75] mt-1 leading-snug">
-                    {cat.subtitle}
-                  </p>
-                </div>
+                <GarmentArt kind={resolveGarmentKind(cat.slug, cat.title)} className="h-28 sm:h-32 mx-auto" />
+                <span className="mt-5 text-base font-semibold leading-snug text-brand-chocolate group-hover:text-white">
+                  {cat.title}
+                </span>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 3. POPULAR PATTERNS SHOWCASE */}
-      <section className="py-14 sm:py-18 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-            <div>
-              <span className="text-xs uppercase tracking-widest text-brand-rose font-medium">
-                Коллекция моделей
-              </span>
-              <h2
-                className="font-serif text-2xl sm:text-3xl font-normal text-brand-chocolate mt-1"
-                style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-              >
-                Популярные выкройки
-              </h2>
-            </div>
+      {showFeatured && (
+        <section className="pb-14 sm:pb-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <Link
+              href={heroProductLink}
+              className="group grid md:grid-cols-2 rounded-xl overflow-hidden bg-tape-soft text-brand-chocolate"
+            >
+              <div className="aspect-[4/3] md:aspect-auto md:min-h-[420px] bg-mat-soft text-mat flex items-center justify-center overflow-hidden">
+                {currentHeroImageUrl ? (
+                  <img
+                    key={currentHeroImageUrl}
+                    src={currentHeroImageUrl}
+                    alt={heroProductTitle}
+                    onError={() =>
+                      setHeroImgState((prev) => ({
+                        key: heroImageStateKey,
+                        index: (prev.key === heroImageStateKey ? prev.index : 0) + 1,
+                      }))
+                    }
+                    className="w-full h-full object-cover object-top"
+                  />
+                ) : (
+                  <GarmentArt
+                    kind={resolveGarmentKind((featuredProduct as any)?.categoryTitle, heroProductTitle)}
+                    className="h-3/5 max-h-72"
+                  />
+                )}
+              </div>
+              <div className="p-7 sm:p-12 flex flex-col justify-center">
+                <p className="text-sm font-semibold text-brand-500">{heroFeatured?.badge || "Выкройка недели"}</p>
+                <h2 className="mt-3 text-3xl sm:text-4xl">{heroProductTitle}</h2>
+                {heroFeatured?.description && <p className="mt-4 text-base">{heroFeatured.description}</p>}
+                {Number(heroProductPrice) > 0 && (
+                  <p className="mt-6 text-2xl font-bold">{Number(heroProductPrice).toLocaleString("ru-RU")} сом</p>
+                )}
+                <span className="mt-7 inline-flex self-start items-center min-h-[54px] px-7 rounded-md bg-brand-chocolate text-white text-base font-semibold group-hover:bg-mat transition-colors">
+                  Открыть выкройку
+                </span>
+              </div>
+            </Link>
+          </div>
+        </section>
+      )}
 
-            {/* Clean Pill Tabs */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-              {[
-                { key: "all", label: "Все модели" },
-                { key: "dresses", label: "Платья" },
-                { key: "bottoms", label: "Юбки и брюки" },
-                { key: "new", label: "Новинки" },
-              ].map((tab) => (
+      <section className="pb-16 sm:pb-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
+            <h2>Выкройки в каталоге</h2>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Подборка">
+              {(
+                [
+                  ["all", "Все"],
+                  ["dresses", "Платья"],
+                  ["bottoms", "Юбки и брюки"],
+                  ["new", "Новинки"],
+                ] as const
+              ).map(([key, label]) => (
                 <button
-                  key={tab.key}
+                  key={key}
                   type="button"
-                  onClick={() => setActiveTab(tab.key as any)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all border ${
-                    activeTab === tab.key
-                      ? "bg-brand-chocolate text-white border-brand-chocolate"
-                      : "bg-[#FAF8F5] text-brand-graphite border-[#EAE4DC] hover:border-brand-chocolate/50"
+                  aria-pressed={activeTab === key}
+                  onClick={() => setActiveTab(key)}
+                  className={`min-h-[44px] px-4 rounded-md text-sm font-semibold transition-colors ${
+                    activeTab === key
+                      ? "bg-brand-chocolate text-white"
+                      : "bg-brand-ivory text-brand-chocolate hover:bg-brand-beige"
                   }`}
                 >
-                  {tab.label}
+                  {label}
                 </button>
               ))}
             </div>
           </div>
 
           {isLoading ? (
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-6" aria-busy="true">
               {[0, 1, 2, 3].map((idx) => (
-                <div key={idx} className="flex flex-col">
-                  <div className="aspect-[3/4] rounded-lg bg-[#F6F2EC] border border-[#EFEAE3] animate-pulse" />
-                  <div className="h-4 w-3/4 bg-[#F1EBE2] rounded mt-3 animate-pulse" />
-                  <div className="h-3.5 w-1/3 bg-[#F1EBE2] rounded mt-2 animate-pulse" />
+                <div key={idx}>
+                  <div className="aspect-[3/4] rounded-lg bg-brand-100 animate-pulse" />
+                  <div className="h-5 w-3/4 bg-brand-100 rounded mt-4 animate-pulse" />
                 </div>
               ))}
             </div>
           ) : tabProducts.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10 sm:gap-x-6">
               {tabProducts.map((product, index) => (
                 <ProductCard key={product.id} product={product} priority={index < 4} />
               ))}
             </div>
           ) : (
-            <div className="bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl p-10 text-center">
-              <p className="text-sm font-medium text-brand-chocolate">
-                В этой подборке пока нет опубликованных моделей
+            <div className="rounded-lg bg-brand-ivory p-8 sm:p-12">
+              <h3>{activeTab === "all" ? "Каталог пополняется" : "В этой подборке пока пусто"}</h3>
+              <p className="mt-2 text-brand-taupe">
+                {activeTab === "all"
+                  ? "Новые выкройки появятся здесь, как только мы их опубликуем."
+                  : "Посмотрите все выкройки, которые есть сейчас."}
               </p>
-              <p className="text-xs text-[#8C7E75] mt-1">
-                Посмотрите все доступные модели в общем каталоге.
-              </p>
-              <button
-                type="button"
-                onClick={() => setActiveTab("all")}
-                className="mt-4 inline-flex items-center px-4 py-2 rounded-md text-xs font-medium bg-brand-chocolate text-white hover:bg-brand-chocolateHover transition-colors"
-              >
-                Показать все модели
-              </button>
+              {activeTab !== "all" && (
+                <Button className="mt-5" onClick={() => setActiveTab("all")}>
+                  Показать все выкройки
+                </Button>
+              )}
             </div>
           )}
 
-          <div className="mt-10 text-center">
-            <Link href="/catalog">
+          {tabProducts.length > 0 && (
+            <Link href="/catalog" className="mt-12 inline-block">
               <Button variant="outline" size="lg">
-                <span>Открыть все выкройки в каталоге</span>
-                <ArrowRight className="w-4 h-4 ml-2" />
+                Открыть весь каталог
               </Button>
             </Link>
-          </div>
+          )}
         </div>
       </section>
 
-      {/* 4. HOW IT WORKS: 5-STEP INDIVIDUAL CONSTRUCTION JOURNEY */}
-      <section
-        id="how-it-works"
-        className="py-14 sm:py-20 bg-[#FAF8F5] border-y border-[#EAE4DC]"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-10 sm:mb-12">
-            <span className="text-xs uppercase tracking-widest text-brand-rose font-medium">
-              Простой и понятный процесс
-            </span>
-            <h2
-              className="font-serif text-2xl sm:text-3xl font-normal text-brand-chocolate mt-1"
-              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-            >
-              От выбора модели до готовой выкройки за 5 шагов
-            </h2>
-            <p className="text-sm text-brand-graphite/75 mt-2 leading-relaxed">
-              Мы объединили удобство интернет-магазина выкроек и точность современного конструирования одежды.
+      <section id="how-it-works" className="bg-brand-ivory py-16 sm:py-24 scroll-mt-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-16">
+          <div className="lg:col-span-4">
+            <h2>От заказа до раскроя</h2>
+            <p className="mt-4 text-brand-taupe">
+              Файлы хранятся в вашем кабинете: если лист испортился, распечатайте его ещё раз.
             </p>
+            <Link href="/delivery" className="mt-6 inline-block font-semibold underline underline-offset-4 decoration-2">
+              Как правильно распечатать
+            </Link>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {JOURNEY_STEPS.map((item) => (
-              <div
-                key={item.step}
-                className="bg-white rounded-lg border border-[#EAE4DC] p-5 flex flex-col justify-between"
-              >
+          <ol className="lg:col-span-8 divide-y-2 divide-brand-300 border-y-2 border-brand-300">
+            {STEPS.map((step, index) => (
+              <li key={step.title} className="py-6 sm:py-7 grid grid-cols-[3rem_1fr] sm:grid-cols-[5rem_1fr] gap-x-3">
+                <span className="text-3xl sm:text-4xl font-extrabold leading-none text-brand-rose" aria-hidden="true">
+                  {index + 1}
+                </span>
                 <div>
-                  <span
-                    className="font-serif text-2xl text-brand-rose/80 block mb-3"
-                    style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-                  >
-                    {item.step}
-                  </span>
-                  <h3 className="text-sm font-semibold text-brand-chocolate leading-snug">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-brand-graphite/75 mt-2 leading-relaxed">
-                    {item.desc}
-                  </p>
+                  <h3 className="text-xl sm:text-2xl">{step.title}</h3>
+                  <p className="mt-1.5 text-brand-500">{step.desc}</p>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
-
-          <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <Link href="/cabinet/measurements" className="w-full sm:w-auto">
-              <Button size="md" className="w-full sm:w-auto">
-                <Ruler className="w-4 h-4 mr-2" />
-                <span>Внести свои мерки</span>
-              </Button>
-            </Link>
-            <Link href="/catalog" className="w-full sm:w-auto">
-              <Button variant="outline" size="md" className="w-full sm:w-auto bg-white">
-                Выбрать модель в каталоге
-              </Button>
-            </Link>
-          </div>
+          </ol>
         </div>
       </section>
 
-      {/* 5. PLATFORM CAPABILITIES (CLEAN, NON-TECHNICAL) */}
-      <section className="py-14 sm:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-10 sm:mb-12">
-            <span className="text-xs uppercase tracking-widest text-brand-rose font-medium">
-              Почему LEKALO ZHIIDE
-            </span>
-            <h2
-              className="font-serif text-2xl sm:text-3xl font-normal text-brand-chocolate mt-1"
-              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-            >
-              Всё для уверенного и аккуратного пошива
-            </h2>
-            <p className="text-sm text-brand-graphite/75 mt-2 leading-relaxed">
-              Профессиональная конструкторская основа скрыта за простым и понятным интерфейсом — вы получаете выверенный результат с первого раза.
+      <section className="py-16 sm:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-5">
+          <div className="rounded-xl bg-brand-ivory p-7 sm:p-10">
+            <h2 className="text-2xl sm:text-3xl">A4: печать дома</h2>
+            <p className="mt-3 text-brand-500">
+              Выкройка разбита на обычные листы с метками для склейки. Печатайте без подгонки под страницу.
             </p>
+            <svg viewBox="0 0 320 150" className="mt-8 w-full max-w-sm text-mat" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              {[0, 1, 2, 3].map((c) => [0, 1].map((r) => <rect key={`${c}-${r}`} x={4 + c * 78} y={4 + r * 72} width="74" height="68" />))}
+              <path d="M40 130 C70 60 120 120 160 60 C200 10 250 40 285 24 L296 120 Z" stroke="#F2C01F" strokeWidth="4" strokeLinejoin="round" />
+            </svg>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {PLATFORM_CAPABILITIES.map((cap) => {
-              const Icon = cap.icon;
-              return (
-                <div
-                  key={cap.title}
-                  className="p-6 rounded-lg bg-[#FAF8F5]/70 border border-[#EFEAE3] hover:border-[#DCD3C7] hover:bg-white transition-all"
-                >
-                  <div className="w-10 h-10 rounded-full bg-white border border-[#EAE4DC] flex items-center justify-center mb-4">
-                    <Icon className="w-4 h-4 text-brand-rose stroke-[1.6]" />
-                  </div>
-                  <h3 className="text-base font-medium text-brand-chocolate">
-                    {cap.title}
-                  </h3>
-                  <p className="text-xs sm:text-[13px] text-brand-graphite/75 mt-2 leading-relaxed">
-                    {cap.desc}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 5b. TRUST & QUALITY GUARANTEES */}
-      <TrustGuaranteeStrip variant="full" />
-
-      {/* 6. BOTTOM EDITORIAL CTA */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 bg-white">
-        <div className="max-w-7xl mx-auto bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-6 py-10 sm:px-12 sm:py-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          <div className="max-w-xl">
-            <div className="inline-flex items-center space-x-2 text-xs text-brand-rose font-medium mb-2">
-              <FileCheck className="w-4 h-4" />
-              <span>Личная библиотека выкроек</span>
-            </div>
-            <h2
-              className="font-serif text-2xl sm:text-3xl font-normal text-brand-chocolate"
-              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-            >
-              Начните шить изделие своей мечты уже сегодня
-            </h2>
-            <p className="text-sm text-brand-graphite/75 mt-2 leading-relaxed">
-              Создайте бесплатный аккаунт, чтобы сохранять купленные выкройки, получать обновления версий и скачивать PDF-файлы в любой момент.
+          <div className="rounded-xl bg-brand-ivory p-7 sm:p-10">
+            <h2 className="text-2xl sm:text-3xl">Плоттер: печать в копицентре</h2>
+            <p className="mt-3 text-brand-500">
+              Один длинный лист шириной 900 мм, клеить ничего не нужно. Отправьте файл в любой копицентр с плоттером.
             </p>
-          </div>
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto shrink-0">
-            <Link href="/catalog" className="w-full sm:w-auto">
-              <Button size="lg" className="w-full sm:w-auto">
-                Выбрать выкройку
-              </Button>
-            </Link>
-            <Link href="/register" className="w-full sm:w-auto">
-              <Button variant="outline" size="lg" className="w-full sm:w-auto bg-white">
-                Создать аккаунт
-              </Button>
-            </Link>
+            <svg viewBox="0 0 320 150" className="mt-8 w-full max-w-sm text-mat" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M28 6 H316 V146 H28" />
+              <ellipse cx="28" cy="76" rx="16" ry="70" />
+              <ellipse cx="28" cy="76" rx="5" ry="22" />
+              <path d="M70 130 C100 60 140 120 176 60 C210 10 256 40 288 24 L300 120 Z" stroke="#F2C01F" strokeWidth="4" strokeLinejoin="round" />
+            </svg>
           </div>
         </div>
       </section>

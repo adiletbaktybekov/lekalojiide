@@ -117,10 +117,10 @@ export default function MockPaymentPage() {
           {/* Header */}
           <div className="bg-gradient-to-r from-brand-950 via-brand-900 to-brand-950 text-white p-6 sm:p-8">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-brand-300">
+              <span className="text-xs font-bold text-brand-300">
                 KGS Sandbox • Тестовый платёжный шлюз
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-sm">
+              <span className="text-xs font-bold px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 rounded-sm">
                 Песочница
               </span>
             </div>
@@ -149,14 +149,14 @@ export default function MockPaymentPage() {
                   </span>
                 </div>
               )}
-              <div className="flex justify-between text-atelier-muted text-[11px]">
+              <div className="flex justify-between text-atelier-muted text-xs">
                 <span>Ключ идемпотентности:</span>
                 <span className="font-mono truncate max-w-[200px]">
                   {idempotencyKey}
                 </span>
               </div>
               {verifiedStatus && (
-                <div className="flex justify-between text-[11px] pt-1 border-t border-atelier-border/60">
+                <div className="flex justify-between text-xs pt-1 border-t border-atelier-border/60">
                   <span>Текущий статус заказа:</span>
                   <span
                     className={`font-bold px-2 py-0.2 rounded-sm ${
@@ -267,7 +267,7 @@ export default function MockPaymentPage() {
             )}
 
             {/* Footer security notice */}
-            <div className="pt-4 border-t border-atelier-border/80 flex items-center justify-center space-x-2 text-[11px] text-atelier-muted">
+            <div className="pt-4 border-t border-atelier-border/80 flex items-center justify-center space-x-2 text-xs text-atelier-muted">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
               <span>Тестовый контур • HMAC-SHA256 подпись вебхуков активна</span>
             </div>

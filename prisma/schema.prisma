@@ -388,6 +388,7 @@ model CartItem {
 
 enum OrderStatus {
   PENDING
+  PENDING_PAYMENT
   PAID
   PARTIALLY_REFUNDED
   REFUNDED

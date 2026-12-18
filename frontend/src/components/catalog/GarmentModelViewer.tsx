@@ -189,7 +189,7 @@ export default function GarmentModelViewer({
 
   if (!activeModel) {
     return (
-      <div className="p-8 text-center bg-[#FAF8F5] border border-[#EFECE6] rounded-xl text-neutral-500 text-sm">
+      <div className="p-8 text-center bg-brand-ivory border border-brand-beige rounded-xl text-neutral-500 text-sm">
         3D-модель изделия временно недоступна.
       </div>
     );
@@ -198,27 +198,27 @@ export default function GarmentModelViewer({
   return (
     <div
       ref={containerRef}
-      className={`relative flex flex-col bg-[#FAF8F5] border border-[#EFECE6] rounded-2xl overflow-hidden transition-all ${
-        isFullscreen ? "fixed inset-0 z-50 rounded-none w-screen h-screen bg-[#FAF8F5]" : "w-full"
+      className={`relative flex flex-col bg-brand-ivory border border-brand-beige rounded-2xl overflow-hidden transition-all ${
+        isFullscreen ? "fixed inset-0 z-50 rounded-none w-screen h-screen bg-brand-ivory" : "w-full"
       }`}
     >
       {/* 3D Top Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-white/80 backdrop-blur-md border-b border-[#EFECE6] text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-white/80 backdrop-blur-md border-b border-brand-beige text-xs">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#B77D78]/10 text-[#B77D78] font-bold text-[10px]">
+          <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-rose/10 text-brand-rose font-bold text-xs">
             3D
           </span>
           <div>
             <div className="flex items-center gap-2">
               <span className="font-semibold text-neutral-800">{activeModel.title || "Интерактивная 3D-примерка"}</span>
               {isDemoModel && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold tracking-wider bg-amber-100 text-amber-800 border border-amber-300">
+                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
                   ДЕМО-ОБРАЗЕЦ
                 </span>
               )}
             </div>
             {activeModel.sampleSize && (
-              <span className="inline-block px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600 text-[11px] mt-0.5">
+              <span className="inline-block px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600 text-xs mt-0.5">
                 Размер образца: {activeModel.sampleSize}
               </span>
             )}
@@ -251,11 +251,11 @@ export default function GarmentModelViewer({
         {/* Action Controls */}
         <div className="flex items-center gap-1.5 ml-auto">
           {/* Preset Camera Angles */}
-          <div className="inline-flex rounded-lg border border-[#EFECE6] bg-white p-0.5">
+          <div className="inline-flex rounded-lg border border-brand-beige bg-white p-0.5">
             <button
               type="button"
               onClick={() => setPresetAngle("front")}
-              className={`px-2 py-1 text-[11px] rounded transition-colors ${
+              className={`px-2 py-1 text-xs rounded transition-colors ${
                 cameraAngle === "front" ? "bg-neutral-900 text-white font-medium" : "text-neutral-600 hover:text-neutral-900"
               }`}
               title="Вид спереди"
@@ -265,7 +265,7 @@ export default function GarmentModelViewer({
             <button
               type="button"
               onClick={() => setPresetAngle("side")}
-              className={`px-2 py-1 text-[11px] rounded transition-colors ${
+              className={`px-2 py-1 text-xs rounded transition-colors ${
                 cameraAngle === "side" ? "bg-neutral-900 text-white font-medium" : "text-neutral-600 hover:text-neutral-900"
               }`}
               title="Вид сбоку"
@@ -275,7 +275,7 @@ export default function GarmentModelViewer({
             <button
               type="button"
               onClick={() => setPresetAngle("back")}
-              className={`px-2 py-1 text-[11px] rounded transition-colors ${
+              className={`px-2 py-1 text-xs rounded transition-colors ${
                 cameraAngle === "back" ? "bg-neutral-900 text-white font-medium" : "text-neutral-600 hover:text-neutral-900"
               }`}
               title="Вид сзади"
@@ -285,11 +285,11 @@ export default function GarmentModelViewer({
           </div>
 
           {/* Zoom controls */}
-          <div className="inline-flex rounded-lg border border-[#EFECE6] bg-white p-0.5">
+          <div className="inline-flex rounded-lg border border-brand-beige bg-white p-0.5">
             <button
               type="button"
               onClick={() => adjustZoom(-15)}
-              className="px-2 py-1 text-[11px] rounded text-neutral-600 hover:text-neutral-900 transition-colors"
+              className="px-2 py-1 text-xs rounded text-neutral-600 hover:text-neutral-900 transition-colors"
               title="Приблизить"
               aria-label="Приблизить 3D-модель"
             >
@@ -298,7 +298,7 @@ export default function GarmentModelViewer({
             <button
               type="button"
               onClick={() => adjustZoom(15)}
-              className="px-2 py-1 text-[11px] rounded text-neutral-600 hover:text-neutral-900 transition-colors"
+              className="px-2 py-1 text-xs rounded text-neutral-600 hover:text-neutral-900 transition-colors"
               title="Отдалить"
               aria-label="Отдалить 3D-модель"
             >
@@ -310,8 +310,8 @@ export default function GarmentModelViewer({
           <button
             type="button"
             onClick={() => setAutoRotate(!autoRotate)}
-            className={`p-1.5 rounded-lg border border-[#EFECE6] transition-colors ${
-              autoRotate ? "bg-[#B77D78] text-white border-[#B77D78]" : "bg-white text-neutral-600 hover:bg-neutral-50"
+            className={`p-1.5 rounded-lg border border-brand-beige transition-colors ${
+              autoRotate ? "bg-brand-rose text-white border-brand-rose" : "bg-white text-neutral-600 hover:bg-neutral-50"
             }`}
             title={autoRotate ? "Остановить вращение" : "Автоматическое вращение"}
             aria-label="Авто-вращение"
@@ -325,7 +325,7 @@ export default function GarmentModelViewer({
           <button
             type="button"
             onClick={handleResetCamera}
-            className="p-1.5 rounded-lg border border-[#EFECE6] bg-white text-neutral-600 hover:bg-neutral-50 transition-colors"
+            className="p-1.5 rounded-lg border border-brand-beige bg-white text-neutral-600 hover:bg-neutral-50 transition-colors"
             title="Сбросить ракурс"
             aria-label="Сбросить ракурс"
           >
@@ -338,7 +338,7 @@ export default function GarmentModelViewer({
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="p-1.5 rounded-lg border border-[#EFECE6] bg-white text-neutral-600 hover:bg-neutral-50 transition-colors"
+            className="p-1.5 rounded-lg border border-brand-beige bg-white text-neutral-600 hover:bg-neutral-50 transition-colors"
             title={isFullscreen ? "Свернуть" : "На весь экран"}
             aria-label="На весь экран"
           >
@@ -360,7 +360,7 @@ export default function GarmentModelViewer({
         {viewerInitError ? (
           <div className="flex flex-col items-center justify-center p-8 text-center max-w-sm">
             <p className="text-xs font-semibold text-neutral-800 mb-1">3D-движок недоступен</p>
-            <p className="text-[11px] text-neutral-500">{viewerInitError}</p>
+            <p className="text-xs text-neutral-500">{viewerInitError}</p>
           </div>
         ) : modelViewerDefined ? (
           <>
@@ -388,7 +388,7 @@ export default function GarmentModelViewer({
               {!isLoaded && !modelLoadError && (
                 <div
                   slot="poster"
-                  className="absolute inset-0 flex flex-col items-center justify-center bg-[#FAF8F5] p-6 text-center"
+                  className="absolute inset-0 flex flex-col items-center justify-center bg-brand-ivory p-6 text-center"
                 >
                   {activeModel.posterUrl ? (
                     <img
@@ -398,17 +398,17 @@ export default function GarmentModelViewer({
                     />
                   ) : null}
                   <div className="absolute inset-0 bg-white/60 backdrop-blur-xs flex flex-col items-center justify-center">
-                    <div className="w-9 h-9 border-2 border-[#B77D78] border-t-transparent rounded-full animate-spin mb-3" />
+                    <div className="w-9 h-9 border-2 border-brand-rose border-t-transparent rounded-full animate-spin mb-3" />
                     <p className="text-xs font-medium text-neutral-800">Загрузка 3D-модели изделия...</p>
-                    <p className="text-[11px] text-neutral-500 mt-1">Формат GLB • Высокая детализация швов</p>
+                    <p className="text-xs text-neutral-500 mt-1">Формат GLB • Высокая детализация швов</p>
                   </div>
                 </div>
               )}
             </model-viewer>
             {modelLoadError && (
-              <div className="absolute inset-0 z-10 bg-[#FAF8F5]/95 flex flex-col items-center justify-center p-6 text-center">
+              <div className="absolute inset-0 z-10 bg-brand-ivory/95 flex flex-col items-center justify-center p-6 text-center">
                 <p className="text-xs font-semibold text-neutral-900 mb-1">Ошибка загрузки 3D-модели</p>
-                <p className="text-[11px] text-neutral-600 max-w-xs mb-3">{modelLoadError}</p>
+                <p className="text-xs text-neutral-600 max-w-xs mb-3">{modelLoadError}</p>
                 <button
                   type="button"
                   onClick={handleRetryLoad}
@@ -421,14 +421,14 @@ export default function GarmentModelViewer({
           </>
         ) : (
           <div className="flex flex-col items-center justify-center p-8 text-center">
-            <div className="w-8 h-8 border-2 border-[#B77D78] border-t-transparent rounded-full animate-spin mb-3" />
+            <div className="w-8 h-8 border-2 border-brand-rose border-t-transparent rounded-full animate-spin mb-3" />
             <p className="text-xs text-neutral-600">Инициализация 3D-вьюера...</p>
           </div>
         )}
 
         {/* Floating Interaction Hint */}
         {!modelLoadError && !viewerInitError && (
-          <div className="absolute bottom-3 left-3 pointer-events-none bg-black/45 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-[11px] flex items-center gap-2">
+          <div className="absolute bottom-3 left-3 pointer-events-none bg-black/45 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-xs flex items-center gap-2">
             <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
             </svg>
@@ -439,28 +439,28 @@ export default function GarmentModelViewer({
       </div>
 
       {/* 3D Footer Disclaimer & Construction Transparency */}
-      <div className="px-5 py-3.5 bg-white border-t border-[#EFECE6] text-xs text-neutral-600 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div className="px-5 py-3.5 bg-white border-t border-brand-beige text-xs text-neutral-600 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-start gap-2.5">
-          <svg className="w-4 h-4 text-[#B77D78] shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-4 h-4 text-brand-rose shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <div>
             {isDemoModel ? (
               <>
-                <p className="text-[12px] text-amber-900 font-semibold leading-snug">
+                <p className="text-sm text-amber-900 font-semibold leading-snug">
                   Инженерный демо-образец 3D-рендера (тест движка WebGL / model-viewer)
                 </p>
-                <p className="text-[11px] text-neutral-600 mt-0.5">
+                <p className="text-xs text-neutral-600 mt-0.5">
                   Данный объект демонстрирует интерактивное вращение и освещение. Официальная симуляция посадки ткани из CLO3D подготавливается конструктором.
                 </p>
               </>
             ) : (
               <>
-                <p className="text-[12px] text-neutral-700 leading-snug">
+                <p className="text-sm text-neutral-700 leading-snug">
                   <strong className="font-semibold text-neutral-900">Прозрачность посадки:</strong> 3D-модель изделия смоделирована в САПР (CLO3D) для базового размера{" "}
                   <span className="font-semibold text-neutral-900">{activeModel.sampleSize || "44"}</span>.
                 </p>
-                <p className="text-[11px] text-neutral-500 mt-0.5">
+                <p className="text-xs text-neutral-500 mt-0.5">
                   Для пошива вы получите выкройки точной градации на выбранный размер и рост в формате PDF (А4 и плоттер).
                 </p>
               </>
@@ -469,7 +469,7 @@ export default function GarmentModelViewer({
         </div>
 
         {activeModel.fileSizeBytes ? (
-          <div className="text-[11px] text-neutral-400 shrink-0 self-end sm:self-center">
+          <div className="text-xs text-neutral-400 shrink-0 self-end sm:self-center">
             {formatModelSize(activeModel.fileSizeBytes)} • v{activeModel.version || 1}
           </div>
         ) : null}

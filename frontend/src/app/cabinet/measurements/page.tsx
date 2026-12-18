@@ -126,29 +126,28 @@ export default function CabinetMeasurementsPage() {
   if (authLoading || !user) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-16">
-        <div className="h-40 bg-[#FAF8F5] animate-pulse rounded-xl" />
+        <div className="h-40 bg-brand-ivory animate-pulse rounded-xl" />
       </div>
     );
   }
 
   return (
-    <div className="bg-[#FAF8F5] min-h-screen py-10">
+    <div className="bg-brand-ivory min-h-screen py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <CabinetNav />
 
         {/* Header */}
-        <div className="border-b border-[#EAE4DC] pb-4 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="border-b border-brand-beige pb-4 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <span className="text-[11px] uppercase tracking-widest text-brand-rose font-semibold">
+            <span className="text-xs text-brand-rose font-semibold">
               Индивидуальные параметры
             </span>
             <h1
-              className="font-serif text-2xl sm:text-3xl font-normal text-brand-chocolate mt-1"
-              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+              className="font-display text-3xl sm:text-4xl font-semibold text-brand-chocolate mt-1"
             >
               Мои мерки
             </h1>
-            <p className="text-xs text-[#8C7E75] mt-1 max-w-2xl">
+            <p className="text-xs text-brand-taupe mt-1 max-w-2xl">
               Сохраните основные параметры фигуры, чтобы быстро определять свой размер RU, ростовую группу и подбирать выкройки с точной посадкой.
             </p>
           </div>
@@ -168,9 +167,9 @@ export default function CabinetMeasurementsPage() {
           <div className="lg:col-span-7">
             <form
               onSubmit={handleSave}
-              className="bg-white border border-[#EAE4DC] rounded-xl p-6 sm:p-8 shadow-2xs space-y-6"
+              className="bg-white border border-brand-beige rounded-xl p-6 sm:p-8 shadow-2xs space-y-6"
             >
-              <div className="flex items-center justify-between border-b border-[#EFECE6] pb-3">
+              <div className="flex items-center justify-between border-b border-brand-beige pb-3">
                 <div className="flex items-center space-x-2">
                   <Ruler className="w-4 h-4 text-brand-rose" />
                   <h2 className="font-serif text-lg font-normal text-brand-chocolate">
@@ -178,7 +177,7 @@ export default function CabinetMeasurementsPage() {
                   </h2>
                 </div>
                 {form.updatedAt && (
-                  <span className="text-[11px] text-[#8C7E75]">
+                  <span className="text-xs text-brand-taupe">
                     Обновлено: {new Date(form.updatedAt).toLocaleDateString("ru-RU")}
                   </span>
                 )}
@@ -315,7 +314,7 @@ export default function CabinetMeasurementsPage() {
 
           {/* Live Size Recommendation & Guide */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="bg-white border border-[#EAE4DC] rounded-xl p-6 shadow-2xs space-y-4">
+            <div className="bg-white border border-brand-beige rounded-xl p-6 shadow-2xs space-y-4">
               <div className="flex items-center space-x-2">
                 <Sparkles className="w-4 h-4 text-brand-rose" />
                 <h2 className="font-serif text-lg font-normal text-brand-chocolate">
@@ -326,14 +325,14 @@ export default function CabinetMeasurementsPage() {
               {recommendedSize || recommendedHeight ? (
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="p-4 rounded-lg bg-[#FAF8F5] border border-[#EAE4DC]">
-                      <span className="text-[11px] text-[#8C7E75] block">Размер RU</span>
+                    <div className="p-4 rounded-lg bg-brand-ivory border border-brand-beige">
+                      <span className="text-xs text-brand-taupe block">Размер RU</span>
                       <span className="font-serif text-2xl text-brand-chocolate font-medium mt-1 block">
                         {recommendedSize ? `${recommendedSize} RU` : "—"}
                       </span>
                     </div>
-                    <div className="p-4 rounded-lg bg-[#FAF8F5] border border-[#EAE4DC]">
-                      <span className="text-[11px] text-[#8C7E75] block">Ростовая группа</span>
+                    <div className="p-4 rounded-lg bg-brand-ivory border border-brand-beige">
+                      <span className="text-xs text-brand-taupe block">Ростовая группа</span>
                       <span className="font-serif text-2xl text-brand-chocolate font-medium mt-1 block">
                         {recommendedHeight ? `${recommendedHeight}` : "—"}
                       </span>
@@ -357,13 +356,13 @@ export default function CabinetMeasurementsPage() {
                   </Link>
                 </div>
               ) : (
-                <p className="text-xs text-[#8C7E75] leading-relaxed">
+                <p className="text-xs text-brand-taupe leading-relaxed">
                   Укажите ваш рост и обхват груди (ОГ), чтобы мы автоматически рассчитали рекомендованный размер RU и ростовую группу.
                 </p>
               )}
             </div>
 
-            <div className="bg-white border border-[#EAE4DC] rounded-xl p-6 shadow-2xs space-y-3">
+            <div className="bg-white border border-brand-beige rounded-xl p-6 shadow-2xs space-y-3">
               <div className="flex items-start space-x-2.5">
                 <Info className="w-4 h-4 text-brand-rose shrink-0 mt-0.5" />
                 <div className="text-xs text-brand-graphite/80 space-y-1.5 leading-relaxed">

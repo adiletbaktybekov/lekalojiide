@@ -17,6 +17,7 @@
     "test:catalog": "ts-node tests/catalog.test.ts && ts-node tests/catalog-e2e.test.ts",
     "test:cart-orders": "ts-node tests/cart-orders.test.ts && ts-node tests/cart-orders-e2e.test.ts",
     "test:payments": "ts-node tests/payment.test.ts && ts-node tests/payment-e2e.test.ts",
+    "test:manual-payments": "ts-node tests/manual-payment-policy.test.ts && ts-node tests/manual-payment-flow.test.ts",
     "test:cabinet": "ts-node tests/cabinet.test.ts && ts-node tests/cabinet-e2e.test.ts",
     "probe:freedompay": "ts-node scripts/freedom-pay-sandbox-probe.ts",
     "typecheck": "tsc --noEmit"

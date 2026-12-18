@@ -120,20 +120,19 @@ export default function DownloadsCenterPage() {
   }
 
   return (
-    <div className="bg-[#FAF8F5] min-h-screen py-10">
+    <div className="bg-brand-ivory min-h-screen py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <CabinetNav />
-        <div className="border-b border-[#EAE4DC] pb-4 mb-8">
-          <span className="text-[11px] uppercase tracking-widest text-brand-rose font-semibold">
+        <div className="border-b border-brand-beige pb-4 mb-8">
+          <span className="text-xs text-brand-rose font-semibold">
             Безопасная загрузка
           </span>
           <h1
-            className="font-serif text-2xl sm:text-3xl font-normal text-brand-chocolate mt-1"
-            style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+            className="font-display text-3xl sm:text-4xl font-semibold text-brand-chocolate mt-1"
           >
             Центр скачивания цифровых выкроек
           </h1>
-          <p className="text-xs text-[#8C7E75] mt-1">
+          <p className="text-xs text-brand-taupe mt-1">
             Генерация одноразовых подписанных ссылок с защитой от прямого неавторизованного доступа
           </p>
         </div>
@@ -172,7 +171,7 @@ export default function DownloadsCenterPage() {
 
                 {/* Pattern selector */}
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-atelier-charcoal mb-2">
+                  <label className="block text-xs font-semibold text-atelier-charcoal mb-2">
                     Приобретенное лекало
                   </label>
                   <select
@@ -252,7 +251,7 @@ export default function DownloadsCenterPage() {
                     <p className="text-xs text-emerald-800">
                       Файл: <strong>{downloadResult.fileName}</strong>{downloadResult.versionNumber ? ` (версия v${downloadResult.versionNumber})` : ""}
                     </p>
-                    <div className="flex items-center space-x-2 text-[11px] text-emerald-700">
+                    <div className="flex items-center space-x-2 text-xs text-emerald-700">
                       <Clock className="w-3.5 h-3.5" />
                       <span>
                         Ссылка действительна {downloadResult.expiresAt ? `до ${new Date(downloadResult.expiresAt).toLocaleTimeString("ru-RU")}` : `в течение ${Math.round((downloadResult.expiresInSeconds || 600) / 60)} минут`} ({downloadResult.expiresInSeconds || 600} секунд)

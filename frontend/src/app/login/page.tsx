@@ -58,18 +58,17 @@ function LoginForm() {
   };
 
   return (
-    <div className="max-w-md w-full bg-white p-7 sm:p-9 border border-[#EAE4DC] rounded-xl shadow-xs space-y-6">
+    <div className="max-w-md w-full bg-white p-7 sm:p-9 border border-brand-beige rounded-xl shadow-xs space-y-6">
       <div className="text-center">
-        <span className="text-[11px] uppercase tracking-widest text-brand-rose font-semibold">
+        <span className="text-xs text-brand-rose font-semibold">
           Личный кабинет
         </span>
         <h1
-          className="font-serif text-2xl sm:text-3xl font-normal text-brand-chocolate mt-1.5"
-          style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+          className="font-display text-3xl sm:text-4xl font-semibold text-brand-chocolate mt-1.5"
         >
           Вход в аккаунт
         </h1>
-        <p className="text-xs text-[#8C7E75] mt-2 leading-relaxed">
+        <p className="text-xs text-brand-taupe mt-2 leading-relaxed">
           Войдите для доступа к купленным выкройкам, библиотеке и оформлению заказов
         </p>
       </div>
@@ -87,14 +86,14 @@ function LoginForm() {
             Email *
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-[#8C7E75] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Mail className="w-4 h-4 text-brand-taupe absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@example.com"
-              className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-[#DFD8CE] rounded-md text-brand-chocolate placeholder-[#A58E80] focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all"
+              className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-brand-300 rounded-md text-brand-chocolate placeholder-brand-taupe focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all"
             />
           </div>
         </div>
@@ -112,14 +111,14 @@ function LoginForm() {
             </Link>
           </div>
           <div className="relative">
-            <Lock className="w-4 h-4 text-[#8C7E75] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Lock className="w-4 h-4 text-brand-taupe absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Минимум 8 символов"
-              className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-[#DFD8CE] rounded-md text-brand-chocolate placeholder-[#A58E80] focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all"
+              className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-brand-300 rounded-md text-brand-chocolate placeholder-brand-taupe focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all"
             />
           </div>
         </div>
@@ -135,7 +134,7 @@ function LoginForm() {
         </Button>
       </form>
 
-      <div className="pt-4 border-t border-[#EFECE6] text-center text-xs text-[#8C7E75]">
+      <div className="pt-4 border-t border-brand-beige text-center text-xs text-brand-taupe">
         Нет аккаунта?{" "}
         <Link
           href={
@@ -154,10 +153,10 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="bg-[#FAF8F5] min-h-[82vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="bg-brand-ivory min-h-[82vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <Suspense
         fallback={
-          <div className="max-w-md w-full bg-white p-8 border border-[#EAE4DC] rounded-xl shadow-xs text-center py-12 text-xs text-[#8C7E75]">
+          <div className="max-w-md w-full bg-white p-8 border border-brand-beige rounded-xl shadow-xs text-center py-12 text-xs text-brand-taupe">
             Загрузка формы входа...
           </div>
         }

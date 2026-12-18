@@ -18,7 +18,7 @@ export function CabinetNav() {
   ];
 
   return (
-    <div className="mb-8 flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EAE4DC]">
+    <div className="mb-8 flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-brand-beige">
       <nav className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" aria-label="Разделы кабинета">
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -30,7 +30,7 @@ export function CabinetNav() {
               className={`inline-flex items-center space-x-2 px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all border ${
                 active
                   ? "bg-brand-chocolate text-white border-brand-chocolate shadow-2xs"
-                  : "bg-white text-brand-graphite border-[#EAE4DC] hover:border-brand-chocolate/50"
+                  : "bg-white text-brand-graphite border-brand-beige hover:border-brand-chocolate/50"
               }`}
             >
               <Icon className={`w-3.5 h-3.5 ${active ? "text-brand-beige" : "text-brand-rose"}`} />
@@ -44,14 +44,14 @@ export function CabinetNav() {
         <div className="flex items-center gap-2">
           <Link
             href="/admin/constructor"
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-[#EAE4DC] text-brand-chocolate hover:border-brand-rose transition-colors"
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-brand-beige text-brand-chocolate hover:border-brand-rose transition-colors"
           >
             <Scissors className="w-3.5 h-3.5 text-brand-rose" />
             <span>Конструктор</span>
           </Link>
           <Link
             href="/admin/measurements"
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-[#EAE4DC] text-brand-chocolate hover:border-brand-rose transition-colors"
+            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-brand-beige text-brand-chocolate hover:border-brand-rose transition-colors"
           >
             <Ruler className="w-3.5 h-3.5 text-brand-rose" />
             <span>Мерки</span>

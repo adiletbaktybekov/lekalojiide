@@ -10,20 +10,19 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="bg-[#FAF8F5] min-h-screen py-12 sm:py-16">
+    <div className="bg-brand-ivory min-h-screen py-12 sm:py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white border border-[#EAE4DC] rounded-xl p-6 sm:p-12 shadow-xs space-y-8">
-          <div className="border-b border-[#EFECE6] pb-6 space-y-2">
-            <span className="text-[11px] uppercase tracking-widest text-brand-rose font-semibold">
+        <div className="bg-white border border-brand-beige rounded-xl p-6 sm:p-12 shadow-xs space-y-8">
+          <div className="border-b border-brand-beige pb-6 space-y-2">
+            <span className="text-xs text-brand-rose font-semibold">
               Защита данных • Закон КР «Об информации персонального характера»
             </span>
             <h1
-              className="font-serif text-2xl sm:text-4xl font-normal text-brand-chocolate tracking-tight break-words"
-              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+              className="text-2xl sm:text-4xl font-bold text-brand-chocolate tracking-tight break-words"
             >
               Политика конфиденциальности
             </h1>
-            <p className="text-xs sm:text-sm text-[#6E5F57]">
+            <p className="text-xs sm:text-sm text-brand-500">
               Действует с 27 ноября 2026 года • {LEGAL_CONFIG.city}
             </p>
           </div>
@@ -50,7 +49,7 @@ export default function PrivacyPage() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="font-serif text-lg font-medium text-brand-chocolate">3. Использование файлов cookie и локального хранилища</h2>
+              <h2 className="text-lg font-bold text-brand-chocolate">3. Использование файлов cookie и локального хранилища</h2>
               <p>
                 Файлы cookie и локальное хранилище браузера используются для сохранения авторизованной сессии в личном кабинете, состава корзины и списка избранного. Учет скачиваний осуществляется исключительно для контроля соблюдения условий лицензии и защиты авторских прав конструктора.
               </p>
@@ -68,7 +67,7 @@ export default function PrivacyPage() {
             </section>
           </div>
 
-          <div className="pt-6 border-t border-[#EFECE6] flex items-center justify-between text-xs text-brand-graphite/70">
+          <div className="pt-6 border-t border-brand-beige flex items-center justify-between text-xs text-brand-graphite/70">
             <Link href={LEGAL_CONFIG.routes.terms} className="text-brand-rose hover:text-brand-chocolate transition-colors font-medium">
               ← Условия использования
             </Link>

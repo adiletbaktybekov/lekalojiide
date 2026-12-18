@@ -7,6 +7,9 @@ import { api } from "../../../../lib/api";
 import { Order } from "../../../../types";
 import { Button } from "../../../../components/ui/Button";
 import { Badge } from "../../../../components/ui/Badge";
+import { OrderStatusBadge } from "../../../../components/orders/OrderStatusBadge";
+import { AdminOrderActions } from "../../../../components/orders/AdminOrderActions";
+import { GATEWAY_LABEL, PAYMENT_STATUS_LABEL } from "../../../../lib/manual-payment";
 import {
   ArrowLeft,
   ShoppingCart,
@@ -27,9 +30,9 @@ export default function AdminOrderDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchOrder = async () => {
+  const fetchOrder = async (silent = false) => {
     if (!orderId) return;
-    setIsLoading(true);
+    if (!silent) setIsLoading(true);
     setError(null);
     try {
       const res = await api.get<{ success: boolean; data: any }>(
@@ -44,6 +47,8 @@ export default function AdminOrderDetailPage() {
       setIsLoading(false);
     }
   };
+
+  const refreshOrder = () => fetchOrder(true);
 
   useEffect(() => {
     fetchOrder();
@@ -95,21 +100,7 @@ export default function AdminOrderDetailPage() {
               <h1 className="font-serif text-2xl font-bold text-brand-950">
                 Заказ № {order.orderNumber}
               </h1>
-              <Badge
-                variant={
-                  order.status === "PAID"
-                    ? "success"
-                    : order.status === "PENDING"
-                    ? "warning"
-                    : "neutral"
-                }
-              >
-                {order.status === "PAID"
-                  ? "Оплачен"
-                  : order.status === "PENDING"
-                  ? "В ожидании"
-                  : order.status}
-              </Badge>
+              <OrderStatusBadge status={order.status} />
             </div>
             <p className="text-xs text-atelier-muted mt-0.5">
               Создан:{" "}
@@ -125,7 +116,7 @@ export default function AdminOrderDetailPage() {
         </div>
 
         <div className="flex items-center space-x-2">
-          <Button variant="outline" size="sm" onClick={fetchOrder} className="text-xs">
+          <Button variant="outline" size="sm" onClick={() => fetchOrder()} className="text-xs">
             <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
             Обновить
           </Button>
@@ -136,6 +127,7 @@ export default function AdminOrderDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left (2 cols): Items List */}
         <div className="lg:col-span-2 space-y-6">
+          <AdminOrderActions order={order} onChanged={refreshOrder} />
           <div className="bg-white p-6 border border-atelier-border rounded-sm shadow-sm space-y-4">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-950 border-b border-atelier-border pb-2 flex items-center space-x-2">
               <FileText className="w-4 h-4 text-brand-700" />
@@ -170,7 +162,7 @@ export default function AdminOrderDetailPage() {
                       <div className="font-semibold text-brand-950 text-xs">
                         {snapshot.title || snapshot.productTitle || item.product?.title || "Цифровая выкройка"}
                       </div>
-                      <div className="text-[11px] text-atelier-muted mt-1 space-x-3">
+                      <div className="text-xs text-atelier-muted mt-1 space-x-3">
                         <span>
                           Размер:{" "}
                           <strong className="text-brand-950 font-mono">
@@ -198,7 +190,7 @@ export default function AdminOrderDetailPage() {
                       <div className="font-semibold text-xs text-brand-950">
                         {itemPrice.toLocaleString("ru-RU")} KGS
                       </div>
-                      <div className="text-[10px] text-atelier-muted">
+                      <div className="text-xs text-atelier-muted">
                         Кол-во: {item.quantity || 1} шт.
                       </div>
                     </div>
@@ -234,9 +226,9 @@ export default function AdminOrderDetailPage() {
                   <div key={p.id} className="py-2.5 flex items-center justify-between text-xs">
                     <div>
                       <div className="font-medium text-brand-950">
-                        Шлюз: {p.paymentGateway || p.gateway || "Optima Bank"}
+                        {GATEWAY_LABEL[p.paymentGateway] || p.paymentGateway || "Способ не указан"}
                       </div>
-                      <div className="text-[11px] text-atelier-muted font-mono">
+                      <div className="text-xs text-atelier-muted font-mono">
                         ID: {p.externalId || p.externalPaymentId || p.id}
                       </div>
                     </div>
@@ -251,9 +243,9 @@ export default function AdminOrderDetailPage() {
                             : "neutral"
                         }
                       >
-                        {p.status}
+                        {PAYMENT_STATUS_LABEL[p.status] || p.status}
                       </Badge>
-                      <div className="text-[10px] text-atelier-muted mt-1">
+                      <div className="text-xs text-atelier-muted mt-1">
                         {new Date(p.createdAt).toLocaleString("ru-RU")}
                       </div>
                     </div>
@@ -275,7 +267,7 @@ export default function AdminOrderDetailPage() {
             <div className="space-y-3 text-xs">
               {order.customerName && (
                 <div>
-                  <span className="text-[10px] uppercase tracking-wider text-atelier-muted block">
+                  <span className="text-xs uppercase tracking-wider text-atelier-muted block">
                     Имя покупателя
                   </span>
                   <span className="font-medium text-brand-950">
@@ -285,7 +277,7 @@ export default function AdminOrderDetailPage() {
               )}
 
               <div>
-                <span className="text-[10px] uppercase tracking-wider text-atelier-muted block">
+                <span className="text-xs uppercase tracking-wider text-atelier-muted block">
                   Email покупателя
                 </span>
                 <span className="font-medium text-brand-950">
@@ -294,7 +286,7 @@ export default function AdminOrderDetailPage() {
               </div>
 
               <div>
-                <span className="text-[10px] uppercase tracking-wider text-atelier-muted block">
+                <span className="text-xs uppercase tracking-wider text-atelier-muted block">
                   Телефон
                 </span>
                 <span className="font-medium text-brand-950">
@@ -303,10 +295,10 @@ export default function AdminOrderDetailPage() {
               </div>
 
               <div>
-                <span className="text-[10px] uppercase tracking-wider text-atelier-muted block">
+                <span className="text-xs uppercase tracking-wider text-atelier-muted block">
                   Привязка к профилю
                 </span>
-                <span className="text-atelier-charcoal font-mono text-[11px]">
+                <span className="text-atelier-charcoal font-mono text-xs">
                   {(order.userId || order.user?.id) ? (
                     <Link
                       href={`/admin/users`}
@@ -321,7 +313,7 @@ export default function AdminOrderDetailPage() {
               </div>
 
               <div>
-                <span className="text-[10px] uppercase tracking-wider text-atelier-muted block">
+                <span className="text-xs uppercase tracking-wider text-atelier-muted block">
                   Валюта расчёта
                 </span>
                 <span className="font-semibold text-brand-950">

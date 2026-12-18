@@ -18,9 +18,9 @@ export function LogoMark({
   className?: string;
 }) {
   const isDark = variant === "inverted";
-  const strokeColor = isDark ? "#F5E9DD" : "#49352E"; // Ivory on dark, Chocolate on light
-  const secondaryStroke = isDark ? "#D8C4B3" : "#A58E80"; // Beige / Taupe
-  const accentColor = isDark ? "#F5E9DD" : "#B77D78"; // Rose / Ivory
+  const strokeColor = isDark ? "#FFFFFF" : "#14201C";
+  const secondaryStroke = isDark ? "#9CC2B6" : "#5C6963";
+  const accentColor = isDark ? "#FFD54A" : "#0F6B57";
 
   return (
     <svg
@@ -70,7 +70,7 @@ export function LogoMark({
         rx="1.2"
         ry="3.2"
         transform="rotate(-28 72.5 22.5)"
-        fill={isDark ? "#49352E" : "#F5E9DD"}
+        fill={isDark ? "#0C4A3E" : "#FFFFFF"}
         stroke={strokeColor}
         strokeWidth="1"
       />
@@ -86,30 +86,25 @@ export function Logo({
   asLink = true,
 }: LogoProps) {
   const isDark = variant === "inverted";
-  const textColor = isDark ? "text-brand-ivory" : "text-brand-chocolate";
-  const descColor = isDark ? "text-brand-beige" : "text-brand-taupe";
-  const lineColor = isDark ? "bg-brand-beige/60" : "bg-brand-taupe/60";
-  const sloganColor = isDark ? "text-brand-beige" : "text-brand-chocolate/80";
+  const textColor = isDark ? "text-white" : "text-brand-chocolate";
+  const sloganColor = isDark ? "text-white/80" : "text-brand-chocolate/80";
 
   // Sizing definitions matching Brandbook requirements (min ~150px)
   const sizeMap = {
     sm: {
       mark: "w-7 h-7 sm:w-8 sm:h-8",
-      title: "text-xs sm:text-base tracking-[0.14em] sm:tracking-[0.18em]",
-      desc: "text-[6.5px] sm:text-[7.5px] tracking-[0.18em] sm:tracking-[0.24em]",
-      slogan: "text-[8.5px] sm:text-[9px]",
+      title: "text-lg",
+      slogan: "text-sm",
     },
     md: {
       mark: "w-8 h-8 sm:w-10 sm:h-10",
-      title: "text-sm sm:text-xl tracking-[0.14em] sm:tracking-[0.2em]",
-      desc: "text-[7px] sm:text-[9.5px] tracking-[0.18em] sm:tracking-[0.28em]",
-      slogan: "text-[9px] sm:text-xs",
+      title: "text-lg sm:text-[1.375rem]",
+      slogan: "text-sm",
     },
     lg: {
       mark: "w-12 h-12 sm:w-16 sm:h-16",
-      title: "text-xl sm:text-3xl tracking-[0.18em] sm:tracking-[0.22em]",
-      desc: "text-[8.5px] sm:text-xs tracking-[0.22em] sm:tracking-[0.3em]",
-      slogan: "text-xs sm:text-sm",
+      title: "text-2xl sm:text-3xl",
+      slogan: "text-sm",
     },
   };
 
@@ -130,41 +125,18 @@ export function Logo({
   }
 
   const content = (
-    <div className={`flex items-center space-x-3 group select-none ${className}`}>
+    <div className={`flex items-center space-x-2.5 group select-none ${className}`}>
       {/* Icon Mark */}
       <div className="shrink-0 transition-transform group-hover:scale-105 duration-300">
         <LogoMark variant={variant} className={currentSize.mark} />
       </div>
 
-      {/* Wordmark & Typography */}
       <div className="flex flex-col justify-center">
-        {/* Brand wordmark */}
-        <span
-          className={`font-serif font-bold uppercase leading-none transition-colors duration-200 ${textColor} ${currentSize.title}`}
-          style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-        >
+        <span className={`font-display font-extrabold leading-none tracking-tight whitespace-nowrap ${textColor} ${currentSize.title}`}>
           {LEGAL_CONFIG.brandName}
         </span>
-
-        {/* Descriptor: — В Ы К Р О Й К И   О Н Л А Й Н — */}
-        <div className="flex items-center space-x-1.5 mt-1">
-          <span className={`h-[1px] w-3 sm:w-5 ${lineColor}`} />
-          <span
-            className={`font-sans uppercase font-medium leading-tight whitespace-nowrap ${descColor} ${currentSize.desc}`}
-          >
-            ВЫКРОЙКИ ОНЛАЙН
-          </span>
-          <span className={`h-[1px] w-3 sm:w-5 ${lineColor}`} />
-        </div>
-
-        {/* Optional Slogan: «Твоя идея. Твоя форма.» */}
         {withSlogan && (
-          <span
-            className={`font-serif italic mt-1 leading-tight font-normal ${sloganColor} ${currentSize.slogan}`}
-            style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-          >
-            Твоя идея. Твоя форма.
-          </span>
+          <span className={`mt-1.5 leading-tight ${sloganColor} ${currentSize.slogan}`}>Твоя идея. Твоя форма.</span>
         )}
       </div>
     </div>

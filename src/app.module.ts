@@ -11,6 +11,7 @@ import { CabinetModule } from "./modules/cabinet/cabinet.module";
 import { ConstructorModule } from "./modules/constructor/constructor.module";
 import { MeasurementsModule } from "./modules/measurements/measurements.module";
 import { ContactModule } from "./modules/contact/contact.module";
+import { ManualPaymentsModule } from "./modules/manual-payments/manual-payments.module";
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { ContactModule } from "./modules/contact/contact.module";
     ConstructorModule,
     MeasurementsModule,
     ContactModule,
+    ManualPaymentsModule,
   ],
 })
 export class AppModule {}

@@ -263,7 +263,7 @@ export default function AdminProductsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-atelier-border pb-6">
         <div>
-          <span className="text-[10px] uppercase tracking-[0.25em] text-brand-700 font-semibold">
+          <span className="text-xs uppercase tracking-[0.25em] text-brand-700 font-semibold">
             Каталог ателье (Admin API)
           </span>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brand-950 mt-1">
@@ -302,27 +302,27 @@ export default function AdminProductsPage() {
       {summary && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div className="bg-white border border-atelier-border rounded-sm p-3.5">
-            <div className="text-[10px] uppercase tracking-wider text-atelier-muted">Всего в БД</div>
+            <div className="text-xs uppercase tracking-wider text-atelier-muted">Всего в БД</div>
             <div className="text-xl font-bold text-brand-950 font-mono mt-0.5">{summary.totalAll}</div>
           </div>
           <div className="bg-white border border-atelier-border rounded-sm p-3.5">
-            <div className="text-[10px] uppercase tracking-wider text-atelier-muted">Опубликовано</div>
+            <div className="text-xs uppercase tracking-wider text-atelier-muted">Опубликовано</div>
             <div className="text-xl font-bold text-emerald-700 font-mono mt-0.5">{summary.publishedCount}</div>
           </div>
           <div className="bg-white border border-atelier-border rounded-sm p-3.5">
-            <div className="text-[10px] uppercase tracking-wider text-atelier-muted">Черновики</div>
+            <div className="text-xs uppercase tracking-wider text-atelier-muted">Черновики</div>
             <div className="text-xl font-bold text-amber-700 font-mono mt-0.5">{summary.draftCount}</div>
           </div>
           <div className="bg-white border border-emerald-200 rounded-sm p-3.5">
-            <div className="text-[10px] uppercase tracking-wider text-emerald-700">Guard: READY</div>
+            <div className="text-xs uppercase tracking-wider text-emerald-700">Guard: READY</div>
             <div className="text-xl font-bold text-emerald-700 font-mono mt-0.5">{summary.readyCount}</div>
           </div>
           <div className="bg-white border border-red-200 rounded-sm p-3.5">
-            <div className="text-[10px] uppercase tracking-wider text-red-700">Guard: BLOCKED</div>
+            <div className="text-xs uppercase tracking-wider text-red-700">Guard: BLOCKED</div>
             <div className="text-xl font-bold text-red-700 font-mono mt-0.5">{summary.blockedCount}</div>
           </div>
           <div className="bg-white border border-purple-200 rounded-sm p-3.5">
-            <div className="text-[10px] uppercase tracking-wider text-purple-700">Тестовые (E2E)</div>
+            <div className="text-xs uppercase tracking-wider text-purple-700">Тестовые (E2E)</div>
             <div className="text-xl font-bold text-purple-700 font-mono mt-0.5">{summary.testCount}</div>
           </div>
         </div>
@@ -511,7 +511,7 @@ export default function AdminProductsPage() {
             </div>
           ) : (
             <table className="w-full text-left text-xs">
-              <thead className="bg-atelier-surface text-atelier-muted uppercase tracking-wider text-[10px] border-b border-atelier-border">
+              <thead className="bg-atelier-surface text-atelier-muted uppercase tracking-wider text-xs border-b border-atelier-border">
                 <tr>
                   <th className="py-3 px-3 w-10 text-center" title="Кандидат на очистку">
                     #
@@ -572,31 +572,31 @@ export default function AdminProductsPage() {
                             <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
                               {p.isTestCandidate ? (
                                 <span
-                                  className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200"
+                                  className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold bg-purple-100 text-purple-800 border border-purple-200"
                                   title={p.testCandidateReasons.join(", ")}
                                 >
                                   <FlaskConical className="w-2.5 h-2.5 mr-0.5" />
                                   ТЕСТОВЫЙ
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
                                   РЕАЛЬНЫЙ
                                 </span>
                               )}
                               {p.isNew && (
-                                <span className="inline-flex items-center text-[10px] font-bold px-1.5 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 rounded">
+                                <span className="inline-flex items-center text-xs font-bold px-1.5 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 rounded">
                                   <Sparkles className="w-2.5 h-2.5 mr-0.5" />
                                   Новинка
                                 </span>
                               )}
                               {p.isBestseller && (
-                                <span className="inline-flex items-center text-[10px] font-bold px-1.5 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded">
+                                <span className="inline-flex items-center text-xs font-bold px-1.5 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded">
                                   <Flame className="w-2.5 h-2.5 mr-0.5" />
                                   Хит
                                 </span>
                               )}
                               {hasDiscount && (
-                                <span className="inline-flex items-center text-[10px] font-bold px-1.5 py-0.5 bg-rose-50 text-rose-700 border border-rose-200 rounded">
+                                <span className="inline-flex items-center text-xs font-bold px-1.5 py-0.5 bg-rose-50 text-rose-700 border border-rose-200 rounded">
                                   <Tag className="w-2.5 h-2.5 mr-0.5" />-{p.discountPercent || ""}%
                                 </span>
                               )}
@@ -605,7 +605,7 @@ export default function AdminProductsPage() {
                             <div className="font-semibold text-brand-950 hover:text-brand-700">
                               <Link href={`/admin/products/${p.id}/edit`}>{p.title}</Link>
                             </div>
-                            <div className="text-[11px] text-atelier-muted font-mono flex flex-wrap items-center gap-x-2">
+                            <div className="text-xs text-atelier-muted font-mono flex flex-wrap items-center gap-x-2">
                               <span>/{p.slug}</span>
                               <span>•</span>
                               <span>
@@ -620,7 +620,7 @@ export default function AdminProductsPage() {
                       <td className="py-3 px-4 text-atelier-charcoal align-top">
                         <div>{p.category?.title || p.category?.name || p.category?.slug || "—"}</div>
                         {p.category?.isActive === false && (
-                          <span className="text-[10px] text-amber-700">(категория скрыта)</span>
+                          <span className="text-xs text-amber-700">(категория скрыта)</span>
                         )}
                       </td>
 
@@ -631,7 +631,7 @@ export default function AdminProductsPage() {
                             <span className="font-bold text-rose-700 font-mono">
                               {Number(p.discountPrice).toLocaleString("ru-RU")} KGS
                             </span>
-                            <span className="text-[11px] text-atelier-muted line-through font-mono">
+                            <span className="text-xs text-atelier-muted line-through font-mono">
                               {Number(p.basePrice).toLocaleString("ru-RU")}
                             </span>
                           </div>
@@ -641,11 +641,11 @@ export default function AdminProductsPage() {
                           </div>
                         )}
                         {p.bundlePrice ? (
-                          <div className="text-[10px] text-brand-800 font-medium mt-0.5">
+                          <div className="text-xs text-brand-800 font-medium mt-0.5">
                             ALL: <span className="font-mono font-bold">{Number(p.bundlePrice).toLocaleString("ru-RU")} KGS</span>
                           </div>
                         ) : (
-                          <div className="text-[10px] text-atelier-muted">Без комплекта</div>
+                          <div className="text-xs text-atelier-muted">Без комплекта</div>
                         )}
                       </td>
 
@@ -654,12 +654,12 @@ export default function AdminProductsPage() {
                         <div className="space-y-1.5">
                           <div className="flex items-center space-x-1.5">
                             {pg.status === "READY" ? (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                                 <ShieldCheck className="w-3 h-3 mr-1" />
                                 READY ({pg.availableVariantsCount}/{pg.totalVariantsCount})
                               </span>
                             ) : (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800 border border-red-300">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800 border border-red-300">
                                 <ShieldAlert className="w-3 h-3 mr-1" />
                                 BLOCKED ({pg.availableVariantsCount}/{pg.totalVariantsCount})
                               </span>
@@ -676,7 +676,7 @@ export default function AdminProductsPage() {
                                 return (
                                   <span
                                     key={code}
-                                    className={`inline-block px-1.5 py-0.5 text-[9px] font-mono font-semibold border rounded ${conf.className}`}
+                                    className={`inline-block px-1.5 py-0.5 text-xs font-mono font-semibold border rounded ${conf.className}`}
                                   >
                                     {conf.label}
                                   </span>
@@ -701,7 +701,7 @@ export default function AdminProductsPage() {
                             variant="ghost"
                             size="sm"
                             onClick={() => setInspectProduct(p)}
-                            className="min-h-[44px] sm:min-h-0 sm:h-8 px-2.5 text-xs sm:text-[11px] text-purple-800 hover:bg-purple-50"
+                            className="min-h-[44px] sm:min-h-0 sm:h-8 px-2.5 text-xs sm:text-xs text-purple-800 hover:bg-purple-50"
                             title="Просмотреть связанные DigitalFile и изображения"
                           >
                             <FolderOpen className="w-3.5 h-3.5 mr-1" />
@@ -712,7 +712,7 @@ export default function AdminProductsPage() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="min-h-[44px] sm:min-h-0 sm:h-8 px-2.5 text-xs sm:text-[11px] text-atelier-charcoal hover:text-brand-950"
+                              className="min-h-[44px] sm:min-h-0 sm:h-8 px-2.5 text-xs sm:text-xs text-atelier-charcoal hover:text-brand-950"
                             >
                               <Edit2 className="w-3.5 h-3.5 mr-1" />
                               Изменить
@@ -723,7 +723,7 @@ export default function AdminProductsPage() {
                             <Button
                               variant="outline"
                               size="sm"
-                              className="min-h-[44px] sm:min-h-0 sm:h-8 px-2.5 text-xs sm:text-[11px] text-brand-900 border-brand-300 hover:bg-brand-50"
+                              className="min-h-[44px] sm:min-h-0 sm:h-8 px-2.5 text-xs sm:text-xs text-brand-900 border-brand-300 hover:bg-brand-50"
                             >
                               <FileText className="w-3.5 h-3.5 mr-1 text-brand-700" />
                               Файлы
@@ -745,7 +745,7 @@ export default function AdminProductsPage() {
                             size="sm"
                             disabled={isActionLoading}
                             onClick={() => handleToggleStatus(p.id, isActive)}
-                            className="min-h-[44px] sm:min-h-0 sm:h-8 px-2.5 text-xs sm:text-[11px]"
+                            className="min-h-[44px] sm:min-h-0 sm:h-8 px-2.5 text-xs sm:text-xs"
                             title={isActive ? "Снять с публикации" : "Опубликовать"}
                           >
                             {isActive ? (
@@ -820,11 +820,11 @@ export default function AdminProductsPage() {
             <div className="flex items-start justify-between border-b border-atelier-border pb-3">
               <div>
                 <div className="flex items-center space-x-2">
-                  <span className="text-[10px] uppercase tracking-wider font-semibold text-brand-700">
+                  <span className="text-xs uppercase tracking-wider font-semibold text-brand-700">
                     Связанные медиа и DigitalFile (только просмотр)
                   </span>
                   {inspectProduct.isTestCandidate && (
-                    <span className="px-1.5 py-0.5 text-[10px] font-bold bg-purple-100 text-purple-800 rounded">
+                    <span className="px-1.5 py-0.5 text-xs font-bold bg-purple-100 text-purple-800 rounded">
                       ТЕСТОВЫЙ КАНДИДАТ
                     </span>
                   )}
@@ -832,7 +832,7 @@ export default function AdminProductsPage() {
                 <h2 className="font-serif text-lg font-bold text-brand-950 mt-0.5">
                   {inspectProduct.title}
                 </h2>
-                <p className="text-[11px] font-mono text-atelier-muted">
+                <p className="text-xs font-mono text-atelier-muted">
                   ID: {inspectProduct.id} · /{inspectProduct.slug}
                 </p>
               </div>
@@ -866,10 +866,10 @@ export default function AdminProductsPage() {
                         alt=""
                         className="w-10 h-12 object-cover rounded border border-atelier-border shrink-0"
                       />
-                      <div className="min-w-0 flex-1 text-[11px]">
+                      <div className="min-w-0 flex-1 text-xs">
                         <p className="font-mono truncate text-brand-950">{img.imageUrl}</p>
                         {img.isCover && (
-                          <span className="text-[10px] font-semibold text-emerald-700">Обложка</span>
+                          <span className="text-xs font-semibold text-emerald-700">Обложка</span>
                         )}
                       </div>
                     </div>
@@ -890,7 +890,7 @@ export default function AdminProductsPage() {
                 </p>
               ) : (
                 <div className="border border-atelier-border rounded overflow-hidden">
-                  <table className="w-full text-left text-[11px]">
+                  <table className="w-full text-left text-xs">
                     <thead className="bg-atelier-surface text-atelier-muted border-b border-atelier-border">
                       <tr>
                         <th className="py-1.5 px-2.5">SKU варианта</th>
@@ -932,7 +932,7 @@ export default function AdminProductsPage() {
                       className="p-2 border border-atelier-border rounded bg-atelier-surface/40 flex items-center justify-between gap-2"
                     >
                       <span className="truncate">{m.title}</span>
-                      <span className="font-mono text-[11px] text-atelier-muted shrink-0">
+                      <span className="font-mono text-xs text-atelier-muted shrink-0">
                         {m.fileSizeBytes} B
                       </span>
                     </li>

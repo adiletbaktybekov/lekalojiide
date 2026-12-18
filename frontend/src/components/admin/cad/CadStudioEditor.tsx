@@ -902,7 +902,7 @@ export default function CadStudioEditor({
                 {drawing.title}
               </span>
               <span
-                className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider ${
                   currentStatus === "PUBLISHED"
                     ? "bg-emerald-950 text-emerald-300 border border-emerald-700"
                     : "bg-amber-950 text-amber-300 border border-amber-700"
@@ -910,11 +910,11 @@ export default function CadStudioEditor({
               >
                 {currentStatus === "PUBLISHED" ? "Опубликовано" : "Черновик"}
               </span>
-              <span className="text-[11px] font-mono text-neutral-400">
+              <span className="text-xs font-mono text-neutral-400">
                 v{currentVersion}
               </span>
             </div>
-            <p className="text-[11px] text-neutral-400">
+            <p className="text-xs text-neutral-400">
               Встроенная CAD-студия аннотаций • {naturalWidth} × {naturalHeight} px
             </p>
           </div>
@@ -968,7 +968,7 @@ export default function CadStudioEditor({
             type="button"
             onClick={handlePublish}
             disabled={isPublishing}
-            className="px-3 py-1.5 rounded text-xs bg-[#B77D78] hover:bg-[#A36B66] text-white font-medium flex items-center gap-1.5 transition-colors disabled:opacity-50 shadow-sm"
+            className="px-3 py-1.5 rounded text-xs bg-brand-rose hover:bg-[#A36B66] text-white font-medium flex items-center gap-1.5 transition-colors disabled:opacity-50 shadow-sm"
           >
             <Send className="w-3.5 h-3.5" />
             <span>{isPublishing ? "Публикация..." : "Опубликовать"}</span>
@@ -986,7 +986,7 @@ export default function CadStudioEditor({
             onClick={() => setActiveTool("select")}
             className={`p-2.5 rounded-lg transition-colors ${
               activeTool === "select"
-                ? "bg-[#B77D78] text-white shadow"
+                ? "bg-brand-rose text-white shadow"
                 : "text-neutral-400 hover:text-white hover:bg-neutral-800"
             }`}
             title="Выбор / Перемещение (Esc)"
@@ -1002,7 +1002,7 @@ export default function CadStudioEditor({
             onClick={() => setActiveTool("line")}
             className={`p-2.5 rounded-lg transition-colors ${
               activeTool === "line"
-                ? "bg-[#B77D78] text-white shadow"
+                ? "bg-brand-rose text-white shadow"
                 : "text-neutral-400 hover:text-white hover:bg-neutral-800"
             }`}
             title="Линия шва / Модельная линия"
@@ -1016,7 +1016,7 @@ export default function CadStudioEditor({
             onClick={() => setActiveTool("arrow")}
             className={`p-2.5 rounded-lg transition-colors ${
               activeTool === "arrow"
-                ? "bg-[#B77D78] text-white shadow"
+                ? "bg-brand-rose text-white shadow"
                 : "text-neutral-400 hover:text-white hover:bg-neutral-800"
             }`}
             title="Указательная стрелка"
@@ -1030,7 +1030,7 @@ export default function CadStudioEditor({
             onClick={() => setActiveTool("dimension")}
             className={`p-2.5 rounded-lg transition-colors ${
               activeTool === "dimension"
-                ? "bg-[#B77D78] text-white shadow"
+                ? "bg-brand-rose text-white shadow"
                 : "text-neutral-400 hover:text-white hover:bg-neutral-800"
             }`}
             title="Размерная линия (длина шва, припуск, ширина)"
@@ -1044,7 +1044,7 @@ export default function CadStudioEditor({
             onClick={() => setActiveTool("text")}
             className={`p-2.5 rounded-lg transition-colors ${
               activeTool === "text"
-                ? "bg-[#B77D78] text-white shadow"
+                ? "bg-brand-rose text-white shadow"
                 : "text-neutral-400 hover:text-white hover:bg-neutral-800"
             }`}
             title="Текстовая подпись / Маркировка"
@@ -1058,7 +1058,7 @@ export default function CadStudioEditor({
             onClick={() => setActiveTool("callout")}
             className={`p-2.5 rounded-lg transition-colors ${
               activeTool === "callout"
-                ? "bg-[#B77D78] text-white shadow"
+                ? "bg-brand-rose text-white shadow"
                 : "text-neutral-400 hover:text-white hover:bg-neutral-800"
             }`}
             title="Выноска к конструктивному узлу"
@@ -1072,7 +1072,7 @@ export default function CadStudioEditor({
             onClick={() => setActiveTool("rect")}
             className={`p-2.5 rounded-lg transition-colors ${
               activeTool === "rect"
-                ? "bg-[#B77D78] text-white shadow"
+                ? "bg-brand-rose text-white shadow"
                 : "text-neutral-400 hover:text-white hover:bg-neutral-800"
             }`}
             title="Прямоугольная рамка / Выделение узла"
@@ -1124,7 +1124,7 @@ export default function CadStudioEditor({
             >
               <ZoomOut className="w-4 h-4" />
             </button>
-            <span className="px-2 font-mono text-[11px] text-neutral-300">
+            <span className="px-2 font-mono text-xs text-neutral-300">
               {Math.round(zoom * 100)}%
             </span>
             <button
@@ -1484,7 +1484,7 @@ export default function CadStudioEditor({
               onClick={() => setSidebarTab("layers")}
               className={`flex-1 py-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
                 sidebarTab === "layers"
-                  ? "text-white border-b-2 border-[#B77D78] bg-[#212121]"
+                  ? "text-white border-b-2 border-brand-rose bg-[#212121]"
                   : "text-neutral-400 hover:text-neutral-200"
               }`}
             >
@@ -1496,7 +1496,7 @@ export default function CadStudioEditor({
               onClick={() => setSidebarTab("properties")}
               className={`flex-1 py-3 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
                 sidebarTab === "properties"
-                  ? "text-white border-b-2 border-[#B77D78] bg-[#212121]"
+                  ? "text-white border-b-2 border-brand-rose bg-[#212121]"
                   : "text-neutral-400 hover:text-neutral-200"
               }`}
             >
@@ -1549,7 +1549,7 @@ export default function CadStudioEditor({
                       }}
                       className={`py-1.5 text-xs rounded border transition-colors ${
                         (selectedItem ? selectedItem.strokeWidth === w : selectedWidth === w)
-                          ? "bg-[#B77D78] text-white border-[#B77D78]"
+                          ? "bg-brand-rose text-white border-brand-rose"
                           : "bg-neutral-800 text-neutral-300 border-neutral-700 hover:bg-neutral-700"
                       }`}
                     >
@@ -1573,7 +1573,7 @@ export default function CadStudioEditor({
                     }}
                     className={`py-1.5 text-xs rounded border transition-colors ${
                       (selectedItem ? selectedItem.strokeDash !== "dashed" : selectedDash === "solid")
-                        ? "bg-[#B77D78] text-white border-[#B77D78]"
+                        ? "bg-brand-rose text-white border-brand-rose"
                         : "bg-neutral-800 text-neutral-300 border-neutral-700 hover:bg-neutral-700"
                     }`}
                   >
@@ -1587,7 +1587,7 @@ export default function CadStudioEditor({
                     }}
                     className={`py-1.5 text-xs rounded border transition-colors ${
                       (selectedItem ? selectedItem.strokeDash === "dashed" : selectedDash === "dashed")
-                        ? "bg-[#B77D78] text-white border-[#B77D78]"
+                        ? "bg-brand-rose text-white border-brand-rose"
                         : "bg-neutral-800 text-neutral-300 border-neutral-700 hover:bg-neutral-700"
                     }`}
                   >
@@ -1607,7 +1607,7 @@ export default function CadStudioEditor({
                       type="text"
                       value={selectedItem.name || ""}
                       onChange={(e) => updateSelectedItem({ name: e.target.value })}
-                      className="w-full px-3 py-1.5 rounded bg-neutral-800 border border-neutral-700 text-xs text-white focus:outline-none focus:border-[#B77D78]"
+                      className="w-full px-3 py-1.5 rounded bg-neutral-800 border border-neutral-700 text-xs text-white focus:outline-none focus:border-brand-rose"
                     />
                   </div>
 
@@ -1621,7 +1621,7 @@ export default function CadStudioEditor({
                         value={selectedItem.text || ""}
                         onChange={(e) => updateSelectedItem({ text: e.target.value })}
                         placeholder="Например: 68 см или Узел 1"
-                        className="w-full px-3 py-1.5 rounded bg-neutral-800 border border-neutral-700 text-xs text-white focus:outline-none focus:border-[#B77D78]"
+                        className="w-full px-3 py-1.5 rounded bg-neutral-800 border border-neutral-700 text-xs text-white focus:outline-none focus:border-brand-rose"
                       />
                     </div>
                   )}
@@ -1646,7 +1646,7 @@ export default function CadStudioEditor({
               {items.length === 0 ? (
                 <div className="py-12 px-4 text-center text-neutral-500">
                   <p className="text-xs">На чертеже пока нет аннотаций.</p>
-                  <p className="text-[11px] mt-1 text-neutral-600">
+                  <p className="text-xs mt-1 text-neutral-600">
                     Выберите инструмент слева (линия, стрелка, размер) и проведите по чертежу.
                   </p>
                 </div>
@@ -1724,7 +1724,7 @@ export default function CadStudioEditor({
           )}
 
           {/* Quick Help Footer */}
-          <div className="p-3 bg-[#1C1C1C] border-t border-neutral-800 text-[11px] text-neutral-500 flex items-center justify-between">
+          <div className="p-3 bg-[#1C1C1C] border-t border-neutral-800 text-xs text-neutral-500 flex items-center justify-between">
             <span className="flex items-center gap-1">
               <HelpCircle className="w-3.5 h-3.5" />
               <span>Cmd+Z: Отмена • Del: Удалить</span>
@@ -1740,7 +1740,7 @@ export default function CadStudioEditor({
           <div className="bg-[#212121] border border-neutral-700 rounded-xl w-full max-w-lg shadow-2xl overflow-hidden text-neutral-200">
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-neutral-700 bg-[#262626]">
               <div className="flex items-center gap-2">
-                <History className="w-4 h-4 text-[#B77D78]" />
+                <History className="w-4 h-4 text-brand-rose" />
                 <h3 className="font-semibold text-sm text-white">История ревизий аннотаций</h3>
               </div>
               <button
@@ -1773,12 +1773,12 @@ export default function CadStudioEditor({
                           Ревизия #{ver.version}
                         </span>
                         {ver.version === currentVersion && (
-                          <span className="px-1.5 py-0.2 rounded text-[10px] bg-[#B77D78] text-white">
+                          <span className="px-1.5 py-0.2 rounded text-xs bg-brand-rose text-white">
                             Текущая
                           </span>
                         )}
                       </div>
-                      <span className="text-[11px] text-neutral-400">
+                      <span className="text-xs text-neutral-400">
                         {new Date(ver.createdAt).toLocaleString("ru-RU")}
                       </span>
                     </div>

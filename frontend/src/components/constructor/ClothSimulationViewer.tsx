@@ -134,10 +134,10 @@ export function ClothSimulationViewer({
       )}
 
       <div className="absolute top-3 left-3 flex items-center gap-2 pointer-events-none">
-        <span className="px-2.5 py-1 rounded bg-neutral-900/85 border border-neutral-700 text-[10px] font-mono text-emerald-400">
+        <span className="px-2.5 py-1 rounded bg-neutral-900/85 border border-neutral-700 text-xs font-mono text-emerald-400">
           XPBD Real Cloth Physics · glTF 2.0
         </span>
-        <span className="px-2 py-1 rounded bg-neutral-900/85 border border-neutral-700 text-[10px] text-neutral-300">
+        <span className="px-2 py-1 rounded bg-neutral-900/85 border border-neutral-700 text-xs text-neutral-300">
           Вращение: ЛКМ · Зум: колёсико · Сдвиг: ПКМ
         </span>
       </div>
@@ -146,7 +146,7 @@ export function ClothSimulationViewer({
         <a
           href={blobUrl}
           download={`${projectTitle.replace(/\s+/g, "_")}_${shadingMode}.glb`}
-          className="px-3 py-1.5 rounded bg-neutral-900/90 hover:bg-neutral-800 border border-neutral-700 text-[11px] text-neutral-200 transition-colors"
+          className="px-3 py-1.5 rounded bg-neutral-900/90 hover:bg-neutral-800 border border-neutral-700 text-xs text-neutral-200 transition-colors"
         >
           Скачать сцену (.glb)
         </a>

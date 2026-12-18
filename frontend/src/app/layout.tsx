@@ -1,6 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { Playfair_Display, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { Navbar } from "../components/layout/Navbar";
 import { Footer } from "../components/layout/Footer";
 import { AuthProvider } from "../lib/auth-context";
@@ -9,18 +9,29 @@ import { FavoritesProvider } from "../lib/favorites-context";
 import { LEGAL_CONFIG } from "../config/legal";
 import { resolvePublicSiteUrl } from "../lib/site-url";
 
-const playfair = Playfair_Display({
-  subsets: ["latin", "cyrillic"],
-  variable: "--font-playfair",
+// Onest (SIL OFL) лежит в репозитории: сборка не зависит от Google Fonts.
+// Отдельные файлы нужны для кыргызских букв ң, ө, ү.
+const onest = localFont({
+  src: "../fonts/onest-cyrillic-wght-normal.woff2",
+  variable: "--font-onest-cyr",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: "100 900",
+  adjustFontFallback: false,
 });
-
-const inter = Inter({
-  subsets: ["latin", "cyrillic"],
-  variable: "--font-inter",
+const onestLatin = localFont({
+  src: "../fonts/onest-latin-wght-normal.woff2",
+  variable: "--font-onest-lat",
   display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
+  weight: "100 900",
+  adjustFontFallback: false,
+});
+const onestExt = localFont({
+  src: "../fonts/onest-cyrillic-ext-wght-normal.woff2",
+  variable: "--font-onest-ext",
+  display: "swap",
+  weight: "100 900",
+  adjustFontFallback: false,
+  preload: false,
 });
 
 const siteUrl = resolvePublicSiteUrl();
@@ -81,8 +92,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ru" className={`${playfair.variable} ${inter.variable}`}>
-      <body className="antialiased flex flex-col min-h-screen text-brand-graphite bg-white selection:bg-brand-ivory selection:text-brand-chocolate">
+    <html lang="ru" className={`${onest.variable} ${onestLatin.variable} ${onestExt.variable}`}>
+      <body className="antialiased flex flex-col min-h-screen text-brand-graphite bg-white selection:bg-tape selection:text-brand-chocolate">
         <AuthProvider>
           <FavoritesProvider>
             <CartProvider>

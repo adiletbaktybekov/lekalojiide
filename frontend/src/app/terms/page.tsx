@@ -10,20 +10,19 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="bg-[#FAF8F5] min-h-screen py-12 sm:py-16">
+    <div className="bg-brand-ivory min-h-screen py-12 sm:py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white border border-[#EAE4DC] rounded-xl p-6 sm:p-12 shadow-xs space-y-8">
-          <div className="border-b border-[#EFECE6] pb-6 space-y-2">
-            <span className="text-[11px] uppercase tracking-widest text-brand-rose font-semibold">
+        <div className="bg-white border border-brand-beige rounded-xl p-6 sm:p-12 shadow-xs space-y-8">
+          <div className="border-b border-brand-beige pb-6 space-y-2">
+            <span className="text-xs text-brand-rose font-semibold">
               Правовая информация • {LEGAL_CONFIG.jurisdiction}
             </span>
             <h1
-              className="font-serif text-3xl sm:text-4xl font-normal text-brand-chocolate tracking-tight"
-              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+              className="text-3xl sm:text-5xl font-bold text-brand-chocolate tracking-tight"
             >
               Публичная оферта и условия использования
             </h1>
-            <p className="text-xs sm:text-sm text-[#6E5F57]">
+            <p className="text-xs sm:text-sm text-brand-500">
               Редакция от 27 ноября 2026 года • {LEGAL_CONFIG.city}
             </p>
           </div>
@@ -48,7 +47,7 @@ export default function TermsPage() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="font-serif text-lg font-medium text-brand-chocolate">2. Предмет соглашения</h2>
+              <h2 className="text-lg font-bold text-brand-chocolate">2. Предмет соглашения</h2>
               <p>
                 Продавец предоставляет Пользователю право доступа к цифровым выкройкам одежды в формате PDF (для домашней печати А4 и плоттерной рулонной печати), а также сопутствующим инструкциям по пошиву (и 3D-превью при наличии для конкретной модели) для личного или мелкосерийного использования.
               </p>
@@ -77,7 +76,7 @@ export default function TermsPage() {
             </section>
           </div>
 
-          <div className="pt-6 border-t border-[#EFECE6] flex items-center justify-between text-xs text-brand-graphite/70">
+          <div className="pt-6 border-t border-brand-beige flex items-center justify-between text-xs text-brand-graphite/70">
             <Link href="/" className="text-brand-rose hover:text-brand-chocolate transition-colors font-medium">
               ← Вернуться на главную
             </Link>

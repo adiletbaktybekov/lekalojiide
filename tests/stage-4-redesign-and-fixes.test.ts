@@ -53,8 +53,8 @@ async function main() {
         assert.ok(css.includes(".lz-badge"));
 
         const checkout = fs.readFileSync(path.join(frontendSrc, "app/checkout/page.tsx"), "utf8");
-        assert.ok(checkout.includes("bg-[#FAF8F5]"));
-        assert.ok(checkout.includes("border-[#EAE4DC]"));
+        assert.ok(checkout.includes("bg-brand-ivory"));
+        assert.ok(checkout.includes("border-brand-beige"));
       },
     },
   ];

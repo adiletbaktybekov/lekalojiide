@@ -143,7 +143,7 @@ export function CatalogFilters({
     <div className="space-y-6">
       {/* Quick Special Badges */}
       <div>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-brand-taupe mb-2.5">
+        <h3 className="text-xs font-semibold text-brand-taupe mb-2.5">
           Специальные подборки
         </h3>
         <div className="flex flex-wrap gap-1.5">
@@ -153,7 +153,7 @@ export function CatalogFilters({
             className={`inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-medium rounded-full border transition-all ${
               isNewOnly
                 ? "bg-brand-chocolate text-white border-brand-chocolate shadow-2xs font-semibold"
-                : "bg-white text-brand-chocolate border-[#EAE4DC] hover:border-brand-taupe"
+                : "bg-white text-brand-chocolate border-brand-beige hover:border-brand-taupe"
             }`}
           >
             <Sparkles className={`w-3 h-3 ${isNewOnly ? "text-brand-beige" : "text-brand-rose"}`} />
@@ -166,7 +166,7 @@ export function CatalogFilters({
             className={`inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-medium rounded-full border transition-all ${
               isBestsellerOnly
                 ? "bg-brand-rose text-white border-brand-rose shadow-2xs font-semibold"
-                : "bg-white text-brand-chocolate border-[#EAE4DC] hover:border-brand-taupe"
+                : "bg-white text-brand-chocolate border-brand-beige hover:border-brand-taupe"
             }`}
           >
             <Flame className={`w-3 h-3 ${isBestsellerOnly ? "text-white" : "text-brand-rose"}`} />
@@ -179,7 +179,7 @@ export function CatalogFilters({
             className={`inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-medium rounded-full border transition-all ${
               hasDiscountOnly
                 ? "bg-brand-rose text-white border-brand-rose shadow-2xs font-semibold"
-                : "bg-white text-brand-chocolate border-[#EAE4DC] hover:border-brand-taupe"
+                : "bg-white text-brand-chocolate border-brand-beige hover:border-brand-taupe"
             }`}
           >
             <Tag className={`w-3 h-3 ${hasDiscountOnly ? "text-white" : "text-brand-rose"}`} />
@@ -190,7 +190,7 @@ export function CatalogFilters({
 
       {/* Categories */}
       <div className="pt-4 border-t border-brand-beige/60">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-brand-taupe mb-2.5">
+        <h3 className="text-xs font-semibold text-brand-taupe mb-2.5">
           Категории
         </h3>
         <ul className="space-y-1 text-sm">
@@ -261,7 +261,7 @@ export function CatalogFilters({
                             onClick={() =>
                               onSelectCategorySlug(isChildSelected ? "" : child.slug)
                             }
-                            className={`w-full text-left px-2 py-1 rounded-xs transition-colors text-[11px] flex items-center justify-between ${
+                            className={`w-full text-left px-2 py-1 rounded-xs transition-colors text-xs flex items-center justify-between ${
                               isChildSelected
                                 ? "bg-brand-chocolate font-semibold text-white"
                                 : "text-brand-taupe hover:text-brand-chocolate hover:bg-brand-ivory/60"
@@ -283,7 +283,7 @@ export function CatalogFilters({
 
       {/* Sewing Difficulty Level */}
       <div className="pt-4 border-t border-brand-beige/60">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-brand-taupe mb-2.5">
+        <h3 className="text-xs font-semibold text-brand-taupe mb-2.5">
           Уровень сложности
         </h3>
         <div className="space-y-1.5">
@@ -304,7 +304,7 @@ export function CatalogFilters({
                 className={`w-full text-left px-3 py-2 text-xs rounded-lg border transition-all flex items-center justify-between ${
                   isSelected
                     ? `${conf.activeClass} font-semibold shadow-2xs`
-                    : "border-[#EAE4DC] bg-white text-brand-graphite hover:bg-[#FAF8F5] hover:border-brand-taupe/70"
+                    : "border-brand-beige bg-white text-brand-graphite hover:bg-brand-ivory hover:border-brand-taupe/70"
                 }`}
               >
                 <span>{conf.label}</span>
@@ -318,11 +318,11 @@ export function CatalogFilters({
       {/* Sizes (RU) */}
       <div className="pt-4 border-t border-brand-beige/60">
         <div className="flex items-center justify-between mb-2.5">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-brand-taupe">
+          <h3 className="text-xs font-semibold text-brand-taupe">
             Размер (RU)
           </h3>
           {selectedSizes.length > 0 && (
-            <span className="text-[10px] text-brand-rose font-mono font-bold">
+            <span className="text-xs text-brand-rose font-mono font-bold">
               Выбрано: {selectedSizes.length}
             </span>
           )}
@@ -352,11 +352,11 @@ export function CatalogFilters({
       {/* Heights */}
       <div className="pt-4 border-t border-brand-beige/60">
         <div className="flex items-center justify-between mb-2.5">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-brand-taupe">
+          <h3 className="text-xs font-semibold text-brand-taupe">
             Ростовая группа
           </h3>
           {selectedHeights.length > 0 && (
-            <span className="text-[10px] text-brand-rose font-mono font-bold">
+            <span className="text-xs text-brand-rose font-mono font-bold">
               {selectedHeights.length}
             </span>
           )}
@@ -387,11 +387,11 @@ export function CatalogFilters({
       {/* Formats */}
       <div className="pt-4 border-t border-brand-beige/60">
         <div className="flex items-center justify-between mb-2.5">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-brand-taupe">
+          <h3 className="text-xs font-semibold text-brand-taupe">
             Формат печати
           </h3>
           {selectedFormats.length > 0 && (
-            <span className="text-[10px] text-brand-rose font-mono font-bold">
+            <span className="text-xs text-brand-rose font-mono font-bold">
               {selectedFormats.length}
             </span>
           )}
@@ -423,15 +423,15 @@ export function CatalogFilters({
   return (
     <>
       {/* DESKTOP SIDEBAR (hidden on mobile < lg) */}
-      <aside className="hidden lg:block w-full bg-white p-6 border border-[#EAE4DC] rounded-xl sticky top-24 shadow-[0_2px_12px_rgba(73,53,46,0.03)]">
+      <aside className="hidden lg:block w-full bg-white p-6 border border-brand-beige rounded-xl sticky top-24 shadow-[0_2px_12px_rgba(73,53,46,0.03)]">
         <div className="flex items-center justify-between border-b border-brand-beige/60 pb-3.5 mb-5">
           <div className="flex items-center space-x-2">
             <Filter className="w-4 h-4 text-brand-chocolate stroke-[1.6]" />
-            <h2 className="text-xs font-bold tracking-widest uppercase text-brand-chocolate">
+            <h2 className="text-xs font-bold text-brand-chocolate">
               Фильтры
             </h2>
             {activeCount > 0 && (
-              <span className="px-1.5 py-0.2 text-[10px] font-mono font-bold bg-brand-rose text-white rounded-xs">
+              <span className="px-1.5 py-0.2 text-xs font-mono font-bold bg-brand-rose text-white rounded-xs">
                 {activeCount}
               </span>
             )}
@@ -497,7 +497,7 @@ export function CatalogFilters({
                 <button
                   type="button"
                   onClick={onReset}
-                  className="w-1/3 py-2.5 px-3 border border-brand-beige text-xs font-semibold uppercase tracking-wider text-brand-chocolate hover:bg-brand-ivory/40 rounded-xs transition-colors text-center"
+                  className="w-1/3 py-2.5 px-3 border border-brand-beige text-xs font-semibold text-brand-chocolate hover:bg-brand-ivory/40 rounded-xs transition-colors text-center"
                 >
                   Сбросить
                 </button>
@@ -505,7 +505,7 @@ export function CatalogFilters({
               <button
                 type="button"
                 onClick={onCloseMobileDrawer}
-                className={`py-2.5 px-4 bg-brand-rose hover:bg-brand-roseHover text-white text-xs font-semibold uppercase tracking-wider rounded-xs transition-colors shadow-xs text-center ${
+                className={`py-2.5 px-4 bg-brand-rose hover:bg-brand-roseHover text-white text-xs font-semibold rounded-xs transition-colors shadow-xs text-center ${
                   activeCount > 0 ? "w-2/3" : "w-full"
                 }`}
               >

@@ -13,6 +13,7 @@ import {
   UnprocessableEntityError,
 } from "../../utils/errors";
 import { assertPatternAvailable, checkFullBundleAvailability } from "../../utils/pattern-availability";
+import { isManualTransferGateway } from "../manual-payments/manual-payment.policy";
 import { IMailService, createMailService } from "../auth/mail.service";
 
 export interface OrderPaymentSummary {
@@ -23,6 +24,8 @@ export interface OrderPaymentSummary {
   currency: string;
   externalId: string | null;
   idempotencyKey: string;
+  /** Что именно администратор должен найти в банке (только для ручных переводов). */
+  manualTransfer?: { payableAmount: number; payableCurrency: string; senderName: string | null } | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -53,6 +56,17 @@ export interface OrderDetailResponse {
   user?: { id: string; email: string; firstName: string | null; lastName: string | null; phone?: string | null } | null;
   createdAt: string;
   updatedAt: string;
+}
+
+function manualTransferView(gateway: string, payload: unknown): OrderPaymentSummary["manualTransfer"] {
+  if (!isManualTransferGateway(gateway) || !payload || typeof payload !== "object") return null;
+  const data = payload as Record<string, unknown>;
+  if (data.payableAmount === undefined) return null;
+  return {
+    payableAmount: Number(data.payableAmount),
+    payableCurrency: String(data.payableCurrency || "KGS"),
+    senderName: typeof data.senderName === "string" ? data.senderName : null,
+  };
 }
 
 @Injectable()
@@ -588,6 +602,7 @@ export class OrdersService {
         currency: p.currency,
         externalId: p.externalId,
         idempotencyKey: p.idempotencyKey,
+        manualTransfer: manualTransferView(p.paymentGateway, p.gatewayPayload),
         createdAt: p.createdAt.toISOString(),
         updatedAt: p.updatedAt.toISOString(),
       })),

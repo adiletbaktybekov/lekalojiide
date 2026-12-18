@@ -328,7 +328,7 @@ test("TASK 80 — Stage 5: Digital Delivery Acceptance Scenarios (A through J) +
           throw new InternalServerError("R2_GET_ERROR", "Storage unavailable");
         },
         headObject: async () => null,
-        objectExists: async () => false,
+        objectExists: async () => true,
       };
       const failingCabinet = new CabinetService(failingStorage, undefined, prisma);
 
@@ -336,6 +336,22 @@ test("TASK 80 — Stage 5: Digital Delivery Acceptance Scenarios (A through J) +
         () => failingCabinet.getDownloadUrl(u1, entitlementId),
         (err: any) => err?.code === "R2_PRESIGNED_URL_ERROR" && err?.statusCode === 500
       );
+    });
+
+    await t.test("J2. Missing or unreachable object gives a clear error and does not spend a download", async () => {
+      const before = await prisma.purchaseEntitlement.findUniqueOrThrow({ where: { id: entitlementId } });
+      const withStorage = (objectExists: () => Promise<boolean>) =>
+        new CabinetService({ objectExists, generatePresignedGetUrl: async () => assert.fail("no link expected") } as any, undefined, prisma);
+      await assert.rejects(
+        () => withStorage(async () => false).getDownloadUrl(u1, entitlementId),
+        (err: any) => err?.code === "FILE_MISSING_IN_STORAGE" && err?.statusCode === 404
+      );
+      await assert.rejects(
+        () => withStorage(async () => { throw new Error("secret-endpoint"); }).getDownloadUrl(u1, entitlementId),
+        (err: any) => err?.code === "STORAGE_UNAVAILABLE" && !String(err.message).includes("secret")
+      );
+      const after = await prisma.purchaseEntitlement.findUniqueOrThrow({ where: { id: entitlementId } });
+      assert.equal(after.downloadCount, before.downloadCount);
     });
 
     await t.test("I. Expired link fails verification and EXPIRED entitlement returns 403", async () => {

@@ -11,56 +11,55 @@ export const metadata: Metadata = {
 
 export default function DeliveryPage() {
   return (
-    <div className="bg-[#FAF8F5] min-h-screen py-12 sm:py-16">
+    <div className="bg-brand-ivory min-h-screen py-12 sm:py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white border border-[#EAE4DC] rounded-xl p-6 sm:p-12 shadow-xs space-y-9">
+        <div className="bg-white border border-brand-beige rounded-xl p-6 sm:p-12 shadow-xs space-y-9">
           {/* Header */}
-          <div className="border-b border-[#EFECE6] pb-6 space-y-2">
-            <span className="text-[11px] uppercase tracking-widest text-brand-rose font-semibold">
-              Цифровая доставка • Бесплатно (0 сом) • Мгновенный доступ
+          <div className="border-b border-brand-beige pb-6 space-y-2">
+            <span className="text-xs text-brand-rose font-semibold">
+              Цифровая доставка • Бесплатно (0 сом)
             </span>
             <h1
-              className="font-serif text-3xl sm:text-4xl font-normal text-brand-chocolate tracking-tight"
-              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+              className="text-3xl sm:text-5xl font-bold text-brand-chocolate tracking-tight"
             >
               Условия цифровой доставки и стандарты печати
             </h1>
-            <p className="text-xs sm:text-sm text-[#6E5F57]">
+            <p className="text-xs sm:text-sm text-brand-500">
               Способы, сроки получения файлов и правила печати выкроек • {LEGAL_CONFIG.brandName}
             </p>
           </div>
 
           {/* Summary KPI strip */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-4 bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl space-y-1">
+            <div className="p-4 bg-brand-ivory border border-brand-beige rounded-xl space-y-1">
               <div className="flex items-center gap-2 text-brand-rose">
                 <Download className="w-4 h-4" />
-                <span className="text-[11px] uppercase tracking-wider font-semibold">Способ</span>
+                <span className="text-xs font-semibold">Способ</span>
               </div>
               <p className="text-sm font-semibold text-brand-chocolate">Электронная доставка</p>
-              <p className="text-xs text-[#6E5F57]">В личный кабинет (PDF-файлы)</p>
+              <p className="text-xs text-brand-500">В личный кабинет (PDF-файлы)</p>
             </div>
-            <div className="p-4 bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl space-y-1">
+            <div className="p-4 bg-brand-ivory border border-brand-beige rounded-xl space-y-1">
               <div className="flex items-center gap-2 text-brand-rose">
                 <Clock className="w-4 h-4" />
-                <span className="text-[11px] uppercase tracking-wider font-semibold">Срок</span>
+                <span className="text-xs font-semibold">Срок</span>
               </div>
               <p className="text-sm font-semibold text-brand-chocolate">После подтверждения оплаты</p>
-              <p className="text-xs text-[#6E5F57]">Обычно в течение нескольких минут</p>
+              <p className="text-xs text-brand-500">Проверяем перевод вручную</p>
             </div>
-            <div className="p-4 bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl space-y-1">
+            <div className="p-4 bg-brand-ivory border border-brand-beige rounded-xl space-y-1">
               <div className="flex items-center gap-2 text-brand-rose">
                 <CheckCircle2 className="w-4 h-4" />
-                <span className="text-[11px] uppercase tracking-wider font-semibold">Стоимость</span>
+                <span className="text-xs font-semibold">Стоимость</span>
               </div>
-              <p className="text-sm font-semibold text-brand-chocolate">0 KGS (бесплатно)</p>
-              <p className="text-xs text-[#6E5F57]">Без почтовых и курьерских сборов</p>
+              <p className="text-sm font-semibold text-brand-chocolate">0 сом (бесплатно)</p>
+              <p className="text-xs text-brand-500">Без почтовых и курьерских сборов</p>
             </div>
           </div>
 
-          <div className="space-y-7 text-sm text-[#5C4F47] leading-relaxed">
+          <div className="space-y-7 text-base text-brand-500 leading-relaxed">
             <section className="space-y-3">
-              <h2 className="font-serif text-xl font-medium text-brand-chocolate">
+              <h2 className="text-xl font-bold text-brand-chocolate">
                 1. Порядок и сроки доставки
               </h2>
               <p>
@@ -69,8 +68,7 @@ export default function DeliveryPage() {
                 почтой или курьером не осуществляется.
               </p>
               <p>
-                Доступ к оплаченным файлам открывается автоматически сразу после подтверждения
-                транзакции банком (обычно в течение 1–5 минут) в разделе{" "}
+                Мы открываем файлы вручную, когда видим зачисление перевода в банке. После этого они появляются в разделе{" "}
                 <Link href="/cabinet/library" className="text-brand-rose underline hover:text-brand-chocolate">
                   «Моя библиотека выкроек»
                 </Link>{" "}
@@ -87,25 +85,25 @@ export default function DeliveryPage() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="font-serif text-xl font-medium text-brand-chocolate flex items-center gap-2">
+              <h2 className="text-xl font-bold text-brand-chocolate flex items-center gap-2">
                 <Printer className="w-5 h-5 text-brand-rose" />
                 <span>2. Форматы файлов</span>
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-5 bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl space-y-2">
-                  <h3 className="font-semibold text-brand-chocolate text-xs uppercase tracking-wider">
+                <div className="p-5 bg-brand-ivory border border-brand-beige rounded-xl space-y-2">
+                  <h3 className="font-semibold text-brand-chocolate text-xs">
                     Формат A4 (домашний принтер)
                   </h3>
-                  <p className="text-xs text-[#6E5F57] leading-relaxed">
+                  <p className="text-sm text-brand-500 leading-relaxed">
                     Выкройка разбита на листы A4 с рамками совмещения и нумерацией. Распечатывается
                     на обычном принтере и склеивается по меткам.
                   </p>
                 </div>
-                <div className="p-5 bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl space-y-2">
-                  <h3 className="font-semibold text-brand-chocolate text-xs uppercase tracking-wider">
+                <div className="p-5 bg-brand-ivory border border-brand-beige rounded-xl space-y-2">
+                  <h3 className="font-semibold text-brand-chocolate text-xs">
                     Формат Плоттер (ширина 900 мм)
                   </h3>
-                  <p className="text-xs text-[#6E5F57] leading-relaxed">
+                  <p className="text-sm text-brand-500 leading-relaxed">
                     Цельный рулонный лист шириной 900 мм для быстрой печати в копицентре без
                     склеивания отдельных страниц.
                   </p>
@@ -114,7 +112,7 @@ export default function DeliveryPage() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="font-serif text-xl font-medium text-brand-chocolate">
+              <h2 className="text-xl font-bold text-brand-chocolate">
                 3. Калибровка масштаба (100%)
               </h2>
               <div className="p-4 bg-rose-50/60 border border-rose-200 rounded-xl text-xs text-rose-950 leading-relaxed">
@@ -129,12 +127,12 @@ export default function DeliveryPage() {
               </p>
             </section>
 
-            <section className="space-y-2 p-4 bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl">
-              <div className="flex items-center gap-2 text-brand-chocolate font-semibold text-xs uppercase tracking-wider">
+            <section className="space-y-2 p-4 bg-brand-ivory border border-brand-beige rounded-xl">
+              <div className="flex items-center gap-2 text-brand-chocolate font-semibold text-xs">
                 <ShieldCheck className="w-4 h-4 text-brand-rose" />
                 <span>Гарантия доступности файла</span>
               </div>
-              <p className="text-xs text-[#6E5F57] leading-relaxed">
+              <p className="text-sm text-brand-500 leading-relaxed">
                 Если после оплаты файл не появился в личном кабинете или не открывается — напишите в
                 поддержку через{" "}
                 <Link href={LEGAL_CONFIG.routes.contacts} className="text-brand-rose underline">
@@ -146,7 +144,7 @@ export default function DeliveryPage() {
           </div>
 
           {/* Navigation */}
-          <div className="pt-6 border-t border-[#EFECE6] flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="pt-6 border-t border-brand-beige flex flex-wrap items-center justify-between gap-3 text-xs">
             <Link href={LEGAL_CONFIG.routes.payment} className="text-brand-rose hover:text-brand-chocolate transition-colors font-medium">
               ← Оплата и безопасность
             </Link>

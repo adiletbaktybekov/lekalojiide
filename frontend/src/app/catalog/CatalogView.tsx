@@ -381,20 +381,19 @@ function CatalogContent() {
     <div className="bg-white min-h-screen py-8 lg:py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="border-b border-[#EAE4DC] pb-5 mb-5">
+        <div className="border-b border-brand-beige pb-5 mb-5">
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
             <h1
-              className="font-serif text-2xl sm:text-3xl font-normal text-brand-chocolate tracking-tight"
-              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+              className="font-display text-3xl sm:text-4xl font-semibold text-brand-chocolate tracking-tight"
             >
               {activeCategory ? activeCategory.title || activeCategory.name : "Каталог выкроек"}
             </h1>
-            <span className="text-xs text-[#8C7E75]">
+            <span className="text-xs text-brand-taupe">
               Найдено моделей: <strong className="font-semibold text-brand-chocolate">{totalCount}</strong>
             </span>
           </div>
           <p className="text-xs sm:text-sm text-brand-graphite/75 mt-1.5 max-w-2xl">
-            Готовые цифровые выкройки с инструкциями по пошиву. Доступные форматы и комплектация указаны в карточке каждой модели.
+            Размеры, ростовки и форматы печати указаны в карточке каждой модели.
           </p>
 
           {/* Quick Category Pills Bar (1-click browsing) */}
@@ -402,10 +401,10 @@ function CatalogContent() {
             <button
               type="button"
               onClick={() => handleSelectCategorySlug("")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all border ${
+              className={`px-4 min-h-[44px] rounded-md text-sm font-semibold whitespace-nowrap transition-all border ${
                 !selectedCategorySlug
                   ? "bg-brand-chocolate text-white border-brand-chocolate"
-                  : "bg-[#FAF8F5] text-brand-graphite border-[#EAE4DC] hover:border-brand-chocolate/50"
+                  : "bg-brand-ivory text-brand-graphite border-brand-beige hover:border-brand-chocolate/50"
               }`}
             >
               Все модели
@@ -417,10 +416,10 @@ function CatalogContent() {
                   key={cat.id}
                   type="button"
                   onClick={() => handleSelectCategorySlug(isSelected ? "" : cat.slug)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all border ${
+                  className={`px-4 min-h-[44px] rounded-md text-sm font-semibold whitespace-nowrap transition-all border ${
                     isSelected
                       ? "bg-brand-chocolate text-white border-brand-chocolate"
-                      : "bg-[#FAF8F5] text-brand-graphite border-[#EAE4DC] hover:border-brand-chocolate/50"
+                      : "bg-brand-ivory text-brand-graphite border-brand-beige hover:border-brand-chocolate/50"
                   }`}
                 >
                   {cat.title || cat.name}
@@ -431,17 +430,17 @@ function CatalogContent() {
         </div>
 
         {/* Search & Mobile Filter Controls */}
-        <div className="bg-[#FAF8F5] border border-[#EAE4DC] rounded-lg p-3 mb-6">
+        <div className="bg-brand-ivory border border-brand-beige rounded-lg p-3 mb-6">
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
             {/* Search Input */}
             <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8C7E75] stroke-[1.6]" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-taupe stroke-[1.6]" />
               <input
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Поиск по названию выкройки..."
-                className="w-full min-h-[44px] pl-10 pr-8 py-2.5 text-sm border border-[#DFD8CE] rounded-md bg-white text-brand-chocolate placeholder-[#A58E80] focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all"
+                className="w-full min-h-[44px] pl-10 pr-8 py-2.5 text-sm border border-brand-300 rounded-md bg-white text-brand-chocolate placeholder-brand-taupe focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all"
               />
               {searchInput && (
                 <button
@@ -450,7 +449,7 @@ function CatalogContent() {
                     setSearchInput("");
                     setSearchQuery("");
                   }}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8C7E75] hover:text-brand-chocolate"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-taupe hover:text-brand-chocolate"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -463,12 +462,12 @@ function CatalogContent() {
               <button
                 type="button"
                 onClick={() => setIsMobileDrawerOpen(true)}
-                className="lg:hidden flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center space-x-2 px-3.5 py-2.5 border border-[#DFD8CE] bg-white rounded-md text-xs font-medium text-brand-chocolate hover:bg-[#F5EFE6] transition-colors"
+                className="lg:hidden flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center space-x-2 px-3.5 py-2.5 border border-brand-300 bg-white rounded-md text-xs font-medium text-brand-chocolate hover:bg-brand-100 transition-colors"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>Фильтры</span>
                 {activeCount > 0 && (
-                  <span className="w-4 h-4 rounded-full bg-brand-rose text-white text-[10px] flex items-center justify-center font-mono">
+                  <span className="w-4 h-4 rounded-full bg-brand-rose text-white text-xs flex items-center justify-center font-mono">
                     {activeCount}
                   </span>
                 )}
@@ -483,7 +482,7 @@ function CatalogContent() {
                     setSort(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full min-h-[44px] text-xs sm:text-sm border border-[#DFD8CE] rounded-md px-3 py-2.5 bg-white text-brand-chocolate focus:outline-none focus:border-brand-chocolate cursor-pointer"
+                  className="w-full min-h-[44px] text-xs sm:text-sm border border-brand-300 rounded-md px-3 py-2.5 bg-white text-brand-chocolate focus:outline-none focus:border-brand-chocolate cursor-pointer"
                 >
                   <option value="newest">Сначала новые</option>
                   <option value="price_asc">Сначала дешевле</option>
@@ -498,7 +497,7 @@ function CatalogContent() {
         {/* Active Filter Chips / Tags Bar */}
         {activeCount > 0 && (
           <div className="bg-white border border-brand-beige/80 rounded-xs p-3 mb-6 flex flex-wrap items-center gap-2 text-xs shadow-2xs">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-brand-taupe mr-1">
+            <span className="text-xs font-semibold text-brand-taupe mr-1">
               Активные фильтры:
             </span>
 
@@ -739,7 +738,7 @@ function CatalogContent() {
                     <button
                       type="button"
                       onClick={handleResetFilters}
-                      className="mt-5 px-5 py-2.5 bg-brand-chocolate text-white text-xs font-medium uppercase tracking-wider rounded-full hover:bg-brand-chocolate/90 transition-colors"
+                      className="mt-5 px-5 py-2.5 bg-brand-chocolate text-white text-xs font-medium rounded-full hover:bg-brand-chocolate/90 transition-colors"
                     >
                       Показать все доступные выкройки
                     </button>
@@ -755,7 +754,7 @@ function CatalogContent() {
                     <button
                       type="button"
                       onClick={handleResetFilters}
-                      className="mt-4 px-5 py-2.5 bg-brand-rose text-white text-xs font-medium uppercase tracking-wider rounded-full hover:bg-brand-roseHover transition-colors"
+                      className="mt-4 px-5 py-2.5 bg-brand-rose text-white text-xs font-medium rounded-full hover:bg-brand-roseHover transition-colors"
                     >
                       Сбросить фильтры
                     </button>

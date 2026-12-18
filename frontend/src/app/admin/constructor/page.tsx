@@ -244,7 +244,7 @@ export default function ConstructorProjectsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-atelier-border pb-6">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="p-2 bg-[#B77D78]/10 text-[#B77D78] rounded-lg">
+            <span className="p-2 bg-brand-rose/10 text-brand-rose rounded-lg">
               <Scissors className="w-6 h-6 stroke-[1.75]" />
             </span>
             <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brand-950">
@@ -273,7 +273,7 @@ export default function ConstructorProjectsPage() {
             type="button"
             size="sm"
             onClick={() => setShowCreateModal(true)}
-            className="text-xs flex items-center gap-1.5 bg-[#49352E] hover:bg-[#383838] text-white"
+            className="text-xs flex items-center gap-1.5 bg-brand-chocolate hover:bg-brand-graphite text-white"
           >
             <Plus className="w-4 h-4" />
             <span>Создать проект</span>
@@ -284,7 +284,7 @@ export default function ConstructorProjectsPage() {
       {/* Stats Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white border border-atelier-border rounded-xl p-4 shadow-2xs">
-          <p className="text-[11px] font-semibold tracking-wider uppercase text-atelier-muted">
+          <p className="text-xs font-semibold tracking-wider uppercase text-atelier-muted">
             Всего проектов
           </p>
           <p className="text-2xl font-serif font-bold text-brand-950 mt-1">
@@ -293,7 +293,7 @@ export default function ConstructorProjectsPage() {
         </div>
 
         <div className="bg-white border border-atelier-border rounded-xl p-4 shadow-2xs">
-          <p className="text-[11px] font-semibold tracking-wider uppercase text-atelier-muted">
+          <p className="text-xs font-semibold tracking-wider uppercase text-atelier-muted">
             Утверждено (Approved)
           </p>
           <p className="text-2xl font-serif font-bold text-emerald-700 mt-1">
@@ -302,7 +302,7 @@ export default function ConstructorProjectsPage() {
         </div>
 
         <div className="bg-white border border-atelier-border rounded-xl p-4 shadow-2xs">
-          <p className="text-[11px] font-semibold tracking-wider uppercase text-atelier-muted">
+          <p className="text-xs font-semibold tracking-wider uppercase text-atelier-muted">
             В разработке
           </p>
           <p className="text-2xl font-serif font-bold text-amber-700 mt-1">
@@ -311,7 +311,7 @@ export default function ConstructorProjectsPage() {
         </div>
 
         <div className="bg-white border border-atelier-border rounded-xl p-4 shadow-2xs">
-          <p className="text-[11px] font-semibold tracking-wider uppercase text-atelier-muted">
+          <p className="text-xs font-semibold tracking-wider uppercase text-atelier-muted">
             Базовых шаблонов
           </p>
           <p className="text-2xl font-serif font-bold text-brand-700 mt-1">
@@ -324,7 +324,7 @@ export default function ConstructorProjectsPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="font-serif text-lg font-bold text-brand-950 flex items-center gap-2">
-            <Layers className="w-5 h-5 text-[#B77D78]" />
+            <Layers className="w-5 h-5 text-brand-rose" />
             <span>Проекты одежды в конструкторе</span>
           </h2>
           <span className="text-xs text-atelier-muted">
@@ -357,16 +357,16 @@ export default function ConstructorProjectsPage() {
             {projects.map((prj) => (
               <div
                 key={prj.id}
-                className="bg-white border border-atelier-border rounded-xl p-5 shadow-xs hover:border-[#B77D78] transition-all flex flex-col justify-between"
+                className="bg-white border border-atelier-border rounded-xl p-5 shadow-xs hover:border-brand-rose transition-all flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-brand-50 text-brand-900 border border-brand-200">
+                        <span className="px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-brand-50 text-brand-900 border border-brand-200">
                           {CATEGORY_LABELS[prj.category] || prj.category}
                         </span>
-                        <span className="text-[11px] text-neutral-400 font-mono">
+                        <span className="text-xs text-neutral-400 font-mono">
                           v{prj.version}
                         </span>
                       </div>
@@ -376,7 +376,7 @@ export default function ConstructorProjectsPage() {
                     </div>
 
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border shrink-0 ${
+                      className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider border shrink-0 ${
                         prj.status === "APPROVED" || prj.status === "PUBLISHED"
                           ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                           : prj.status === "IN_PROGRESS"
@@ -389,7 +389,7 @@ export default function ConstructorProjectsPage() {
                   </div>
 
                   {/* Metadata Chips */}
-                  <div className="flex flex-wrap gap-2 text-[11px] text-neutral-600">
+                  <div className="flex flex-wrap gap-2 text-xs text-neutral-600">
                     <span className="px-2 py-0.5 bg-neutral-100 rounded">
                       Базовый: <strong>{prj.baseSize}</strong> ({prj.baseHeight} см)
                     </span>
@@ -412,7 +412,7 @@ export default function ConstructorProjectsPage() {
                   <Link href={`/admin/constructor/${prj.id}`}>
                     <Button
                       size="sm"
-                      className="text-xs flex items-center gap-1.5 bg-[#49352E] hover:bg-[#383838] text-white"
+                      className="text-xs flex items-center gap-1.5 bg-brand-chocolate hover:bg-brand-graphite text-white"
                     >
                       <Scissors className="w-3.5 h-3.5" />
                       <span>Открыть САПР</span>
@@ -426,7 +426,7 @@ export default function ConstructorProjectsPage() {
                       type="button"
                       disabled={exportingId === prj.id}
                       onClick={() => handleQuickExport(prj.id, "DXF")}
-                      className="px-2 py-1 text-[11px] font-medium text-neutral-700 hover:text-brand-950 hover:bg-neutral-100 rounded border border-neutral-200 transition-colors"
+                      className="px-2 py-1 text-xs font-medium text-neutral-700 hover:text-brand-950 hover:bg-neutral-100 rounded border border-neutral-200 transition-colors"
                       title="Экспорт в промышленный DXF-AAMA"
                     >
                       DXF
@@ -435,7 +435,7 @@ export default function ConstructorProjectsPage() {
                       type="button"
                       disabled={exportingId === prj.id}
                       onClick={() => handleQuickExport(prj.id, "PDF_A4")}
-                      className="px-2 py-1 text-[11px] font-medium text-neutral-700 hover:text-brand-950 hover:bg-neutral-100 rounded border border-neutral-200 transition-colors"
+                      className="px-2 py-1 text-xs font-medium text-neutral-700 hover:text-brand-950 hover:bg-neutral-100 rounded border border-neutral-200 transition-colors"
                       title="Экспорт раскладки PDF A4"
                     >
                       A4
@@ -444,7 +444,7 @@ export default function ConstructorProjectsPage() {
                       type="button"
                       disabled={exportingId === prj.id}
                       onClick={() => handleQuickExport(prj.id, "PLOTTER_900")}
-                      className="px-2 py-1 text-[11px] font-medium text-neutral-700 hover:text-brand-950 hover:bg-neutral-100 rounded border border-neutral-200 transition-colors"
+                      className="px-2 py-1 text-xs font-medium text-neutral-700 hover:text-brand-950 hover:bg-neutral-100 rounded border border-neutral-200 transition-colors"
                       title="Экспорт рулона Плоттер 900 мм"
                     >
                       900
@@ -453,7 +453,7 @@ export default function ConstructorProjectsPage() {
                       type="button"
                       disabled={exportingId === prj.id}
                       onClick={() => handleQuickExport(prj.id, "GLB")}
-                      className="px-2 py-1 text-[11px] font-medium text-[#B77D78] hover:bg-[#B77D78]/10 rounded border border-[#B77D78]/30 transition-colors"
+                      className="px-2 py-1 text-xs font-medium text-brand-rose hover:bg-brand-rose/10 rounded border border-brand-rose/30 transition-colors"
                       title="Экспорт 3D-модели GLB 2.0"
                     >
                       3D
@@ -472,7 +472,7 @@ export default function ConstructorProjectsPage() {
           <div className="bg-white rounded-2xl border border-atelier-border max-w-lg w-full p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-atelier-border pb-3">
               <div className="flex items-center gap-2">
-                <span className="p-1.5 bg-[#B77D78]/10 text-[#B77D78] rounded-lg">
+                <span className="p-1.5 bg-brand-rose/10 text-brand-rose rounded-lg">
                   <Scissors className="w-5 h-5" />
                 </span>
                 <h3 className="font-serif text-lg font-bold text-brand-950">
@@ -597,7 +597,7 @@ export default function ConstructorProjectsPage() {
                     </option>
                   ))}
                 </select>
-                <p className="text-[11px] text-neutral-400 mt-1">
+                <p className="text-xs text-neutral-400 mt-1">
                   При выборе шаблона детали и швейные соединения будут автоматически загружены в проект.
                 </p>
               </div>
@@ -617,7 +617,7 @@ export default function ConstructorProjectsPage() {
                   size="sm"
                   disabled={isSubmitting || !newTitle.trim()}
                   isLoading={isSubmitting}
-                  className="text-xs bg-[#49352E] hover:bg-[#383838] text-white"
+                  className="text-xs bg-brand-chocolate hover:bg-brand-graphite text-white"
                 >
                   Создать и открыть
                 </Button>

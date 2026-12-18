@@ -5,7 +5,7 @@ import Link from "next/link";
 import { api } from "../../../lib/api";
 import { Order, OrderStatus } from "../../../types";
 import { Button } from "../../../components/ui/Button";
-import { Badge } from "../../../components/ui/Badge";
+import { OrderStatusBadge } from "../../../components/orders/OrderStatusBadge";
 import {
   ShoppingCart,
   Search,
@@ -81,7 +81,7 @@ export default function AdminOrdersPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-atelier-border pb-6">
         <div>
-          <span className="text-[10px] uppercase tracking-[0.25em] text-brand-700 font-semibold">
+          <span className="text-xs uppercase tracking-[0.25em] text-brand-700 font-semibold">
             Продажи и транзакции
           </span>
           <h1 className="font-serif text-3xl font-bold text-brand-950 mt-1">
@@ -146,10 +146,11 @@ export default function AdminOrdersPage() {
             className="px-2.5 py-2 text-xs border border-atelier-border rounded-sm bg-white focus:outline-none focus:border-brand-900"
           >
             <option value="ALL">Все статусы заказов</option>
-            <option value="PAID">Оплаченные (PAID)</option>
-            <option value="PENDING">Ожидающие (PENDING)</option>
-            <option value="CANCELLED">Отменённые (CANCELLED)</option>
-            <option value="REFUNDED">Возвращённые (REFUNDED)</option>
+            <option value="PENDING_PAYMENT">Ждут перевод</option>
+            <option value="PENDING">Способ не выбран</option>
+            <option value="PAID">Оплаченные</option>
+            <option value="CANCELLED">Отменённые</option>
+            <option value="REFUNDED">Возвраты</option>
           </select>
         </div>
       </div>
@@ -168,7 +169,7 @@ export default function AdminOrdersPage() {
             </div>
           ) : (
             <table className="w-full text-left text-xs">
-              <thead className="bg-atelier-surface text-atelier-muted uppercase tracking-wider text-[10px] border-b border-atelier-border">
+              <thead className="bg-atelier-surface text-atelier-muted uppercase tracking-wider text-xs border-b border-atelier-border">
                 <tr>
                   <th className="py-3 px-4">№ Заказа</th>
                   <th className="py-3 px-4">Дата оформления</th>
@@ -201,7 +202,7 @@ export default function AdminOrdersPage() {
                         {o.customerEmail}
                       </div>
                       {o.customerPhone && (
-                        <div className="text-[11px] text-atelier-muted">
+                        <div className="text-xs text-atelier-muted">
                           {o.customerPhone}
                         </div>
                       )}
@@ -216,25 +217,7 @@ export default function AdminOrdersPage() {
                     </td>
 
                     <td className="py-3 px-4">
-                      <Badge
-                        variant={
-                          o.status === "PAID"
-                            ? "success"
-                            : o.status === "PENDING"
-                            ? "warning"
-                            : "neutral"
-                        }
-                      >
-                        {o.status === "PAID"
-                          ? "Оплачен"
-                          : o.status === "PENDING"
-                          ? "В ожидании"
-                          : o.status === "CANCELLED"
-                          ? "Отменён"
-                          : o.status === "REFUNDED"
-                          ? "Возврат"
-                          : o.status}
-                      </Badge>
+                      <OrderStatusBadge status={o.status} />
                     </td>
 
                     <td className="py-3 px-4 text-right">

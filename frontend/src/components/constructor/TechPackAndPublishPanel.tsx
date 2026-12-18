@@ -318,7 +318,7 @@ export function TechPackAndPublishPanel({
               onClick={() => setSubTab(t.id)}
               className={`px-3 py-1.5 rounded text-xs font-medium transition-colors ${
                 subTab === t.id
-                  ? "bg-[#B77D78] text-white"
+                  ? "bg-brand-rose text-white"
                   : "bg-neutral-800 text-neutral-400 hover:text-white"
               }`}
             >
@@ -341,7 +341,7 @@ export function TechPackAndPublishPanel({
               setSubTab("publish");
               loadPublishPrep();
             }}
-            className="px-3 py-1.5 rounded bg-[#B77D78] hover:bg-[#a36d68] text-white font-medium"
+            className="px-3 py-1.5 rounded bg-brand-rose hover:bg-[#a36d68] text-white font-medium"
           >
             Подготовить к публикации
           </button>
@@ -355,7 +355,7 @@ export function TechPackAndPublishPanel({
             {LIFECYCLE_STEPS.map((st, idx) => (
               <span
                 key={st.key}
-                className={`px-2 py-0.5 rounded font-mono text-[10px] border ${
+                className={`px-2 py-0.5 rounded font-mono text-xs border ${
                   idx <= currentIdx
                     ? "bg-emerald-950/70 border-emerald-700 text-emerald-300"
                     : "bg-neutral-900 border-neutral-800 text-neutral-500"
@@ -365,7 +365,7 @@ export function TechPackAndPublishPanel({
               </span>
             ))}
           </div>
-          <span className="font-mono text-[11px] text-neutral-400">
+          <span className="font-mono text-xs text-neutral-400">
             Артикул: <strong className="text-neutral-200">{techPack.articleCode}</strong> · v{techPack.documentVersion}
           </span>
         </div>
@@ -389,7 +389,7 @@ export function TechPackAndPublishPanel({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800 space-y-2">
               <h3 className="font-semibold text-sm text-neutral-100">Детали кроя ({techPack.cutPieces.length})</h3>
-              <table className="w-full text-[11px]">
+              <table className="w-full text-xs">
                 <thead className="text-neutral-400 border-b border-neutral-800">
                   <tr>
                     <th className="py-1 text-left">Деталь</th>
@@ -415,14 +415,14 @@ export function TechPackAndPublishPanel({
 
             <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800 space-y-3">
               <h3 className="font-semibold text-sm text-neutral-100">Технологическая последовательность и ОТК</h3>
-              <ol className="list-decimal list-inside space-y-1 text-[11px] text-neutral-300">
+              <ol className="list-decimal list-inside space-y-1 text-xs text-neutral-300">
                 {techPack.sewingSequence.map((step: string, i: number) => (
                   <li key={i}>{step}</li>
                 ))}
               </ol>
               <div className="pt-2 border-t border-neutral-800">
-                <div className="text-[11px] font-semibold text-neutral-200 mb-1">Аудит лекал и валидация</div>
-                <div className="text-[11px] text-neutral-400 space-y-1">
+                <div className="text-xs font-semibold text-neutral-200 mb-1">Аудит лекал и валидация</div>
+                <div className="text-xs text-neutral-400 space-y-1">
                   <div>Геометрия: {techPack.patternAudit.isValid ? "PASS" : "ОШИБКИ"}</div>
                   <div>
                     3D XPBD:{" "}
@@ -447,7 +447,7 @@ export function TechPackAndPublishPanel({
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-semibold text-sm text-neutral-100">Спецификация материалов (BOM)</h3>
-                <p className="text-[11px] text-neutral-400">
+                <p className="text-xs text-neutral-400">
                   Если реальный расход или цена неизвестны — оставляйте поля пустыми (система не подставляет вымышленные значения).
                 </p>
               </div>
@@ -479,7 +479,7 @@ export function TechPackAndPublishPanel({
                   type="button"
                   onClick={handleSaveBom}
                   disabled={savingBom}
-                  className="px-3 py-1.5 rounded bg-[#B77D78] hover:bg-[#a36d68] text-white"
+                  className="px-3 py-1.5 rounded bg-brand-rose hover:bg-[#a36d68] text-white"
                 >
                   {savingBom ? "Сохранение..." : "Сохранить BOM"}
                 </button>
@@ -487,7 +487,7 @@ export function TechPackAndPublishPanel({
             </div>
 
             <div className="overflow-x-auto border border-neutral-800 rounded-xl">
-              <table className="w-full text-[11px]">
+              <table className="w-full text-xs">
                 <thead className="bg-neutral-900 text-neutral-400">
                   <tr>
                     <th className="p-2 text-left">Тип</th>
@@ -512,7 +512,7 @@ export function TechPackAndPublishPanel({
                             next[idx] = { ...item, type: e.target.value };
                             setBomItems(next);
                           }}
-                          className="bg-neutral-900 border border-neutral-700 rounded px-1.5 py-1 text-[11px]"
+                          className="bg-neutral-900 border border-neutral-700 rounded px-1.5 py-1 text-xs"
                         >
                           {Object.entries(BOM_TYPE_LABELS).map(([k, lbl]) => (
                             <option key={k} value={k}>
@@ -635,7 +635,7 @@ export function TechPackAndPublishPanel({
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-semibold text-sm text-neutral-100">Размерная спецификация (40–54)</h3>
-                <p className="text-[11px] text-neutral-400">{techPack.sizeSpecification.gradingSummary}</p>
+                <p className="text-xs text-neutral-400">{techPack.sizeSpecification.gradingSummary}</p>
               </div>
               <button
                 type="button"
@@ -646,7 +646,7 @@ export function TechPackAndPublishPanel({
               </button>
             </div>
             <div className="border border-neutral-800 rounded-xl overflow-hidden">
-              <table className="w-full text-[11px]">
+              <table className="w-full text-xs">
                 <thead className="bg-neutral-900 text-neutral-400">
                   <tr>
                     <th className="p-2 text-left">Размер</th>
@@ -665,7 +665,7 @@ export function TechPackAndPublishPanel({
                     <tr
                       key={r.sizeCode}
                       className={`border-t border-neutral-800 ${
-                        r.sizeCode === techPack.sizeSpecification.baseSize ? "bg-[#B77D78]/15 font-semibold" : "bg-neutral-950"
+                        r.sizeCode === techPack.sizeSpecification.baseSize ? "bg-brand-rose/15 font-semibold" : "bg-neutral-950"
                       }`}
                     >
                       <td className="p-2">{r.sizeCode}</td>
@@ -689,7 +689,7 @@ export function TechPackAndPublishPanel({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="p-5 rounded-xl bg-neutral-900 border border-neutral-800 space-y-3">
               <h3 className="font-semibold text-sm text-neutral-100">Регистрация физического отшива (PHYSICALLY_VERIFIED)</h3>
-              <p className="text-[11px] text-amber-300/90">
+              <p className="text-xs text-amber-300/90">
                 Автоматический перевод в PHYSICALLY_VERIFIED на основании автотестов или 3D-симуляции запрещён. Заполняется только после реального отшива макета.
               </p>
               <div className="space-y-2">
@@ -730,7 +730,7 @@ export function TechPackAndPublishPanel({
 
             <div className="p-5 rounded-xl bg-neutral-900 border border-neutral-800 space-y-3">
               <h3 className="font-semibold text-sm text-neutral-100">Утверждение в производство (PRODUCTION_APPROVED)</h3>
-              <div className="space-y-1 text-[11px] text-neutral-300">
+              <div className="space-y-1 text-xs text-neutral-300">
                 <div>Текущий статус: <strong className="font-mono text-emerald-400">{techPack.productionStatus}</strong></div>
                 {techPack.statusBreakdown.blockingReasons.length > 0 && (
                   <div className="p-3 rounded bg-amber-950/40 border border-amber-800/60 text-amber-200 space-y-1 mt-2">
@@ -745,7 +745,7 @@ export function TechPackAndPublishPanel({
                 type="button"
                 onClick={handleApproveProduction}
                 disabled={!techPack.statusBreakdown.hasPhysicalVerification}
-                className="w-full py-2 rounded bg-[#B77D78] hover:bg-[#a36d68] disabled:opacity-40 text-white font-medium"
+                className="w-full py-2 rounded bg-brand-rose hover:bg-[#a36d68] disabled:opacity-40 text-white font-medium"
               >
                 Утвердить в производство (PRODUCTION_APPROVED)
               </button>
@@ -756,19 +756,19 @@ export function TechPackAndPublishPanel({
                   Протоколы физических испытаний ({physicalValidations.length})
                 </div>
                 {physicalValidations.length === 0 ? (
-                  <p className="text-[11px] text-neutral-500">
+                  <p className="text-xs text-neutral-500">
                     Физические испытания ещё не зарегистрированы (статус: ALGORITHMIC_VERIFIED).
                   </p>
                 ) : (
                   <div className="space-y-2 max-h-64 overflow-y-auto">
                     {physicalValidations.map((rec: any) => (
-                      <div key={rec.id} className="p-3 rounded-lg bg-neutral-950 border border-neutral-800 space-y-1.5 text-[11px]">
+                      <div key={rec.id} className="p-3 rounded-lg bg-neutral-950 border border-neutral-800 space-y-1.5 text-xs">
                         <div className="flex items-center justify-between">
                           <span className="font-semibold text-neutral-200">
                             {rec.generatorType} · размер {rec.size} (v{rec.patternVersion})
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded font-mono text-[10px] ${
+                            className={`px-2 py-0.5 rounded font-mono text-xs ${
                               rec.status === "PHYSICALLY_VERIFIED"
                                 ? "bg-emerald-900/70 text-emerald-300"
                                 : rec.status === "PHYSICAL_TEST_FAILED"
@@ -797,17 +797,17 @@ export function TechPackAndPublishPanel({
             <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800 space-y-2">
               <div className="flex items-center justify-between">
                 <h3 className="font-semibold text-sm text-neutral-100">Мост «Конструктор → Магазин»</h3>
-                <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-neutral-800 text-neutral-300">
+                <span className="font-mono text-xs px-2 py-0.5 rounded bg-neutral-800 text-neutral-300">
                   {publishPrep.productionStatus}
                 </span>
               </div>
               {publishPrep.linkedProduct ? (
-                <div className="p-2.5 rounded bg-emerald-950/40 border border-emerald-800 text-emerald-200 text-[11px]">
+                <div className="p-2.5 rounded bg-emerald-950/40 border border-emerald-800 text-emerald-200 text-xs">
                   Связанный товар уже существует: <strong>{publishPrep.linkedProduct.title}</strong> (slug:{" "}
                   <code>{publishPrep.linkedProduct.slug}</code>). Повторная публикация обновит существующий товар без дублирования.
                 </div>
               ) : (
-                <div className="text-[11px] text-neutral-400">
+                <div className="text-xs text-neutral-400">
                   Товар будет создан в существующей таблице <code>Product</code> и станет доступен в <code>/admin/products</code>.
                 </div>
               )}
@@ -815,7 +815,7 @@ export function TechPackAndPublishPanel({
 
             <div className="p-5 rounded-xl bg-neutral-900 border border-neutral-800 space-y-3">
               <div>
-                <label className="block text-[11px] text-neutral-400 mb-1">Категория магазина</label>
+                <label className="block text-xs text-neutral-400 mb-1">Категория магазина</label>
                 <select
                   value={pubCategoryId}
                   onChange={(e) => setPubCategoryId(e.target.value)}
@@ -830,7 +830,7 @@ export function TechPackAndPublishPanel({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] text-neutral-400 mb-1">Название товара</label>
+                  <label className="block text-xs text-neutral-400 mb-1">Название товара</label>
                   <input
                     value={pubTitle}
                     onChange={(e) => setPubTitle(e.target.value)}
@@ -838,7 +838,7 @@ export function TechPackAndPublishPanel({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-neutral-400 mb-1">Артикул</label>
+                  <label className="block text-xs text-neutral-400 mb-1">Артикул</label>
                   <input
                     value={pubArticle}
                     onChange={(e) => setPubArticle(e.target.value)}
@@ -848,7 +848,7 @@ export function TechPackAndPublishPanel({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] text-neutral-400 mb-1">Базовая цена (KGS)</label>
+                  <label className="block text-xs text-neutral-400 mb-1">Базовая цена (KGS)</label>
                   <input
                     type="number"
                     value={pubPrice}
@@ -857,7 +857,7 @@ export function TechPackAndPublishPanel({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-neutral-400 mb-1">Сложность</label>
+                  <label className="block text-xs text-neutral-400 mb-1">Сложность</label>
                   <select
                     value={pubDifficulty}
                     onChange={(e) => setPubDifficulty(e.target.value as any)}
@@ -870,7 +870,7 @@ export function TechPackAndPublishPanel({
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] text-neutral-400 mb-1">Описание</label>
+                <label className="block text-xs text-neutral-400 mb-1">Описание</label>
                 <textarea
                   rows={3}
                   value={pubDescription}
@@ -879,7 +879,7 @@ export function TechPackAndPublishPanel({
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-neutral-400 mb-1">Доступные размеры</label>
+                <label className="block text-xs text-neutral-400 mb-1">Доступные размеры</label>
                 <div className="flex flex-wrap gap-1.5">
                   {["40", "42", "44", "46", "48", "50", "52", "54"].map((sz) => {
                     const active = pubSizes.includes(sz);
@@ -890,9 +890,9 @@ export function TechPackAndPublishPanel({
                         onClick={() =>
                           setPubSizes(active ? pubSizes.filter((s) => s !== sz) : [...pubSizes, sz])
                         }
-                        className={`px-2.5 py-1 rounded text-[11px] border ${
+                        className={`px-2.5 py-1 rounded text-xs border ${
                           active
-                            ? "bg-[#B77D78] border-[#B77D78] text-white"
+                            ? "bg-brand-rose border-brand-rose text-white"
                             : "bg-neutral-950 border-neutral-700 text-neutral-400"
                         }`}
                       >
@@ -904,7 +904,7 @@ export function TechPackAndPublishPanel({
               </div>
 
               <div className="space-y-2 pt-2 border-t border-neutral-800">
-                <label className="flex items-center gap-2 text-[11px]">
+                <label className="flex items-center gap-2 text-xs">
                   <input
                     type="checkbox"
                     checked={pubActive}
@@ -919,7 +919,7 @@ export function TechPackAndPublishPanel({
                   </span>
                 </label>
 
-                <label className="flex items-center gap-2 text-[11px] text-neutral-200">
+                <label className="flex items-center gap-2 text-xs text-neutral-200">
                   <input
                     type="checkbox"
                     checked={pubConfirm}
@@ -933,7 +933,7 @@ export function TechPackAndPublishPanel({
                 type="button"
                 disabled={publishing || !pubConfirm || !pubCategoryId}
                 onClick={handlePublishToStore}
-                className="w-full py-2.5 rounded bg-[#B77D78] hover:bg-[#a36d68] disabled:opacity-40 text-white font-semibold"
+                className="w-full py-2.5 rounded bg-brand-rose hover:bg-[#a36d68] disabled:opacity-40 text-white font-semibold"
               >
                 {publishing
                   ? "Публикация..."
@@ -945,7 +945,7 @@ export function TechPackAndPublishPanel({
               </button>
 
               {publishResult && (
-                <div className="p-3 rounded bg-emerald-950/50 border border-emerald-800 text-emerald-200 text-[11px] flex items-center justify-between">
+                <div className="p-3 rounded bg-emerald-950/50 border border-emerald-800 text-emerald-200 text-xs flex items-center justify-between">
                   <span>
                     Готово: <strong>{publishResult.product.title}</strong> ({publishResult.product.readinessStatus})
                   </span>

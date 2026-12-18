@@ -64,7 +64,9 @@ export class StatsAdminController {
       this.prisma.category.count(),
       this.prisma.order.count(),
       this.prisma.order.count({ where: { status: OrderStatus.PAID } }),
-      this.prisma.order.count({ where: { status: OrderStatus.PENDING } }),
+      this.prisma.order.count({
+        where: { status: { in: [OrderStatus.PENDING, OrderStatus.PENDING_PAYMENT] } },
+      }),
       this.prisma.user.count(),
       this.prisma.order.findMany({
         take: 5,

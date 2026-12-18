@@ -66,3 +66,11 @@ export const OrderQuerySchema = z.object({
 });
 
 export type OrderQueryDto = z.infer<typeof OrderQuerySchema>;
+
+export const AdminReasonSchema = z.object({
+  reason: z.string().trim().min(3, { message: "Укажите причину (минимум 3 символа)" }).max(500),
+});
+
+export const OrderAccessSchema = AdminReasonSchema.extend({
+  action: z.enum(["revoke", "restore"]),
+});

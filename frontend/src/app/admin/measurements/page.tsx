@@ -381,7 +381,7 @@ export default function AdminMeasurementsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-atelier-border pb-4">
         <div>
           <h1 className="font-serif text-2xl font-bold text-brand-950 flex items-center gap-2">
-            <Ruler className="w-6 h-6 text-[#B77D78]" />
+            <Ruler className="w-6 h-6 text-brand-rose" />
             <span>Единые профили индивидуальных мерок</span>
           </h1>
           <p className="text-xs text-atelier-muted mt-1">
@@ -459,19 +459,19 @@ export default function AdminMeasurementsPage() {
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-serif text-base font-bold text-brand-950">{p.name}</h3>
-                      <span className="px-1.5 py-0.5 text-[10px] font-mono bg-atelier-subtle text-brand-900 rounded">
+                      <span className="px-1.5 py-0.5 text-xs font-mono bg-atelier-subtle text-brand-900 rounded">
                         v{p.version}
                       </span>
-                      <span className="px-1.5 py-0.5 text-[10px] font-mono bg-amber-50 text-amber-800 border border-amber-200 rounded">
+                      <span className="px-1.5 py-0.5 text-xs font-mono bg-amber-50 text-amber-800 border border-amber-200 rounded">
                         {p.unit === "CM" ? "см" : "мм"}
                       </span>
                       {p.isDefault && (
-                        <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 rounded">
+                        <span className="px-1.5 py-0.5 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 rounded">
                           По умолчанию
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-3 text-[11px] text-atelier-muted mt-1">
+                    <div className="flex items-center gap-3 text-xs text-atelier-muted mt-1">
                       <span className="flex items-center gap-1">
                         <Calendar className="w-3 h-3" />
                         Сняты: {new Date(p.measuredAt).toLocaleDateString("ru-RU")}
@@ -492,7 +492,7 @@ export default function AdminMeasurementsPage() {
                     ["Вб", "hipHeightMm"],
                   ].map(([code, key]) => (
                     <div key={key}>
-                      <span className="text-[10px] text-atelier-muted block">{code}</span>
+                      <span className="text-xs text-atelier-muted block">{code}</span>
                       <strong className="text-brand-950">
                         {p.measurementsMm?.[key] ? `${p.measurementsMm[key]} мм` : "—"}
                       </strong>
@@ -502,7 +502,7 @@ export default function AdminMeasurementsPage() {
 
                 {/* 7-category readiness badges */}
                 <div>
-                  <span className="text-[10px] uppercase tracking-wider text-atelier-muted block mb-1.5">
+                  <span className="text-xs uppercase tracking-wider text-atelier-muted block mb-1.5">
                     Готовность по категориям изделий:
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -512,7 +512,7 @@ export default function AdminMeasurementsPage() {
                       return (
                         <span
                           key={cat.code}
-                          className={`px-2 py-0.5 rounded text-[10px] font-medium border ${
+                          className={`px-2 py-0.5 rounded text-xs font-medium border ${
                             ok
                               ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                               : "bg-neutral-50 text-neutral-500 border-neutral-200"
@@ -580,7 +580,7 @@ export default function AdminMeasurementsPage() {
                 <h2 className="font-serif text-lg font-bold text-brand-950">
                   {editingId ? "Редактирование профиля мерок" : "Новый профиль индивидуальных мерок"}
                 </h2>
-                <p className="text-[11px] text-atelier-muted">
+                <p className="text-xs text-atelier-muted">
                   Внутреннее хранение выполняется в миллиметрах (мм); вы можете вводить данные в мм или см.
                 </p>
               </div>
@@ -664,7 +664,7 @@ export default function AdminMeasurementsPage() {
                 </div>
                 <div>
                   <label className="block font-medium text-brand-950 mb-1 flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-[#B77D78]" />
+                    <Sparkles className="w-3 h-3 text-brand-rose" />
                     <span>Заполнить по пресету ГОСТ</span>
                   </label>
                   <select
@@ -699,7 +699,7 @@ export default function AdminMeasurementsPage() {
                       onClick={() => setActiveCategory(cat.code)}
                       className={`px-3 py-1.5 rounded-xs text-xs font-medium border transition-colors ${
                         activeCategory === cat.code
-                          ? "bg-[#B77D78] text-white border-[#B77D78]"
+                          ? "bg-brand-rose text-white border-brand-rose"
                           : "bg-atelier-surface text-brand-950 border-atelier-border hover:bg-atelier-subtle"
                       }`}
                     >
@@ -724,7 +724,7 @@ export default function AdminMeasurementsPage() {
                         key={key}
                         className={`p-2.5 rounded-xs border ${
                           isReq
-                            ? "border-[#B77D78]/50 bg-[#B77D78]/5"
+                            ? "border-brand-rose/50 bg-brand-rose/5"
                             : "border-atelier-border bg-white"
                         }`}
                       >
@@ -749,11 +749,11 @@ export default function AdminMeasurementsPage() {
                             }}
                             className="w-full border border-atelier-border rounded-xs p-1.5 pr-8 font-mono text-xs bg-white"
                           />
-                          <span className="absolute right-2 top-1.5 text-[10px] text-atelier-muted">
+                          <span className="absolute right-2 top-1.5 text-xs text-atelier-muted">
                             {unitSuffix}
                           </span>
                         </div>
-                        <span className="text-[10px] text-atelier-muted block mt-0.5">
+                        <span className="text-xs text-atelier-muted block mt-0.5">
                           Допуск: {minDisp}–{maxDisp} {unitSuffix}
                         </span>
                       </div>
@@ -858,7 +858,7 @@ export default function AdminMeasurementsPage() {
                 <h2 className="font-serif text-lg font-bold text-brand-950">
                   История изменений: {historyProfile.name}
                 </h2>
-                <p className="text-[11px] text-atelier-muted">
+                <p className="text-xs text-atelier-muted">
                   Все сохранённые ревизии мерок (хранятся неизменно)
                 </p>
               </div>
@@ -883,14 +883,14 @@ export default function AdminMeasurementsPage() {
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-mono font-bold text-brand-950">Версия v{h.version}</span>
-                      <span className="text-[11px] text-atelier-muted">
+                      <span className="text-xs text-atelier-muted">
                         {new Date(h.createdAt).toLocaleString("ru-RU")}
                       </span>
                     </div>
                     {h.changeReason && (
                       <p className="text-brand-900 font-medium">{h.changeReason}</p>
                     )}
-                    <div className="text-[11px] font-mono text-atelier-muted flex flex-wrap gap-3">
+                    <div className="text-xs font-mono text-atelier-muted flex flex-wrap gap-3">
                       {h.measurementsMm?.waistHalfGirthMm && (
                         <span>Ст: {h.measurementsMm.waistHalfGirthMm} мм</span>
                       )}

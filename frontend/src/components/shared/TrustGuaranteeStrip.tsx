@@ -33,14 +33,14 @@ const GUARANTEES = [
 export function TrustGuaranteeStrip({ variant = "full" }: TrustGuaranteeStripProps) {
   if (variant === "compact") {
     return (
-      <div className="bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl p-4 sm:p-5 space-y-3.5">
+      <div className="bg-brand-ivory border border-brand-beige rounded-xl p-4 sm:p-5 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-brand-chocolate">
+          <h3 className="text-xs font-semibold text-brand-chocolate">
             Гарантии качества и безопасность покупки
           </h3>
           <Link
             href={LEGAL_CONFIG.routes.payment}
-            className="text-[11px] text-brand-rose hover:text-brand-chocolate underline transition-colors shrink-0"
+            className="text-xs text-brand-rose hover:text-brand-chocolate underline transition-colors shrink-0"
           >
             Об оплате →
           </Link>
@@ -50,14 +50,14 @@ export function TrustGuaranteeStrip({ variant = "full" }: TrustGuaranteeStripPro
             const Icon = item.icon;
             return (
               <div key={item.title} className="flex items-start gap-2.5">
-                <div className="w-7 h-7 rounded-full bg-white border border-[#EAE4DC] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-7 h-7 rounded-full bg-white border border-brand-beige flex items-center justify-center shrink-0 mt-0.5">
                   <Icon className="w-3.5 h-3.5 text-brand-rose stroke-[1.7]" />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-brand-chocolate leading-snug">
                     {item.title}
                   </p>
-                  <p className="text-[11px] text-[#6E5F57] leading-relaxed mt-0.5">
+                  <p className="text-xs text-brand-500 leading-relaxed mt-0.5">
                     {item.desc}
                   </p>
                 </div>
@@ -65,7 +65,7 @@ export function TrustGuaranteeStrip({ variant = "full" }: TrustGuaranteeStripPro
             );
           })}
         </div>
-        <div className="pt-2.5 border-t border-[#EAE4DC] flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#8C7E75]">
+        <div className="pt-2.5 border-t border-brand-beige flex flex-wrap gap-x-4 gap-y-1 text-xs text-brand-taupe">
           <Link href={LEGAL_CONFIG.routes.delivery} className="hover:text-brand-chocolate underline">
             Цифровая доставка и печать
           </Link>
@@ -81,16 +81,15 @@ export function TrustGuaranteeStrip({ variant = "full" }: TrustGuaranteeStripPro
   }
 
   return (
-    <section className="bg-[#FAF8F5] border-y border-[#EAE4DC]">
+    <section className="bg-brand-ivory border-y border-brand-beige">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div className="max-w-2xl">
-            <span className="text-[11px] uppercase tracking-widest text-brand-rose font-semibold">
+            <span className="text-xs text-brand-rose font-semibold">
               Гарантии и прозрачные условия
             </span>
             <h2
-              className="font-serif text-2xl sm:text-3xl font-normal text-brand-chocolate mt-1.5"
-              style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+              className="font-display text-3xl sm:text-4xl font-semibold text-brand-chocolate mt-1.5"
             >
               Стандарты качества и защита покупателя
             </h2>
@@ -123,13 +122,13 @@ export function TrustGuaranteeStrip({ variant = "full" }: TrustGuaranteeStripPro
             return (
               <div
                 key={item.title}
-                className="bg-white border border-[#EAE4DC] rounded-xl p-6 space-y-3"
+                className="bg-white border border-brand-beige rounded-xl p-6 space-y-3"
               >
-                <div className="w-10 h-10 rounded-full bg-[#FAF8F5] border border-[#EAE4DC] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full bg-brand-ivory border border-brand-beige flex items-center justify-center">
                   <Icon className="w-4 h-4 text-brand-rose stroke-[1.7]" />
                 </div>
                 <h3 className="text-sm font-semibold text-brand-chocolate">{item.title}</h3>
-                <p className="text-xs text-[#6E5F57] leading-relaxed">{item.desc}</p>
+                <p className="text-xs text-brand-500 leading-relaxed">{item.desc}</p>
               </div>
             );
           })}

@@ -125,19 +125,18 @@ function RegisterForm() {
   };
 
   return (
-    <div className="bg-[#FAF8F5] min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full bg-white p-7 sm:p-9 border border-[#EAE4DC] rounded-xl shadow-xs space-y-6">
+    <div className="bg-brand-ivory min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full bg-white p-7 sm:p-9 border border-brand-beige rounded-xl shadow-xs space-y-6">
         <div className="text-center">
-          <span className="text-[11px] uppercase tracking-widest text-brand-rose font-semibold">
+          <span className="text-xs text-brand-rose font-semibold">
             Регистрация
           </span>
           <h1
-            className="font-serif text-2xl sm:text-3xl font-normal text-brand-chocolate mt-1.5"
-            style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+            className="font-display text-3xl sm:text-4xl font-semibold text-brand-chocolate mt-1.5"
           >
             Создать аккаунт
           </h1>
-          <p className="text-xs text-[#8C7E75] mt-2 leading-relaxed">
+          <p className="text-xs text-brand-taupe mt-2 leading-relaxed">
             Зарегистрируйтесь для бессрочного доступа к купленным цифровым выкройкам и личной библиотеке
           </p>
         </div>
@@ -166,7 +165,7 @@ function RegisterForm() {
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 placeholder="Айпери"
-                className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm border border-[#DFD8CE] rounded-md text-brand-chocolate placeholder-[#8C7B70] focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/15"
+                className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm border border-brand-300 rounded-md text-brand-chocolate placeholder-[#8C7B70] focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/15"
               />
             </div>
             <div>
@@ -184,7 +183,7 @@ function RegisterForm() {
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 placeholder="Асанова"
-                className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm border border-[#DFD8CE] rounded-md text-brand-chocolate placeholder-[#8C7B70] focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/15"
+                className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm border border-brand-300 rounded-md text-brand-chocolate placeholder-[#8C7B70] focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/15"
               />
             </div>
           </div>
@@ -217,7 +216,7 @@ function RegisterForm() {
                 className={`w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-base sm:text-sm border rounded-md text-brand-chocolate placeholder-[#8C7B70] focus:outline-none focus:ring-2 ${
                   fieldErrors.email
                     ? "border-red-500 bg-red-50/20 focus:border-red-500 focus:ring-red-200"
-                    : "border-[#DFD8CE] focus:border-brand-chocolate focus:ring-brand-chocolate/15"
+                    : "border-brand-300 focus:border-brand-chocolate focus:ring-brand-chocolate/15"
                 }`}
               />
             </div>
@@ -251,7 +250,7 @@ function RegisterForm() {
                 className={`w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-base sm:text-sm border rounded-md text-brand-chocolate placeholder-[#8C7B70] focus:outline-none focus:ring-2 ${
                   fieldErrors.phone
                     ? "border-red-500 bg-red-50/20 focus:border-red-500 focus:ring-red-200"
-                    : "border-[#DFD8CE] focus:border-brand-chocolate focus:ring-brand-chocolate/15"
+                    : "border-brand-300 focus:border-brand-chocolate focus:ring-brand-chocolate/15"
                 }`}
               />
             </div>
@@ -287,7 +286,7 @@ function RegisterForm() {
                 className={`w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-base sm:text-sm border rounded-md text-brand-chocolate placeholder-[#8C7B70] focus:outline-none focus:ring-2 ${
                   fieldErrors.password
                     ? "border-red-500 bg-red-50/20 focus:border-red-500 focus:ring-red-200"
-                    : "border-[#DFD8CE] focus:border-brand-chocolate focus:ring-brand-chocolate/15"
+                    : "border-brand-300 focus:border-brand-chocolate focus:ring-brand-chocolate/15"
                 }`}
               />
             </div>
@@ -296,7 +295,7 @@ function RegisterForm() {
                 {fieldErrors.password}
               </p>
             ) : (
-              <p id="register-password-hint" className="text-xs text-[#6E5F57] mt-1.5 leading-snug">
+              <p id="register-password-hint" className="text-xs text-brand-500 mt-1.5 leading-snug">
                 Минимум 8 знаков: заглавная (A–Z), строчная (a–z) и цифра (0–9)
               </p>
             )}
@@ -313,7 +312,7 @@ function RegisterForm() {
           </Button>
         </form>
 
-        <div className="pt-4 border-t border-[#EFECE6] text-center text-xs text-[#8C7E75]">
+        <div className="pt-4 border-t border-brand-beige text-center text-xs text-brand-taupe">
           Уже есть аккаунт?{" "}
           <Link
             href={
@@ -335,8 +334,8 @@ export default function RegisterPage() {
   return (
     <Suspense
       fallback={
-        <div className="bg-[#FAF8F5] min-h-[75vh] flex items-center justify-center py-12 px-4">
-          <div className="max-w-md w-full bg-white p-8 border border-[#EAE4DC] rounded-xl text-center text-xs text-[#8C7E75]">
+        <div className="bg-brand-ivory min-h-[75vh] flex items-center justify-center py-12 px-4">
+          <div className="max-w-md w-full bg-white p-8 border border-brand-beige rounded-xl text-center text-xs text-brand-taupe">
             Загрузка формы регистрации...
           </div>
         </div>

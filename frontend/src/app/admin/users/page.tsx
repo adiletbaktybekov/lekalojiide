@@ -137,7 +137,7 @@ export default function AdminUsersPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-atelier-border pb-6">
         <div>
-          <span className="text-[10px] uppercase tracking-[0.25em] text-brand-700 font-semibold">
+          <span className="text-xs uppercase tracking-[0.25em] text-brand-700 font-semibold">
             Управление доступом
           </span>
           <h1 className="font-serif text-3xl font-bold text-brand-950 mt-1">
@@ -242,7 +242,7 @@ export default function AdminUsersPage() {
             </div>
           ) : (
             <table className="w-full text-left text-xs">
-              <thead className="bg-atelier-surface text-atelier-muted uppercase tracking-wider text-[10px] border-b border-atelier-border">
+              <thead className="bg-atelier-surface text-atelier-muted uppercase tracking-wider text-xs border-b border-atelier-border">
                 <tr>
                   <th className="py-3 px-4">Пользователь</th>
                   <th className="py-3 px-4">Телефон</th>
@@ -260,7 +260,7 @@ export default function AdminUsersPage() {
                     <tr key={u.id} className="hover:bg-atelier-subtle transition-colors">
                       <td className="py-3 px-4">
                         <div className="font-semibold text-brand-950">{u.email}</div>
-                        <div className="text-[11px] text-atelier-muted">
+                        <div className="text-xs text-atelier-muted">
                           {[u.firstName, u.lastName].filter(Boolean).join(" ") || "Имя не указано"}
                         </div>
                       </td>
@@ -271,7 +271,7 @@ export default function AdminUsersPage() {
 
                       <td className="py-3 px-4">
                         <span
-                          className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase ${
+                          className={`text-xs font-mono px-2 py-0.5 rounded font-bold uppercase ${
                             u.role === "ADMIN"
                               ? "bg-purple-100 text-purple-800 border border-purple-200"
                               : u.role === "CONTENT_MANAGER"
@@ -307,7 +307,7 @@ export default function AdminUsersPage() {
                             setRoleModalUser(u);
                             setSelectedNewRole(u.role);
                           }}
-                          className="h-7 px-2 text-[11px]"
+                          className="h-7 px-2 text-xs"
                           title="Изменить роль"
                         >
                           <Shield className="w-3.5 h-3.5 mr-1 text-brand-700" />
@@ -318,7 +318,7 @@ export default function AdminUsersPage() {
                           variant="outline"
                           size="sm"
                           onClick={() => handleToggleStatus(u)}
-                          className="h-7 px-2 text-[11px]"
+                          className="h-7 px-2 text-xs"
                           title={isActive ? "Заблокировать" : "Разблокировать"}
                         >
                           {isActive ? (

@@ -17,6 +17,7 @@ import { CatalogAdminController } from "../src/modules/catalog/catalog-admin.con
 import { CatalogService } from "../src/modules/catalog/catalog.service";
 import { OrdersAdminController } from "../src/modules/orders/orders-admin.controller";
 import { OrdersController } from "../src/modules/orders/orders.controller";
+import { OrderAdminActionsService } from "../src/modules/orders/order-admin-actions.service";
 import { OrdersService } from "../src/modules/orders/orders.service";
 import { PaymentsService } from "../src/modules/payments/payments.service";
 import { CabinetController } from "../src/modules/cabinet/cabinet.controller";
@@ -417,6 +418,7 @@ async function createSecurityHttpApp(options?: { throwOnStats?: boolean }) {
         useFactory: () => new PasswordResetService(mockPrisma as any, new AuthService(mockPrisma as any)),
       },
       { provide: CatalogService, useValue: {} },
+      { provide: OrderAdminActionsService, useFactory: () => new OrderAdminActionsService(undefined, mockPrisma as any) },
       { provide: OrdersService, useFactory: () => new OrdersService(undefined, mockPrisma as any) },
       { provide: PaymentsService, useValue: {} },
       {

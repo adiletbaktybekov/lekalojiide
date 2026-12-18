@@ -1,6 +1,6 @@
 export type DifficultyLevel = "BEGINNER" | "EASY" | "MEDIUM" | "INTERMEDIATE" | "ADVANCED" | "EXPERT";
 export type FileFormat = "A4" | "PLOTTER_900" | "PLOTTER_600" | "LETTER";
-export type OrderStatus = "PENDING" | "PAID" | "CANCELLED" | "REFUNDED";
+export type OrderStatus = "PENDING" | "PENDING_PAYMENT" | "PAID" | "PARTIALLY_REFUNDED" | "CANCELLED" | "REFUNDED";
 export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "EXPIRED" | "CANCELLED" | "REFUNDED";
 
 export interface User {

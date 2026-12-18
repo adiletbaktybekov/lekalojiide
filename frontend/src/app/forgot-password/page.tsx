@@ -60,7 +60,7 @@ export default function ForgotPasswordPage() {
     <div className="bg-atelier-surface min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full bg-white p-8 border border-atelier-border rounded-sm shadow-sm space-y-6">
         <div className="text-center">
-          <span className="text-[10px] uppercase tracking-[0.25em] text-brand-700 font-semibold">
+          <span className="text-xs text-brand-700 font-semibold">
             Безопасность
           </span>
           <h1 className="font-serif text-3xl font-bold text-brand-950 mt-1">
@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
         {!isSubmitted ? (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-atelier-charcoal mb-1">
+              <label className="block text-xs font-semibold text-atelier-charcoal mb-1">
                 Email аккаунта *
               </label>
               <div className="relative">

@@ -42,7 +42,7 @@ function ResetPasswordForm() {
 
         <Link
           href="/forgot-password"
-          className="inline-flex items-center justify-center w-full px-4 py-2 min-h-[44px] bg-brand-800 text-white text-xs font-semibold uppercase tracking-wider rounded-sm hover:bg-brand-900 transition-colors"
+          className="inline-flex items-center justify-center w-full px-4 py-2 min-h-[44px] bg-brand-800 text-white text-xs font-semibold rounded-sm hover:bg-brand-900 transition-colors"
         >
           Запросить новую ссылку
         </Link>
@@ -101,7 +101,7 @@ function ResetPasswordForm() {
 
         <Link
           href="/login"
-          className="inline-flex items-center justify-center w-full px-4 py-2 min-h-[44px] bg-brand-800 text-white text-xs font-semibold uppercase tracking-wider rounded-sm hover:bg-brand-900 transition-colors"
+          className="inline-flex items-center justify-center w-full px-4 py-2 min-h-[44px] bg-brand-800 text-white text-xs font-semibold rounded-sm hover:bg-brand-900 transition-colors"
         >
           Войти с новым паролем
         </Link>
@@ -131,7 +131,7 @@ function ResetPasswordForm() {
       )}
 
       <div>
-        <label className="block text-xs font-semibold uppercase tracking-wider text-atelier-charcoal mb-1">
+        <label className="block text-xs font-semibold text-atelier-charcoal mb-1">
           Новый пароль *
         </label>
         <div className="relative">
@@ -145,7 +145,7 @@ function ResetPasswordForm() {
             className="w-full pl-9 pr-3 py-2 text-sm border border-atelier-border rounded-sm focus:outline-none focus:border-brand-500"
           />
         </div>
-        <div className="mt-1.5 flex flex-wrap gap-2 text-[11px] text-atelier-muted">
+        <div className="mt-1.5 flex flex-wrap gap-2 text-xs text-atelier-muted">
           <span className={hasMinLength ? "text-emerald-700 font-medium" : ""}>
             {hasMinLength ? "✓" : "○"} от 8 символов
           </span>
@@ -162,7 +162,7 @@ function ResetPasswordForm() {
       </div>
 
       <div>
-        <label className="block text-xs font-semibold uppercase tracking-wider text-atelier-charcoal mb-1">
+        <label className="block text-xs font-semibold text-atelier-charcoal mb-1">
           Повторите новый пароль *
         </label>
         <div className="relative">
@@ -178,7 +178,7 @@ function ResetPasswordForm() {
         </div>
         {confirmPassword.length > 0 && (
           <p
-            className={`mt-1 text-[11px] ${
+            className={`mt-1 text-xs ${
               passwordsMatch ? "text-emerald-700 font-medium" : "text-red-600"
             }`}
           >
@@ -205,7 +205,7 @@ export default function ResetPasswordPage() {
     <div className="bg-atelier-surface min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full bg-white p-8 border border-atelier-border rounded-sm shadow-sm space-y-6">
         <div className="text-center">
-          <span className="text-[10px] uppercase tracking-[0.25em] text-brand-700 font-semibold">
+          <span className="text-xs text-brand-700 font-semibold">
             Безопасность
           </span>
           <h1 className="font-serif text-3xl font-bold text-brand-950 mt-1">

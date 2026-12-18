@@ -7,17 +7,16 @@ import { useAuth } from "../../lib/auth-context";
 import { Order } from "../../types";
 import { api } from "../../lib/api";
 import { Button } from "../../components/ui/Button";
+import { OrderStatusBadge } from "../../components/orders/OrderStatusBadge";
 import { CabinetNav } from "../../components/cabinet/CabinetNav";
 import {
   User,
   Package,
   BookOpen,
   Download,
-  CreditCard,
   CheckCircle,
   Clock,
   AlertCircle,
-  ExternalLink,
   LogOut,
   ShieldCheck,
   Edit3,
@@ -39,10 +38,6 @@ export default function CabinetPage() {
   const [phone, setPhone] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileMessage, setProfileMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
-
-  // Order payment retry state
-  const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
-  const [orderActionError, setOrderActionError] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -72,33 +67,6 @@ export default function CabinetPage() {
       });
     } finally {
       setSavingProfile(false);
-    }
-  };
-
-  const handleRetryPayment = async (orderId: string) => {
-    setPayingOrderId(orderId);
-    setOrderActionError(null);
-    try {
-      const res = await api.post<{
-        success: boolean;
-        data: { paymentUrl?: string; idempotencyKey?: string };
-      }>(`/api/v1/orders/${orderId}/payment`, { isRetry: true });
-
-      const paymentUrl = res.data?.paymentUrl;
-      if (paymentUrl) {
-        if (paymentUrl.includes("mock-gateway.example.kg")) {
-          const key = res.data?.idempotencyKey || orderId;
-          router.push(`/payment/mock/${encodeURIComponent(key)}?orderId=${encodeURIComponent(orderId)}`);
-          return;
-        }
-        window.location.href = paymentUrl;
-      }
-    } catch (err: any) {
-      setOrderActionError(
-        err?.message || "Онлайн-оплата временно недоступна. Попробуйте позже."
-      );
-    } finally {
-      setPayingOrderId(null);
     }
   };
 
@@ -144,37 +112,8 @@ export default function CabinetPage() {
     );
   }
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "PAID":
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
-            <CheckCircle className="w-3 h-3 mr-1" /> Оплачен
-          </span>
-        );
-      case "PENDING":
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
-            <Clock className="w-3 h-3 mr-1" /> Ожидает оплаты
-          </span>
-        );
-      case "CANCELLED":
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-red-50 text-red-800 border border-red-200">
-            <AlertCircle className="w-3 h-3 mr-1" /> Отменен
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-gray-50 text-gray-800 border border-gray-200">
-            {status}
-          </span>
-        );
-    }
-  };
-
   return (
-    <div className="bg-[#FAF8F5] min-h-screen py-10">
+    <div className="bg-brand-ivory min-h-screen py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <CabinetNav />
         {returnOrderNumber && !loadingOrders && (() => {
@@ -186,7 +125,7 @@ export default function CabinetPage() {
                 <div className="flex items-start space-x-3 text-xs">
                   <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                   <span>
-                    Оплата заказа <strong>{returnOrderNumber}</strong> подтверждена банком. Цифровые выкройки доступны в разделе «Мои выкройки».
+                    Оплата заказа <strong>{returnOrderNumber}</strong> подтверждена. Файлы лежат в разделе «Мои выкройки».
                   </span>
                 </div>
                 <Link href="/cabinet/library">
@@ -201,7 +140,7 @@ export default function CabinetPage() {
             <div className="mb-6 p-4 bg-amber-50 border border-amber-200 text-amber-900 rounded-sm flex items-start space-x-3 text-xs">
               <Clock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <span>
-                Ожидаем подтверждение оплаты от банка по заказу <strong>{returnOrderNumber}</strong>. Доступ к выкройкам откроется автоматически сразу после получения банковского уведомления.
+                Ожидаем подтверждение оплаты от банка по заказу <strong>{returnOrderNumber}</strong>. Откроем файлы, как только увидим деньги в банке.
               </span>
             </div>
           );
@@ -293,7 +232,7 @@ export default function CabinetPage() {
               className="pt-4 border-t border-atelier-border/70 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end"
             >
               <div>
-                <label className="block text-[11px] font-medium text-brand-950 mb-1">
+                <label className="block text-xs font-medium text-brand-950 mb-1">
                   Имя
                 </label>
                 <input
@@ -306,7 +245,7 @@ export default function CabinetPage() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-brand-950 mb-1">
+                <label className="block text-xs font-medium text-brand-950 mb-1">
                   Фамилия
                 </label>
                 <input
@@ -319,7 +258,7 @@ export default function CabinetPage() {
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-brand-950 mb-1">
+                <label className="block text-xs font-medium text-brand-950 mb-1">
                   Телефон
                 </label>
                 <input
@@ -364,7 +303,7 @@ export default function CabinetPage() {
               Мои выкройки
             </h3>
             <p className="text-xs text-atelier-muted mt-1 leading-relaxed">
-              Все купленные цифровые выкройки, доступные для мгновенного скачивания.
+              Все купленные цифровые выкройки, доступные для скачивания.
             </p>
           </Link>
 
@@ -406,13 +345,6 @@ export default function CabinetPage() {
             </p>
           </div>
 
-          {orderActionError && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-sm text-xs text-red-800 flex items-center space-x-2">
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-              <span>{orderActionError}</span>
-            </div>
-          )}
-
           {loadingOrders ? (
             <div className="space-y-4">
               {[1, 2].map((n) => (
@@ -431,7 +363,7 @@ export default function CabinetPage() {
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-atelier-border/60 gap-2">
                     <div>
-                      <span className="font-serif font-bold text-sm text-brand-950">
+                      <span className="font-semibold text-base text-brand-950">
                         Заказ № {order.orderNumber}
                       </span>
                       <span className="text-xs text-atelier-muted ml-3">
@@ -443,9 +375,9 @@ export default function CabinetPage() {
                       </span>
                     </div>
                     <div className="flex items-center space-x-3">
-                      {getStatusBadge(order.status)}
+                      <OrderStatusBadge status={order.status} />
                       <span className="font-serif font-bold text-base text-brand-950">
-                        {(order.totalAmount ?? order.totalKgs ?? 0).toLocaleString("ru-RU")} KGS
+                        {(order.totalAmount ?? order.totalKgs ?? 0).toLocaleString("ru-RU")} сом
                       </span>
                     </div>
                   </div>
@@ -494,7 +426,7 @@ export default function CabinetPage() {
                             )}
                           </span>
                           <span className="text-atelier-muted">
-                            {itemPrice.toLocaleString("ru-RU")} KGS
+                            {itemPrice.toLocaleString("ru-RU")} сом
                           </span>
                         </div>
                       );
@@ -512,17 +444,11 @@ export default function CabinetPage() {
                       </Link>
                     </div>
                   )}
-                  {order.status === "PENDING" && (
+                  {(order.status === "PENDING" || order.status === "PENDING_PAYMENT") && (
                     <div className="mt-4 pt-3 border-t border-atelier-border/50 flex justify-end">
-                      <Button
-                        size="sm"
-                        isLoading={payingOrderId === order.id}
-                        disabled={payingOrderId === order.id}
-                        onClick={() => handleRetryPayment(order.id)}
-                      >
-                        <CreditCard className="w-3.5 h-3.5 mr-1.5" />
-                        Перейти к оплате
-                      </Button>
+                      <Link href={`/cabinet/orders/${order.id}`}>
+                        <Button size="sm">{order.status === "PENDING" ? "Оплатить заказ" : "Открыть реквизиты"}</Button>
+                      </Link>
                     </div>
                   )}
                 </div>

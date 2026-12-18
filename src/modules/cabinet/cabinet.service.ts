@@ -4,12 +4,14 @@ import { PrismaService } from "../../lib/prisma.service";
 import { prisma as defaultPrisma } from "../../lib/prisma";
 import { AccessTokenPayload } from "../../utils/jwt";
 import { IStorageService, STORAGE_SERVICE } from "../storage/storage.interface";
+import { MockStorageService } from "../storage/mock-storage.service";
 import { InMemoryRateLimiter } from "../../utils/rate-limiter";
 import { DownloadUrlDto, LibraryItemResponse } from "./cabinet.dto";
 import {
   NotFoundError,
   ForbiddenError,
   BadRequestError,
+  ServiceUnavailableError,
 } from "../../utils/errors";
 
 @Injectable()
@@ -246,6 +248,8 @@ export class CabinetService {
     const safeFormat = entitlement.variant.format.code;
     const fileName = `Lekalo_Zhiide_${safeTitle}_${safeSize}_${safeHeight}_${safeFormat}_v${targetVersion.versionNumber}.pdf`;
 
+    await this.assertFileInStorage(targetVersion.s3Bucket, targetVersion.s3Key);
+
     // 10. Генерация Presigned URL в StorageService ДО транзакции БД
     // (если StorageService выбросит ошибку, счетчики и логи не создадутся)
     const presigned = await this.storageService.generatePresignedGetUrl({
@@ -324,6 +328,8 @@ export class CabinetService {
     const safeTitle = instruction.product.title.replace(/[\s/\\?%*:|"<>]+/g, "_");
     const fileName = `Lekalo_Zhiide_Instruction_${safeTitle}_v${instruction.version}.pdf`;
 
+    await this.assertFileInStorage(instruction.s3Bucket, instruction.s3Key);
+
     // 4. Генерация Presigned URL
     const presigned = await this.storageService.generatePresignedGetUrl({
       s3Bucket: instruction.s3Bucket,
@@ -337,5 +343,33 @@ export class CabinetService {
       expiresInSeconds: presigned.expiresInSeconds,
       fileName,
     };
+  }
+
+  /**
+   * Подписанная ссылка создаётся и для отсутствующего объекта, поэтому сначала проверяем сам файл:
+   * покупатель видит понятную ошибку, а счётчик скачиваний не растёт впустую.
+   * MockStorageService хранит файлы в памяти процесса и для этой проверки непригоден.
+   */
+  private async assertFileInStorage(bucket: string, key: string): Promise<void> {
+    if (this.storageService instanceof MockStorageService || typeof this.storageService.objectExists !== "function") {
+      return;
+    }
+    let exists: boolean;
+    try {
+      exists = await this.storageService.objectExists(bucket, key);
+    } catch (err: any) {
+      console.error(`[CABINET] Storage check failed: ${err?.name || "unknown"}`);
+      throw new ServiceUnavailableError(
+        "STORAGE_UNAVAILABLE",
+        "Хранилище файлов временно недоступно. Повторите попытку через несколько минут."
+      );
+    }
+    if (!exists) {
+      console.error("[CABINET] Purchased file is missing in storage");
+      throw new NotFoundError(
+        "FILE_MISSING_IN_STORAGE",
+        "Файл временно недоступен. Напишите нам, и мы пришлём его. Покупка сохранена."
+      );
+    }
   }
 }

@@ -93,7 +93,7 @@ export function ContactForm() {
     return (
       <div
         data-testid="contact-form-success"
-        className="p-6 bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl space-y-4"
+        className="p-6 bg-brand-ivory border border-brand-beige rounded-xl space-y-4"
       >
         <div className="flex items-start gap-3">
           <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
@@ -101,10 +101,10 @@ export function ContactForm() {
             <h3 className="font-serif text-lg font-medium text-brand-chocolate">
               Обращение отправлено
             </h3>
-            <p className="text-xs sm:text-sm text-[#5C4F47] leading-relaxed">
+            <p className="text-xs sm:text-sm text-brand-500 leading-relaxed">
               {successData.message}
             </p>
-            <p className="text-xs font-mono text-[#6E5F57] pt-1">
+            <p className="text-xs font-mono text-brand-500 pt-1">
               Номер обращения: <strong className="text-brand-chocolate">{successData.referenceId}</strong>
             </p>
           </div>
@@ -163,7 +163,7 @@ export function ContactForm() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Айгерим"
-            className="w-full px-3.5 py-2.5 text-sm border border-[#DFD8CE] rounded-lg text-brand-chocolate placeholder-[#A58E80] focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all"
+            className="w-full px-3.5 py-2.5 text-sm border border-brand-300 rounded-lg text-brand-chocolate placeholder-brand-taupe focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all"
           />
         </div>
 
@@ -182,7 +182,7 @@ export function ContactForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="name@example.com"
-            className="w-full px-3.5 py-2.5 text-sm border border-[#DFD8CE] rounded-lg text-brand-chocolate placeholder-[#A58E80] focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all"
+            className="w-full px-3.5 py-2.5 text-sm border border-brand-300 rounded-lg text-brand-chocolate placeholder-brand-taupe focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all"
           />
         </div>
       </div>
@@ -200,7 +200,7 @@ export function ContactForm() {
             name="topic"
             value={topic}
             onChange={(e) => setTopic(e.target.value as ContactTopic)}
-            className="w-full px-3.5 py-2.5 text-sm border border-[#DFD8CE] rounded-lg bg-white text-brand-chocolate focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all"
+            className="w-full px-3.5 py-2.5 text-sm border border-brand-300 rounded-lg bg-white text-brand-chocolate focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all"
           >
             {TOPIC_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -224,7 +224,7 @@ export function ContactForm() {
             value={orderNumber}
             onChange={(e) => setOrderNumber(e.target.value)}
             placeholder="Например, LZ-2026-001"
-            className="w-full px-3.5 py-2.5 text-sm border border-[#DFD8CE] rounded-lg text-brand-chocolate placeholder-[#A58E80] focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all"
+            className="w-full px-3.5 py-2.5 text-sm border border-brand-300 rounded-lg text-brand-chocolate placeholder-brand-taupe focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all"
           />
         </div>
       </div>
@@ -244,16 +244,16 @@ export function ContactForm() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Опишите ваш вопрос по выкройке, печати или заказу..."
-          className="w-full px-3.5 py-2.5 text-sm border border-[#DFD8CE] rounded-lg text-brand-chocolate placeholder-[#A58E80] focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all resize-y"
+          className="w-full px-3.5 py-2.5 text-sm border border-brand-300 rounded-lg text-brand-chocolate placeholder-brand-taupe focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all resize-y"
         />
       </div>
 
-      <label className="flex items-start gap-2.5 text-xs text-[#6E5F57] cursor-pointer">
+      <label className="flex items-start gap-2.5 text-xs text-brand-500 cursor-pointer">
         <input
           type="checkbox"
           checked={acceptedPrivacy}
           onChange={(e) => setAcceptedPrivacy(e.target.checked)}
-          className="mt-0.5 rounded border-[#DFD8CE] text-brand-chocolate focus:ring-brand-chocolate"
+          className="mt-0.5 rounded border-brand-300 text-brand-chocolate focus:ring-brand-chocolate"
         />
         <span className="leading-relaxed">
           Я даю согласие на обработку указанных данных для ответа на обращение в соответствии с{" "}

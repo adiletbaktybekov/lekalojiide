@@ -26,33 +26,21 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      "inline-flex items-center justify-center font-medium font-sans transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-chocolate focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none tracking-wide cursor-pointer active:scale-[0.99]";
+      "inline-flex items-center justify-center font-semibold font-sans text-center transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer";
 
-    // Brandbook v2.0 Color Variants
     const variants = {
-      // Primary Action CTA: Dusty Rose (#B77D78) with white text
-      primary: "bg-brand-rose text-white hover:bg-brand-roseHover shadow-xs hover:shadow-sm active:bg-[#965E59]",
-      
-      // Secondary Surface Action: Warm Beige (#D8C4B3) with Chocolate text (#49352E)
-      secondary: "bg-brand-beige text-brand-chocolate hover:bg-[#CBB4A1] active:bg-[#BFA692]",
-      
-      // Chocolate Action: (#49352E) with white text
-      chocolate: "bg-brand-chocolate text-white hover:bg-brand-chocolateHover shadow-xs active:bg-[#2C1D18]",
-      
-      // Outline: Taupe border (#A58E80) with Chocolate text
-      outline: "border border-brand-taupe/60 bg-transparent text-brand-chocolate hover:bg-brand-beige/25 hover:border-brand-chocolate active:bg-brand-beige/40",
-      
-      // Ghost: Chocolate text with light ivory hover
-      ghost: "text-brand-chocolate hover:bg-brand-beige/30 active:bg-brand-beige/50",
-      
-      // Semantic Danger
-      danger: "bg-red-700 text-white hover:bg-red-800 active:bg-red-900 shadow-xs",
+      primary: "bg-brand-rose text-white hover:bg-brand-roseHover",
+      secondary: "bg-brand-beige text-brand-chocolate hover:bg-brand-300",
+      chocolate: "bg-brand-chocolate text-white hover:bg-brand-chocolateHover",
+      outline: "border-2 border-brand-chocolate bg-transparent text-brand-chocolate hover:bg-brand-chocolate hover:text-white",
+      ghost: "text-brand-chocolate hover:bg-brand-100",
+      danger: "bg-red-700 text-white hover:bg-red-800",
     };
 
     const sizes = {
-      sm: "h-9 px-3.5 text-xs rounded-md",
-      md: "h-11 min-h-[44px] px-5 text-sm rounded-md",
-      lg: "h-12 min-h-[48px] px-7 text-[15px] rounded-md font-semibold",
+      sm: "min-h-[40px] px-4 py-1.5 text-sm rounded-md whitespace-nowrap",
+      md: "min-h-[46px] px-5 py-2 text-sm rounded-md",
+      lg: "min-h-[54px] px-7 py-2.5 text-base rounded-md",
     };
 
     return (

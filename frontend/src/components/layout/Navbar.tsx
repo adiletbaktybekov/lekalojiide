@@ -110,13 +110,13 @@ export function Navbar() {
     { href: "/catalog", label: "Каталог", testId: "nav-catalog" },
     { href: "/catalog?categorySlug=plate", label: "Платья", testId: "nav-dresses" },
     { href: "/catalog?isNew=true", label: "Новинки", testId: "nav-new" },
-    { href: "/about", label: "О бренде", testId: "nav-about" },
-    { href: "/payment", label: "Оплата", testId: "nav-payment" },
+    { href: "/payment", label: "Как оплатить", testId: "nav-payment" },
+    { href: "/delivery", label: "Печать", testId: "nav-delivery" },
     { href: "/contacts", label: "Контакты", testId: "nav-contacts" },
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#EAE4DC] transition-all">
+    <header className="sticky top-0 z-50 bg-white border-b-2 border-brand-chocolate">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-[68px] sm:h-[76px] gap-4">
           {/* Brand Logo */}
@@ -145,10 +145,10 @@ export function Navbar() {
                       setCurrentSearch("");
                     }
                   }}
-                  className={`relative text-[13px] lg:text-sm transition-colors whitespace-nowrap py-1.5 ${
+                  className={`relative text-base transition-colors whitespace-nowrap py-2 ${
                     active
-                      ? "text-brand-chocolate font-medium after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-brand-rose"
-                      : "text-brand-graphite/80 hover:text-brand-chocolate font-normal"
+                      ? "text-brand-chocolate font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[4px] after:bg-tape"
+                      : "text-brand-chocolate hover:text-brand-rose font-medium"
                   }`}
                 >
                   {link.label}
@@ -163,14 +163,14 @@ export function Navbar() {
             <div className="hidden sm:flex items-center">
               {searchOpen ? (
                 <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-                  <Search className="w-4 h-4 text-[#8C7E75] absolute left-3 pointer-events-none" />
+                  <Search className="w-4 h-4 text-brand-taupe absolute left-3 pointer-events-none" />
                   <input
                     ref={searchInputRef}
                     type="text"
                     value={searchValue}
                     onChange={(e) => setSearchValue(e.target.value)}
-                    placeholder="Найти выкройку..."
-                    className="w-44 lg:w-56 pl-9 pr-8 py-1.5 text-xs bg-[#FAF8F5] border border-[#DFD8CE] rounded-full text-brand-chocolate placeholder-[#A58E80] focus:outline-none focus:bg-white focus:border-brand-chocolate transition-all"
+                    placeholder="Найти выкройку"
+                    className="w-44 lg:w-56 pl-9 pr-8 py-1.5 text-xs bg-brand-ivory border border-brand-300 rounded-full text-brand-chocolate placeholder-brand-taupe focus:outline-none focus:bg-white focus:border-brand-chocolate transition-all"
                   />
                   <button
                     type="button"
@@ -178,7 +178,7 @@ export function Navbar() {
                       setSearchOpen(false);
                       setSearchValue("");
                     }}
-                    className="absolute right-2.5 text-[#8C7E75] hover:text-brand-chocolate"
+                    className="absolute right-2.5 text-brand-taupe hover:text-brand-chocolate"
                     aria-label="Закрыть поиск"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -189,11 +189,11 @@ export function Navbar() {
                   type="button"
                   data-testid="nav-search"
                   onClick={() => setSearchOpen(true)}
-                  className="p-2 text-brand-graphite/80 hover:text-brand-chocolate hover:bg-[#FAF8F5] transition-colors rounded-full"
+                  className="p-2 text-brand-chocolate hover:text-brand-chocolate hover:bg-brand-ivory transition-colors rounded-full"
                   aria-label="Поиск по каталогу"
                   title="Поиск выкроек"
                 >
-                  <Search className="w-[18px] h-[18px] stroke-[1.6]" />
+                  <Search className="w-[22px] h-[22px] stroke-[1.6]" />
                 </button>
               )}
             </div>
@@ -202,19 +202,19 @@ export function Navbar() {
             <Link
               href="/favorites"
               data-testid="nav-favorites"
-              className={`relative min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors rounded-full hover:bg-[#FAF8F5] ${
+              className={`relative min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors rounded-full hover:bg-brand-ivory ${
                 pathname === "/favorites"
-                  ? "text-brand-rose bg-[#FAF8F5]"
-                  : "text-brand-graphite/80 hover:text-brand-chocolate"
+                  ? "text-brand-rose bg-brand-ivory"
+                  : "text-brand-chocolate hover:text-brand-chocolate"
               }`}
               aria-label="Избранное"
               title="Избранное"
             >
-              <Heart className={`w-[18px] h-[18px] ${favoritesCount > 0 ? "text-brand-rose fill-brand-rose/15 stroke-[1.7]" : "stroke-[1.6]"}`} />
+              <Heart className={`w-[22px] h-[22px] ${favoritesCount > 0 ? "text-brand-rose fill-brand-rose/15 stroke-[1.7]" : "stroke-[1.6]"}`} />
               {favoritesCount > 0 && (
                 <span
                   data-testid="nav-favorites-count"
-                  className="absolute top-1.5 right-1.5 flex items-center justify-center min-w-[17px] h-[17px] px-1 text-[10px] font-semibold text-white bg-brand-rose rounded-full shadow-xs"
+                  className="absolute top-0.5 right-0 flex items-center justify-center min-w-[19px] h-[19px] px-1 text-xs leading-none font-bold text-brand-chocolate bg-tape rounded-full"
                 >
                   {favoritesCount}
                 </span>
@@ -225,17 +225,17 @@ export function Navbar() {
             <Link
               href="/cart"
               data-testid="nav-cart"
-              className={`relative min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors rounded-full hover:bg-[#FAF8F5] ${
+              className={`relative min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors rounded-full hover:bg-brand-ivory ${
                 pathname === "/cart"
-                  ? "text-brand-rose bg-[#FAF8F5]"
-                  : "text-brand-graphite/80 hover:text-brand-chocolate"
+                  ? "text-brand-rose bg-brand-ivory"
+                  : "text-brand-chocolate hover:text-brand-chocolate"
               }`}
               aria-label="Корзина"
               title="Корзина"
             >
-              <ShoppingBag className="w-[18px] h-[18px] stroke-[1.6]" />
+              <ShoppingBag className="w-[22px] h-[22px] stroke-[1.6]" />
               {itemsCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 flex items-center justify-center min-w-[17px] h-[17px] px-1 text-[10px] font-semibold text-white bg-brand-rose rounded-full shadow-xs">
+                <span className="absolute top-0.5 right-0 flex items-center justify-center min-w-[19px] h-[19px] px-1 text-xs leading-none font-bold text-brand-chocolate bg-tape rounded-full">
                   {itemsCount}
                 </span>
               )}
@@ -248,7 +248,7 @@ export function Navbar() {
                   type="button"
                   data-testid="nav-auth-user"
                   onClick={() => setUserMenuOpen((prev) => !prev)}
-                  className="flex items-center space-x-1.5 text-xs sm:text-sm text-brand-chocolate py-1.5 px-3 rounded-full bg-[#FAF8F5] hover:bg-[#F3ECE3] border border-[#EAE4DC] focus:outline-none transition-colors"
+                  className="flex items-center space-x-1.5 text-xs sm:text-sm text-brand-chocolate py-1.5 px-3 rounded-full bg-brand-ivory hover:bg-brand-100 border border-brand-beige focus:outline-none transition-colors"
                   aria-expanded={userMenuOpen}
                   aria-label="Личный кабинет"
                 >
@@ -256,25 +256,25 @@ export function Navbar() {
                   <span className="font-medium truncate max-w-[110px]">
                     {user?.firstName || user?.email?.split("@")?.[0] || "Кабинет"}
                   </span>
-                  <ChevronDown className={`w-3.5 h-3.5 text-[#8C7E75] transition-transform ${userMenuOpen ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 text-brand-taupe transition-transform ${userMenuOpen ? "rotate-180" : ""}`} />
                 </button>
 
                 {/* Dropdown Menu */}
                 {userMenuOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-60 z-50 bg-white border border-[#EAE4DC] rounded-lg shadow-lg py-2 text-xs">
-                    <div className="px-4 py-2 border-b border-[#F2EDE6] mb-1">
+                  <div className="absolute right-0 top-full mt-2 w-60 z-50 bg-white border border-brand-beige rounded-lg shadow-cardHover py-2 text-sm">
+                    <div className="px-4 py-2 border-b border-brand-100 mb-1">
                       <p className="font-medium text-brand-chocolate truncate">
                         {user.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "Личный кабинет"}
                       </p>
-                      <p className="text-[11px] text-[#8C7E75] truncate">{user.email}</p>
+                      <p className="text-xs text-brand-taupe truncate">{user.email}</p>
                     </div>
 
                     {user.role === "ADMIN" && (
-                      <div className="pb-1 mb-1 border-b border-[#F2EDE6]">
+                      <div className="pb-1 mb-1 border-b border-brand-100">
                         <Link
                           href="/admin"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center space-x-2.5 px-4 py-2 text-brand-chocolate bg-[#FAF8F5] hover:bg-[#F3ECE3] font-medium transition-colors"
+                          className="flex items-center space-x-2.5 px-4 py-2.5 text-brand-chocolate bg-brand-ivory hover:bg-brand-100 font-medium transition-colors"
                         >
                           <ShieldCheck className="w-3.5 h-3.5 text-brand-rose" />
                           <span>Панель администратора</span>
@@ -282,17 +282,17 @@ export function Navbar() {
                         <Link
                           href="/admin/constructor"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center space-x-2.5 px-4 py-2 text-brand-graphite hover:bg-[#FAF8F5] transition-colors"
+                          className="flex items-center space-x-2.5 px-4 py-2.5 text-brand-graphite hover:bg-brand-ivory transition-colors"
                         >
-                          <Scissors className="w-3.5 h-3.5 text-[#8C7E75]" />
+                          <Scissors className="w-3.5 h-3.5 text-brand-taupe" />
                           <span>Конструктор лекал</span>
                         </Link>
                         <Link
                           href="/admin/measurements"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center space-x-2.5 px-4 py-2 text-brand-graphite hover:bg-[#FAF8F5] transition-colors"
+                          className="flex items-center space-x-2.5 px-4 py-2.5 text-brand-graphite hover:bg-brand-ivory transition-colors"
                         >
-                          <Ruler className="w-3.5 h-3.5 text-[#8C7E75]" />
+                          <Ruler className="w-3.5 h-3.5 text-brand-taupe" />
                           <span>Индивидуальные мерки</span>
                         </Link>
                       </div>
@@ -301,37 +301,37 @@ export function Navbar() {
                     <Link
                       href="/cabinet"
                       onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center space-x-2.5 px-4 py-2 text-brand-graphite hover:bg-[#FAF8F5] hover:text-brand-chocolate transition-colors"
+                      className="flex items-center space-x-2.5 px-4 py-2.5 text-brand-graphite hover:bg-brand-ivory hover:text-brand-chocolate transition-colors"
                     >
-                      <User className="w-3.5 h-3.5 text-[#8C7E75]" />
+                      <User className="w-3.5 h-3.5 text-brand-taupe" />
                       <span>Обзор и заказы</span>
                     </Link>
                     <Link
                       href="/cabinet/library"
                       onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center space-x-2.5 px-4 py-2 text-brand-graphite hover:bg-[#FAF8F5] hover:text-brand-chocolate transition-colors"
+                      className="flex items-center space-x-2.5 px-4 py-2.5 text-brand-graphite hover:bg-brand-ivory hover:text-brand-chocolate transition-colors"
                     >
-                      <BookOpen className="w-3.5 h-3.5 text-[#8C7E75]" />
+                      <BookOpen className="w-3.5 h-3.5 text-brand-taupe" />
                       <span>Библиотека выкроек</span>
                     </Link>
                     <Link
                       href="/cabinet/downloads"
                       onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center space-x-2.5 px-4 py-2 text-brand-graphite hover:bg-[#FAF8F5] hover:text-brand-chocolate transition-colors"
+                      className="flex items-center space-x-2.5 px-4 py-2.5 text-brand-graphite hover:bg-brand-ivory hover:text-brand-chocolate transition-colors"
                     >
-                      <Download className="w-3.5 h-3.5 text-[#8C7E75]" />
+                      <Download className="w-3.5 h-3.5 text-brand-taupe" />
                       <span>Центр скачивания PDF</span>
                     </Link>
                     <Link
                       href="/cabinet/measurements"
                       onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center space-x-2.5 px-4 py-2 text-brand-graphite hover:bg-[#FAF8F5] hover:text-brand-chocolate transition-colors"
+                      className="flex items-center space-x-2.5 px-4 py-2.5 text-brand-graphite hover:bg-brand-ivory hover:text-brand-chocolate transition-colors"
                     >
-                      <Ruler className="w-3.5 h-3.5 text-[#8C7E75]" />
+                      <Ruler className="w-3.5 h-3.5 text-brand-taupe" />
                       <span>Мои мерки</span>
                     </Link>
 
-                    <div className="mt-1 pt-1 border-t border-[#F2EDE6]">
+                    <div className="mt-1 pt-1 border-t border-brand-100">
                       <button
                         type="button"
                         data-testid="nav-logout-btn"
@@ -352,7 +352,7 @@ export function Navbar() {
               <Link
                 href="/login"
                 data-testid="nav-login"
-                className="hidden sm:inline-flex items-center space-x-1.5 text-xs sm:text-sm text-brand-chocolate py-1.5 px-3.5 rounded-full border border-[#DFD8CE] hover:border-brand-chocolate hover:bg-[#FAF8F5] transition-colors"
+                className="hidden sm:inline-flex items-center space-x-1.5 text-xs sm:text-sm text-brand-chocolate py-1.5 px-3.5 rounded-full border border-brand-300 hover:border-brand-chocolate hover:bg-brand-ivory transition-colors"
                 title="Войти в личный кабинет"
               >
                 <User className="w-3.5 h-3.5 stroke-[1.6]" />
@@ -365,7 +365,7 @@ export function Navbar() {
               type="button"
               data-testid="nav-mobile-toggle"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-brand-graphite hover:text-brand-chocolate hover:bg-[#FAF8F5] rounded-full transition-colors"
+              className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-brand-graphite hover:text-brand-chocolate hover:bg-brand-ivory rounded-full transition-colors"
               aria-label="Меню"
               aria-expanded={mobileMenuOpen}
             >
@@ -377,16 +377,16 @@ export function Navbar() {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-t border-[#EAE4DC] shadow-lg px-4 pt-4 pb-6 space-y-4">
+        <div className="lg:hidden bg-white border-t border-brand-beige shadow-lg px-4 pt-4 pb-6 space-y-4">
           {/* Mobile Search */}
           <form onSubmit={handleSearchSubmit} className="relative">
-            <Search className="w-4 h-4 text-[#8C7E75] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-brand-taupe absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              placeholder="Поиск выкроек (пальто, платье...)"
-              className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#FAF8F5] border border-[#EAE4DC] rounded-md text-brand-chocolate placeholder-[#A58E80] focus:outline-none focus:bg-white focus:border-brand-chocolate"
+              placeholder="Платье, юбка, жакет"
+              className="w-full pl-10 pr-4 py-2.5 text-sm bg-brand-ivory border border-brand-beige rounded-md text-brand-chocolate placeholder-brand-taupe focus:outline-none focus:bg-white focus:border-brand-chocolate"
             />
           </form>
 
@@ -402,8 +402,8 @@ export function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center justify-between text-sm py-2.5 px-2 rounded-md transition-colors ${
                     active
-                      ? "bg-[#FAF8F5] text-brand-chocolate font-medium"
-                      : "text-brand-graphite/90 hover:bg-[#FAF8F5]"
+                      ? "bg-brand-ivory text-brand-chocolate font-medium"
+                      : "text-brand-graphite/90 hover:bg-brand-ivory"
                   }`}
                 >
                   <span>{link.label}</span>
@@ -415,7 +415,7 @@ export function Navbar() {
               href="/favorites"
               data-testid="nav-mobile-favorites"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between text-sm text-brand-graphite/90 py-2.5 px-2 rounded-md hover:bg-[#FAF8F5]"
+              className="flex items-center justify-between text-sm text-brand-graphite/90 py-2.5 px-2 rounded-md hover:bg-brand-ivory"
             >
               <span>Избранное</span>
               {favoritesCount > 0 && (
@@ -429,7 +429,7 @@ export function Navbar() {
               href="/cart"
               data-testid="nav-mobile-cart"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-between text-sm text-brand-graphite/90 py-2.5 px-2 rounded-md hover:bg-[#FAF8F5]"
+              className="flex items-center justify-between text-sm text-brand-graphite/90 py-2.5 px-2 rounded-md hover:bg-brand-ivory"
             >
               <span>Корзина</span>
               {itemsCount > 0 && (
@@ -439,32 +439,32 @@ export function Navbar() {
               )}
             </Link>
 
-            <div className="pt-2 mt-1 border-t border-[#EFECE6] grid grid-cols-2 gap-1.5 text-xs text-[#6E5F57]">
+            <div className="pt-2 mt-1 border-t border-brand-beige grid grid-cols-2 gap-1.5 text-sm text-brand-500">
               <Link
-                href="/delivery"
+                href="/about"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-1.5 px-2 rounded hover:bg-[#FAF8F5] hover:text-brand-chocolate"
+                className="py-2.5 px-2 rounded hover:bg-brand-ivory hover:text-brand-chocolate"
               >
-                Доставка PDF
+                О нас
               </Link>
               <Link
                 href="/returns"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-1.5 px-2 rounded hover:bg-[#FAF8F5] hover:text-brand-chocolate"
+                className="py-2.5 px-2 rounded hover:bg-brand-ivory hover:text-brand-chocolate"
               >
                 Возврат
               </Link>
               <Link
                 href="/terms"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-1.5 px-2 rounded hover:bg-[#FAF8F5] hover:text-brand-chocolate"
+                className="py-2.5 px-2 rounded hover:bg-brand-ivory hover:text-brand-chocolate"
               >
                 Оферта
               </Link>
               <Link
                 href="/privacy"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-1.5 px-2 rounded hover:bg-[#FAF8F5] hover:text-brand-chocolate"
+                className="py-2.5 px-2 rounded hover:bg-brand-ivory hover:text-brand-chocolate"
               >
                 Конфиденциальность
               </Link>
@@ -473,8 +473,8 @@ export function Navbar() {
 
           {/* Account section */}
           {user ? (
-            <div className="pt-3 border-t border-[#EFECE6] space-y-1">
-              <div className="px-2 pb-1.5 text-xs text-[#8C7E75]">
+            <div className="pt-3 border-t border-brand-beige space-y-1">
+              <div className="px-2 pb-1.5 text-xs text-brand-taupe">
                 Аккаунт: <span className="text-brand-chocolate font-medium">{user.email}</span>
               </div>
               {user.role === "ADMIN" && (
@@ -482,7 +482,7 @@ export function Navbar() {
                   <Link
                     href="/admin"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center space-x-2 text-sm text-brand-chocolate bg-[#FAF8F5] px-3 py-2 rounded-md font-medium border border-[#EAE4DC]"
+                    className="flex items-center space-x-2 text-sm text-brand-chocolate bg-brand-ivory px-3 py-2 rounded-md font-medium border border-brand-beige"
                   >
                     <ShieldCheck className="w-4 h-4 text-brand-rose" />
                     <span>Панель администратора</span>
@@ -491,7 +491,7 @@ export function Navbar() {
                     <Link
                       href="/admin/constructor"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center justify-center space-x-1.5 text-xs text-brand-chocolate bg-white px-3 py-2 rounded-md border border-[#EAE4DC]"
+                      className="flex items-center justify-center space-x-1.5 text-xs text-brand-chocolate bg-white px-3 py-2 rounded-md border border-brand-beige"
                     >
                       <Scissors className="w-3.5 h-3.5 text-brand-rose" />
                       <span>Конструктор</span>
@@ -499,7 +499,7 @@ export function Navbar() {
                     <Link
                       href="/admin/measurements"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center justify-center space-x-1.5 text-xs text-brand-chocolate bg-white px-3 py-2 rounded-md border border-[#EAE4DC]"
+                      className="flex items-center justify-center space-x-1.5 text-xs text-brand-chocolate bg-white px-3 py-2 rounded-md border border-brand-beige"
                     >
                       <Ruler className="w-3.5 h-3.5 text-brand-rose" />
                       <span>Мерки</span>
@@ -510,28 +510,28 @@ export function Navbar() {
               <Link
                 href="/cabinet"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm text-brand-graphite py-2 px-2 rounded-md hover:bg-[#FAF8F5]"
+                className="block text-sm text-brand-graphite py-2 px-2 rounded-md hover:bg-brand-ivory"
               >
                 Личный кабинет
               </Link>
               <Link
                 href="/cabinet/library"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm text-brand-graphite py-2 px-2 rounded-md hover:bg-[#FAF8F5]"
+                className="block text-sm text-brand-graphite py-2 px-2 rounded-md hover:bg-brand-ivory"
               >
                 Библиотека выкроек
               </Link>
               <Link
                 href="/cabinet/downloads"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm text-brand-graphite py-2 px-2 rounded-md hover:bg-[#FAF8F5]"
+                className="block text-sm text-brand-graphite py-2 px-2 rounded-md hover:bg-brand-ivory"
               >
                 Центр скачивания PDF
               </Link>
               <Link
                 href="/cabinet/measurements"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm text-brand-graphite py-2 px-2 rounded-md hover:bg-[#FAF8F5]"
+                className="block text-sm text-brand-graphite py-2 px-2 rounded-md hover:bg-brand-ivory"
               >
                 Мои мерки
               </Link>
@@ -548,7 +548,7 @@ export function Navbar() {
               </button>
             </div>
           ) : (
-            <div className="pt-3 border-t border-[#EFECE6] grid grid-cols-2 gap-2.5">
+            <div className="pt-3 border-t border-brand-beige grid grid-cols-2 gap-2.5">
               <Link
                 href="/login"
                 data-testid="nav-mobile-login"
@@ -560,7 +560,7 @@ export function Navbar() {
               <Link
                 href="/register"
                 onClick={() => setMobileMenuOpen(false)}
-                className="text-center py-2.5 border border-[#DFD8CE] text-brand-chocolate hover:bg-[#FAF8F5] rounded-md text-sm font-medium transition-colors"
+                className="text-center py-2.5 border border-brand-300 text-brand-chocolate hover:bg-brand-ivory rounded-md text-sm font-medium transition-colors"
               >
                 Регистрация
               </Link>

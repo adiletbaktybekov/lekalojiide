@@ -218,25 +218,25 @@ export default function AdminSizesPage() {
       {/* Stats Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white border border-atelier-border p-4 rounded-sm shadow-sm">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-atelier-muted">Всего размеров</div>
+          <div className="text-xs font-mono uppercase tracking-wider text-atelier-muted">Всего размеров</div>
           <div className="text-2xl font-bold font-serif text-brand-950 mt-1">{sizes.length}</div>
-          <div className="text-[11px] text-atelier-muted mt-0.5">Включая системный комплект ALL</div>
+          <div className="text-xs text-atelier-muted mt-0.5">Включая системный комплект ALL</div>
         </div>
 
         <div className="bg-white border border-atelier-border p-4 rounded-sm shadow-sm">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-atelier-muted">Используются в выкройках</div>
+          <div className="text-xs font-mono uppercase tracking-wider text-atelier-muted">Используются в выкройках</div>
           <div className="text-2xl font-bold font-serif text-emerald-700 mt-1">
             {sizes.filter((s) => s.variantsCount > 0).length}
           </div>
-          <div className="text-[11px] text-atelier-muted mt-0.5">Привязаны к активным карточкам товаров</div>
+          <div className="text-xs text-atelier-muted mt-0.5">Привязаны к активным карточкам товаров</div>
         </div>
 
         <div className="bg-white border border-atelier-border p-4 rounded-sm shadow-sm">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-atelier-muted">Свободных для удаления</div>
+          <div className="text-xs font-mono uppercase tracking-wider text-atelier-muted">Свободных для удаления</div>
           <div className="text-2xl font-bold font-serif text-brand-700 mt-1">
             {sizes.filter((s) => s.variantsCount === 0).length}
           </div>
-          <div className="text-[11px] text-atelier-muted mt-0.5">Новые или резервные размеры</div>
+          <div className="text-xs text-atelier-muted mt-0.5">Новые или резервные размеры</div>
         </div>
       </div>
 
@@ -247,7 +247,7 @@ export default function AdminSizesPage() {
             <Layers className="w-4 h-4 text-brand-600" />
             <span>Размерный ряд LEKALO ZHIIDE</span>
           </span>
-          <span className="text-[11px] text-atelier-muted font-mono">
+          <span className="text-xs text-atelier-muted font-mono">
             {sizes.length} записей
           </span>
         </div>
@@ -264,7 +264,7 @@ export default function AdminSizesPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-atelier-surface/80 text-atelier-muted text-[10px] uppercase font-mono tracking-wider border-b border-atelier-border">
+              <thead className="bg-atelier-surface/80 text-atelier-muted text-xs uppercase font-mono tracking-wider border-b border-atelier-border">
                 <tr>
                   <th className="py-3 px-4 w-16 text-center">Порядок</th>
                   <th className="py-3 px-4 w-28">Код</th>
@@ -300,18 +300,18 @@ export default function AdminSizesPage() {
                       <td className="py-3 px-4 text-brand-950">
                         <span>{s.label}</span>
                         {isBundleAll && (
-                          <span className="ml-2 text-[10px] text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
+                          <span className="ml-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
                             Системный комплект
                           </span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-center">
                         {s.variantsCount > 0 ? (
-                          <span className="inline-flex items-center text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
+                          <span className="inline-flex items-center text-xs font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
                             {s.variantsCount} вар.
                           </span>
                         ) : (
-                          <span className="inline-flex items-center text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-100 text-zinc-500">
+                          <span className="inline-flex items-center text-xs font-mono px-2 py-0.5 rounded bg-zinc-100 text-zinc-500">
                             0 вар.
                           </span>
                         )}
@@ -400,7 +400,7 @@ export default function AdminSizesPage() {
                   className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900 font-mono text-xs uppercase"
                   required
                 />
-                <p className="text-[11px] text-atelier-muted mt-1">
+                <p className="text-xs text-atelier-muted mt-1">
                   Уникальный идентификатор размера для артикула (SKU).
                 </p>
               </div>
@@ -417,7 +417,7 @@ export default function AdminSizesPage() {
                   className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900 text-xs"
                   required
                 />
-                <p className="text-[11px] text-atelier-muted mt-1">
+                <p className="text-xs text-atelier-muted mt-1">
                   Отображается покупателю в выпадающем списке и карточке товара.
                 </p>
               </div>
@@ -432,7 +432,7 @@ export default function AdminSizesPage() {
                   onChange={(e) => setFormDisplayOrder(Number(e.target.value) || 0)}
                   className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900 font-mono text-xs"
                 />
-                <p className="text-[11px] text-atelier-muted mt-1">
+                <p className="text-xs text-atelier-muted mt-1">
                   Меньшее число отображается раньше (например: 1, 2, 3...). Комплект ALL обычно имеет 999.
                 </p>
               </div>

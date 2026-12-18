@@ -1464,7 +1464,7 @@ export default function ProductFilesPage({
 
           <p className="text-xs text-atelier-muted leading-relaxed break-words">
             Категория: <span className="text-brand-950 font-medium">{product.category?.title}</span> •
-            Slug: <code className="bg-atelier-surface px-1.5 py-0.5 rounded text-[11px] font-mono break-all">{product.slug}</code> •
+            Slug: <code className="bg-atelier-surface px-1.5 py-0.5 rounded text-xs font-mono break-all">{product.slug}</code> •
             Базовая цена: <span className="font-semibold text-brand-950">{Number(product.basePrice).toLocaleString("ru-RU")} KGS</span>
             {product.bundlePrice && (
               <> • Комплект ALL: <span className="font-semibold text-brand-950">{Number(product.bundlePrice).toLocaleString("ru-RU")} KGS</span></>
@@ -1526,7 +1526,7 @@ export default function ProductFilesPage({
                 : "text-atelier-muted hover:text-brand-950"
             }`}
           >
-            <Box className="w-4 h-4 text-[#B77D78] shrink-0" />
+            <Box className="w-4 h-4 text-brand-rose shrink-0" />
             <span>3D-модели ({models3dList.length})</span>
           </button>
         </div>
@@ -1540,11 +1540,11 @@ export default function ProductFilesPage({
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-atelier-border">
               <div className="space-y-1">
                 <div className="flex items-center space-x-2">
-                  <span className="text-[11px] uppercase tracking-wider font-semibold text-atelier-muted">
+                  <span className="text-xs uppercase tracking-wider font-semibold text-atelier-muted">
                     Этап 8 • Производственный контроль
                   </span>
                   <span className="text-atelier-border">•</span>
-                  <span className="text-[11px] text-atelier-muted font-mono">Purchase Guard v2.0</span>
+                  <span className="text-xs text-atelier-muted font-mono">Purchase Guard v2.0</span>
                 </div>
                 <h2 className="font-serif text-lg font-bold text-brand-950 flex items-center gap-2">
                   <FileCheck className="w-5 h-5 text-brand-700" />
@@ -1562,7 +1562,7 @@ export default function ProductFilesPage({
                     <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
                     <div>
                       <div className="text-xs font-bold uppercase tracking-wider">НЕТ ФАЙЛОВ (NO_FILES)</div>
-                      <div className="text-[10px] text-rose-700">Покупка всех вариантов заблокирована на сервере</div>
+                      <div className="text-xs text-rose-700">Покупка всех вариантов заблокирована на сервере</div>
                     </div>
                   </div>
                 )}
@@ -1571,7 +1571,7 @@ export default function ProductFilesPage({
                     <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                     <div>
                       <div className="text-xs font-bold uppercase tracking-wider">НЕ ВСЕ ВАРИАНТЫ ПОДГОТОВЛЕНЫ</div>
-                      <div className="text-[10px] text-amber-800">Доступны только загруженные размеры</div>
+                      <div className="text-xs text-amber-800">Доступны только загруженные размеры</div>
                     </div>
                   </div>
                 )}
@@ -1580,7 +1580,7 @@ export default function ProductFilesPage({
                     <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
                     <div>
                       <div className="text-xs font-bold uppercase tracking-wider">ГОТОВ К ПУБЛИКАЦИИ</div>
-                      <div className="text-[10px] text-blue-800">Все 100% файлов проверены и загружены</div>
+                      <div className="text-xs text-blue-800">Все 100% файлов проверены и загружены</div>
                     </div>
                   </div>
                 )}
@@ -1589,7 +1589,7 @@ export default function ProductFilesPage({
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                     <div>
                       <div className="text-xs font-bold uppercase tracking-wider">ОПУБЛИКОВАН И ГОТОВ</div>
-                      <div className="text-[10px] text-emerald-800">Все варианты проверены и продаются</div>
+                      <div className="text-xs text-emerald-800">Все варианты проверены и продаются</div>
                     </div>
                   </div>
                 )}
@@ -1611,7 +1611,7 @@ export default function ProductFilesPage({
                       </span>
                     )}
                 </span>
-                <span className="text-[11px] font-mono text-atelier-muted">
+                <span className="text-xs font-mono text-atelier-muted">
                   {product.readiness?.completionPercent ?? bundleCompletionPercent}%
                 </span>
               </div>
@@ -1632,31 +1632,31 @@ export default function ProductFilesPage({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div className="bg-atelier-surface p-3.5 rounded-sm border border-atelier-border/60">
-                  <div className="text-[11px] text-atelier-muted">Всего вариантов (сетка)</div>
+                  <div className="text-xs text-atelier-muted">Всего вариантов (сетка)</div>
                   <div className="text-xl font-serif font-bold text-brand-950 mt-1">
                     {product.readiness?.preparedVariants ?? 0} / {product.readiness?.totalVariants ?? totalVariants}
                   </div>
-                  <div className="text-[10px] text-atelier-muted mt-0.5">
+                  <div className="text-xs text-atelier-muted mt-0.5">
                     Загружено: {product.readiness?.uploadedVariants ?? variantsWithFile.length} • Проверено: {product.readiness?.preparedVariants ?? 0}
                   </div>
                 </div>
 
                 <div className="bg-atelier-surface p-3.5 rounded-sm border border-atelier-border/60">
-                  <div className="text-[11px] text-atelier-muted">Формат A4 (принтер)</div>
+                  <div className="text-xs text-atelier-muted">Формат A4 (принтер)</div>
                   <div className="text-xl font-serif font-bold text-brand-950 mt-1">
                     {product.readiness?.a4Summary?.ready ?? 0} / {product.readiness?.a4Summary?.total ?? 8}
                   </div>
-                  <div className="text-[10px] text-atelier-muted mt-0.5">
+                  <div className="text-xs text-atelier-muted mt-0.5">
                     Загружено: {product.readiness?.a4Summary?.uploaded ?? 0} • Ожидается: {product.readiness?.a4Summary?.missing ?? 8}
                   </div>
                 </div>
 
                 <div className="bg-atelier-surface p-3.5 rounded-sm border border-atelier-border/60">
-                  <div className="text-[11px] text-atelier-muted">Формат PLOTTER_900</div>
+                  <div className="text-xs text-atelier-muted">Формат PLOTTER_900</div>
                   <div className="text-xl font-serif font-bold text-brand-950 mt-1">
                     {product.readiness?.plotterSummary?.ready ?? 0} / {product.readiness?.plotterSummary?.total ?? 8}
                   </div>
-                  <div className="text-[10px] text-atelier-muted mt-0.5">
+                  <div className="text-xs text-atelier-muted mt-0.5">
                     Загружено: {product.readiness?.plotterSummary?.uploaded ?? 0} • Ожидается: {product.readiness?.plotterSummary?.missing ?? 8}
                   </div>
                 </div>
@@ -1668,7 +1668,7 @@ export default function ProductFilesPage({
                       : "bg-rose-50/70 border-rose-200"
                   }`}
                 >
-                  <div className="text-[11px] font-medium text-brand-950">Инструкция по пошиву (PDF)</div>
+                  <div className="text-xs font-medium text-brand-950">Инструкция по пошиву (PDF)</div>
                   <div className="text-base font-serif font-bold mt-1 flex items-center gap-1.5">
                     {product.readiness?.instructionStatus?.isAvailable ? (
                       <span className="text-emerald-900">Готова (v{product.readiness.instructionStatus.version})</span>
@@ -1676,7 +1676,7 @@ export default function ProductFilesPage({
                       <span className="text-rose-900">Отсутствует (0/1)</span>
                     )}
                   </div>
-                  <div className="text-[10px] mt-0.5 text-atelier-muted">
+                  <div className="text-xs mt-0.5 text-atelier-muted">
                     {product.readiness?.instructionStatus?.isAvailable
                       ? product.readiness.instructionStatus.fileName
                       : "Обязательна для Purchase Guard"}
@@ -1694,7 +1694,7 @@ export default function ProductFilesPage({
                   <ul className="list-disc list-inside text-xs text-rose-900 space-y-0.5">
                     {product.readiness.blockingReasons.map((br, idx) => (
                       <li key={`${br.code}-${idx}`}>
-                        <span className="font-mono text-[10px] bg-rose-100 px-1 py-0.5 rounded mr-1.5">{br.code}</span>
+                        <span className="font-mono text-xs bg-rose-100 px-1 py-0.5 rounded mr-1.5">{br.code}</span>
                         <span>{br.message}</span>
                       </li>
                     ))}
@@ -1717,7 +1717,7 @@ export default function ProductFilesPage({
                     Каждая ячейка отражает наличие файлов формата А4 и плоттера. Нажмите на незагруженный формат для мгновенного добавления файла.
                   </p>
                 </div>
-                <div className="flex items-center gap-3 text-[11px]">
+                <div className="flex items-center gap-3 text-xs">
                   <span className="flex items-center gap-1.5 text-emerald-800 font-medium">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block" />
                     Проверено и готово
@@ -1737,7 +1737,7 @@ export default function ProductFilesPage({
                       {product.readiness.matrix[0]?.sizes.map((s) => (
                         <th key={s.sizeId} className="py-2.5 px-3 text-center border-l border-atelier-border min-w-[120px]">
                           <div>Р-р {s.sizeCode}</div>
-                          <div className="text-[10px] font-normal text-atelier-muted">{s.sizeLabel.replace(/^[0-9]+\s*/, "")}</div>
+                          <div className="text-xs font-normal text-atelier-muted">{s.sizeLabel.replace(/^[0-9]+\s*/, "")}</div>
                         </th>
                       ))}
                     </tr>
@@ -1769,7 +1769,7 @@ export default function ProductFilesPage({
                                 {/* A4 Format */}
                                 {cell.a4.hasFile ? (
                                   <div
-                                    className="p-1.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] font-medium flex items-center justify-between cursor-pointer hover:bg-emerald-100/70"
+                                    className="p-1.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium flex items-center justify-between cursor-pointer hover:bg-emerald-100/70"
                                     onClick={() => matchedVariantA4 && setSelectedVariant(matchedVariantA4)}
                                     title={`A4 v${cell.a4.versionNumber} (${Math.round((cell.a4.fileSizeBytes || 0) / 1024)} КБ) — нажмите для замены/скачивания`}
                                   >
@@ -1777,14 +1777,14 @@ export default function ProductFilesPage({
                                       <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
                                       A4
                                     </span>
-                                    <span className="text-[9px] text-emerald-700 font-mono">v{cell.a4.versionNumber}</span>
+                                    <span className="text-xs text-emerald-700 font-mono">v{cell.a4.versionNumber}</span>
                                   </div>
                                 ) : (
                                   <button
                                     type="button"
                                     onClick={() => matchedVariantA4 && setSelectedVariant(matchedVariantA4)}
                                     disabled={!matchedVariantA4}
-                                    className="w-full p-1.5 rounded border border-dashed border-amber-300 bg-amber-50/60 hover:bg-amber-100 text-amber-900 text-[10px] font-medium flex items-center justify-center gap-1 transition-all"
+                                    className="w-full p-1.5 rounded border border-dashed border-amber-300 bg-amber-50/60 hover:bg-amber-100 text-amber-900 text-xs font-medium flex items-center justify-center gap-1 transition-all"
                                     title="Нажмите для загрузки файла A4 от конструктора"
                                   >
                                     <Upload className="w-2.5 h-2.5 text-amber-700" />
@@ -1795,7 +1795,7 @@ export default function ProductFilesPage({
                                 {/* PLOTTER Format */}
                                 {cell.plotter.hasFile ? (
                                   <div
-                                    className="p-1.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-900 text-[10px] font-medium flex items-center justify-between cursor-pointer hover:bg-emerald-100/70"
+                                    className="p-1.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium flex items-center justify-between cursor-pointer hover:bg-emerald-100/70"
                                     onClick={() => matchedVariantPlotter && setSelectedVariant(matchedVariantPlotter)}
                                     title={`Плоттер v${cell.plotter.versionNumber} (${Math.round((cell.plotter.fileSizeBytes || 0) / 1024)} КБ) — нажмите для замены/скачивания`}
                                   >
@@ -1803,14 +1803,14 @@ export default function ProductFilesPage({
                                       <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
                                       Плоттер
                                     </span>
-                                    <span className="text-[9px] text-emerald-700 font-mono">v{cell.plotter.versionNumber}</span>
+                                    <span className="text-xs text-emerald-700 font-mono">v{cell.plotter.versionNumber}</span>
                                   </div>
                                 ) : (
                                   <button
                                     type="button"
                                     onClick={() => matchedVariantPlotter && setSelectedVariant(matchedVariantPlotter)}
                                     disabled={!matchedVariantPlotter}
-                                    className="w-full p-1.5 rounded border border-dashed border-amber-300 bg-amber-50/60 hover:bg-amber-100 text-amber-900 text-[10px] font-medium flex items-center justify-center gap-1 transition-all"
+                                    className="w-full p-1.5 rounded border border-dashed border-amber-300 bg-amber-50/60 hover:bg-amber-100 text-amber-900 text-xs font-medium flex items-center justify-center gap-1 transition-all"
                                     title="Нажмите для загрузки файла плоттера (900 мм) от конструктора"
                                   >
                                     <Upload className="w-2.5 h-2.5 text-amber-700" />
@@ -1857,7 +1857,7 @@ export default function ProductFilesPage({
                         : `Загружено файлов: ${variantsWithFile.length} из ${totalVariants} (${bundleCompletionPercent}%). Не хватает: ${variantsMissingFile.length} файлов.`}
                     </p>
                     {!isBundleComplete && (
-                      <div className="mt-2 text-[11px] font-mono flex flex-wrap gap-1 items-center">
+                      <div className="mt-2 text-xs font-mono flex flex-wrap gap-1 items-center">
                         <span className="font-sans font-semibold">Требуется загрузить:</span>
                         {variantsMissingFile.slice(0, 6).map((v) => (
                           <span
@@ -1898,11 +1898,11 @@ export default function ProductFilesPage({
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-atelier-border pb-4">
               <div>
                 <div className="flex items-center space-x-2">
-                  <span className="text-[11px] uppercase tracking-wider font-semibold text-brand-900 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded">
+                  <span className="text-xs uppercase tracking-wider font-semibold text-brand-900 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded">
                     Этап 8.3 • Чек-лист приёма материалов
                   </span>
                   <span className="text-atelier-border">•</span>
-                  <span className="text-[11px] text-atelier-muted font-mono">16 PDF + 1 3D GLB + CAD</span>
+                  <span className="text-xs text-atelier-muted font-mono">16 PDF + 1 3D GLB + CAD</span>
                 </div>
                 <h2 className="font-serif text-lg font-bold text-brand-950 flex items-center gap-2 mt-1">
                   <FileCheck className="w-5 h-5 text-brand-800" />
@@ -1919,7 +1919,7 @@ export default function ProductFilesPage({
                   <div className="text-xs font-semibold text-brand-950">
                     PDF: {variantsWithFile.length} / {totalVariants}
                   </div>
-                  <div className="text-[10px] text-atelier-muted">
+                  <div className="text-xs text-atelier-muted">
                     {variantsWithFile.length === totalVariants ? "Все 16 загружены" : `Ожидается ещё ${variantsMissingFile.length}`}
                   </div>
                 </div>
@@ -1935,7 +1935,7 @@ export default function ProductFilesPage({
                     <Box className="w-4 h-4 text-brand-800" />
                     <span className="text-xs font-bold text-brand-950">3D-модель (GLB из CLO3D/Style3D)</span>
                   </div>
-                  <p className="text-[11px] text-atelier-muted">
+                  <p className="text-xs text-atelier-muted">
                     {models3dList.length > 0 ? (
                       models3dList[0].isDemo ? (
                         <span className="text-amber-800 font-medium">Загружен демо-прототип (требуется чистовая модель)</span>
@@ -1963,7 +1963,7 @@ export default function ProductFilesPage({
                     <PenTool className="w-4 h-4 text-brand-800" />
                     <span className="text-xs font-bold text-brand-950">Технические чертежи & CAD-студия</span>
                   </div>
-                  <p className="text-[11px] text-atelier-muted">
+                  <p className="text-xs text-atelier-muted">
                     Векторные ракурсы и интерактивные аннотации узлов и прибавок.
                   </p>
                 </div>
@@ -1983,7 +1983,7 @@ export default function ProductFilesPage({
                 <h3 className="text-xs font-bold uppercase tracking-wider text-brand-950">
                   Реестр 16 файлов лекал для пальто «{product.title}»
                 </h3>
-                <span className="text-[11px] text-atelier-muted font-mono">
+                <span className="text-xs text-atelier-muted font-mono">
                   Формат: {product.slug}-[размер]-[рост]-[формат].pdf
                 </span>
               </div>
@@ -1991,7 +1991,7 @@ export default function ProductFilesPage({
               <div className="overflow-x-auto border border-atelier-border rounded-sm">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="bg-atelier-surface border-b border-atelier-border text-atelier-muted font-mono uppercase text-[10px]">
+                    <tr className="bg-atelier-surface border-b border-atelier-border text-atelier-muted font-mono uppercase text-xs">
                       <th className="py-2.5 px-3">Ожидаемое имя файла</th>
                       <th className="py-2.5 px-3">Размер / Рост</th>
                       <th className="py-2.5 px-3">Формат печати</th>
@@ -2028,7 +2028,7 @@ export default function ProductFilesPage({
                               <div className="font-mono text-xs font-semibold text-brand-950">
                                 {expectedName}
                               </div>
-                              <div className="text-[10px] text-atelier-muted font-mono">
+                              <div className="text-xs text-atelier-muted font-mono">
                                 SKU: {v.sku}
                               </div>
                             </td>
@@ -2037,38 +2037,38 @@ export default function ProductFilesPage({
                               <div className="font-medium text-brand-950">
                                 Р-р {v.size?.code}
                               </div>
-                              <div className="text-[10px] text-atelier-muted">
+                              <div className="text-xs text-atelier-muted">
                                 {v.height?.code} см
                               </div>
                             </td>
 
                             <td className="py-2.5 px-3">
-                              <span className="font-mono px-2 py-0.5 rounded text-[11px] bg-white border border-atelier-border font-medium whitespace-nowrap inline-block">
+                              <span className="font-mono px-2 py-0.5 rounded text-xs bg-white border border-atelier-border font-medium whitespace-nowrap inline-block">
                                 {v.format?.code === "A4" ? "A4 (принтер)" : "Плоттер 900 мм"}
                               </span>
                             </td>
 
                             <td className="py-2.5 px-3">
                               {!hasFile ? (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded border border-amber-300 whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded border border-amber-300 whitespace-nowrap">
                                   <AlertCircle className="w-3 h-3 text-amber-600 shrink-0" />
                                   Нет файла
                                 </span>
                               ) : (v as any).readinessState === "VALIDATION_ERROR" ? (
                                 <span
-                                  className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-rose-800 bg-rose-100/80 px-2 py-0.5 rounded border border-rose-300 whitespace-nowrap"
+                                  className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-rose-800 bg-rose-100/80 px-2 py-0.5 rounded border border-rose-300 whitespace-nowrap"
                                   title={(v as any).readinessMessage || "Ошибка проверки файла"}
                                 >
                                   <AlertCircle className="w-3 h-3 text-rose-600 shrink-0" />
                                   Ошибка проверки
                                 </span>
                               ) : isVerified ? (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded border border-emerald-300 whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded border border-emerald-300 whitespace-nowrap">
                                   <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
                                   {product.readiness?.instructionStatus?.isAvailable ? "Готов к продаже" : "Проверен"}
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-blue-800 bg-blue-100/80 px-2 py-0.5 rounded border border-blue-300 whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-blue-800 bg-blue-100/80 px-2 py-0.5 rounded border border-blue-300 whitespace-nowrap">
                                   <AlertTriangle className="w-3 h-3 text-blue-600 shrink-0" />
                                   Ожидает физической проверки
                                 </span>
@@ -2077,17 +2077,17 @@ export default function ProductFilesPage({
 
                             <td className="py-2.5 px-3">
                               {hasFile && currentVersion ? (
-                                <div className="space-y-0.5 text-[11px]">
+                                <div className="space-y-0.5 text-xs">
                                   <div className="text-brand-950 font-medium">
                                     {Math.round(currentVersion.fileSizeBytes / 1024)} КБ
                                     {currentVersion.pdfPageCount ? ` • ${currentVersion.pdfPageCount} стр.` : ""}
                                   </div>
-                                  <div className="text-[10px] text-atelier-muted font-mono truncate max-w-[180px]" title={currentVersion.checksumSha256}>
+                                  <div className="text-xs text-atelier-muted font-mono truncate max-w-[180px]" title={currentVersion.checksumSha256}>
                                     sha256: {currentVersion.checksumSha256.slice(0, 12)}...
                                   </div>
                                 </div>
                               ) : (
-                                <span className="text-[11px] text-atelier-muted italic">
+                                <span className="text-xs text-atelier-muted italic">
                                   Ожидается файл от конструктора
                                 </span>
                               )}
@@ -2099,12 +2099,12 @@ export default function ProductFilesPage({
                                   <span className="font-mono text-xs font-semibold text-brand-950">
                                     v{currentVersion.versionNumber}
                                   </span>
-                                  <div className="text-[10px] text-atelier-muted">
+                                  <div className="text-xs text-atelier-muted">
                                     {new Date(currentVersion.createdAt).toLocaleDateString("ru-RU")}
                                   </div>
                                 </div>
                               ) : (
-                                <span className="text-[10px] text-atelier-muted">—</span>
+                                <span className="text-xs text-atelier-muted">—</span>
                               )}
                             </td>
 
@@ -2160,7 +2160,7 @@ export default function ProductFilesPage({
                     <Upload className="w-5 h-5 text-brand-700" />
                     <span>Массовая загрузка PDF-выкроек (Bulk Upload)</span>
                   </h2>
-                  <span className="text-[11px] font-mono bg-brand-50 text-brand-900 border border-brand-200 px-2 py-0.5 rounded">
+                  <span className="text-xs font-mono bg-brand-50 text-brand-900 border border-brand-200 px-2 py-0.5 rounded">
                     Партия до 50 файлов • макс. 150 МБ
                   </span>
                 </div>
@@ -2218,7 +2218,7 @@ export default function ProductFilesPage({
                 <p className="text-xs font-semibold text-brand-950">
                   {isDragging ? "Отпустите файлы для анализа" : "Перетащите PDF-выкройки сюда или нажмите для выбора"}
                 </p>
-                <p className="text-[11px] text-atelier-muted font-mono">
+                <p className="text-xs text-atelier-muted font-mono">
                   Формат: {product.slug}-&#123;size&#125;-&#123;height&#125;-&#123;format&#125;.pdf (например, {product.slug}-42-164-170-A4.pdf)
                 </p>
               </div>
@@ -2245,7 +2245,7 @@ export default function ProductFilesPage({
                     Результат партии: успешно {bulkReport.successful} из {bulkReport.total} файлов
                     {bulkReport.failed > 0 && ` (${bulkReport.failed} отклонено)`}
                   </div>
-                  <p className="text-[11px] opacity-90">
+                  <p className="text-xs opacity-90">
                     {bulkReport.failed === 0
                       ? "Все файлы проверены и сохранены в приватный бакет S3. Матрица вариантов обновлена."
                       : "Часть файлов была отклонена сервером из-за несовпадения структуры или имени. Успешные файлы зафиксированы."}
@@ -2280,7 +2280,7 @@ export default function ProductFilesPage({
 
                   <div className="flex flex-wrap items-center gap-2">
                     {existsCount > 0 && (
-                      <label className="flex items-center space-x-1.5 text-[11px] text-amber-950 cursor-pointer bg-amber-50 px-2 py-1 rounded border border-amber-200">
+                      <label className="flex items-center space-x-1.5 text-xs text-amber-950 cursor-pointer bg-amber-50 px-2 py-1 rounded border border-amber-200">
                         <input
                           type="checkbox"
                           checked={bulkFiles.filter((f) => f.status === "ALREADY_EXISTS").every((f) => f.allowOverwrite)}
@@ -2328,7 +2328,7 @@ export default function ProductFilesPage({
                 <div className="overflow-x-auto border border-atelier-border rounded-sm">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="bg-atelier-surface border-b border-atelier-border text-atelier-muted font-mono uppercase text-[10px]">
+                      <tr className="bg-atelier-surface border-b border-atelier-border text-atelier-muted font-mono uppercase text-xs">
                         <th className="py-2.5 px-3">Файл</th>
                         <th className="py-2.5 px-3">Найденный вариант</th>
                         <th className="py-2.5 px-3">Проверка / Статус</th>
@@ -2357,7 +2357,7 @@ export default function ProductFilesPage({
                                 <FileText className="w-3.5 h-3.5 text-atelier-muted shrink-0" />
                                 <span title={item.fileName}>{item.fileName}</span>
                               </div>
-                              <div className="text-[10px] text-atelier-muted">
+                              <div className="text-xs text-atelier-muted">
                                 {Math.round(item.fileSizeBytes / 1024)} КБ
                               </div>
                             </td>
@@ -2368,12 +2368,12 @@ export default function ProductFilesPage({
                                   <div className="font-medium text-brand-950">
                                     Р-р {item.matchedVariant.size?.code} ({item.matchedVariant.height?.code} см, {item.matchedVariant.format?.code})
                                   </div>
-                                  <div className="text-[10px] font-mono text-atelier-muted">
+                                  <div className="text-xs font-mono text-atelier-muted">
                                     {item.matchedVariant.sku}
                                   </div>
                                 </div>
                               ) : (
-                                <span className="text-[11px] text-red-600 font-mono italic">
+                                <span className="text-xs text-red-600 font-mono italic">
                                   Вариант не определен
                                 </span>
                               )}
@@ -2383,11 +2383,11 @@ export default function ProductFilesPage({
                               {/* Серверный результат, если партия уже отправлена */}
                               {item.serverResult ? (
                                 item.serverResult.status === "SUCCESS" ? (
-                                  <span className="inline-flex items-center text-[10px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
+                                  <span className="inline-flex items-center text-xs font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
                                     ✓ Загружен (v{item.serverResult.versionNumber})
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center text-[10px] font-semibold text-red-800 bg-red-100 px-2 py-0.5 rounded" title={item.serverResult.errorMessage}>
+                                  <span className="inline-flex items-center text-xs font-semibold text-red-800 bg-red-100 px-2 py-0.5 rounded" title={item.serverResult.errorMessage}>
                                     ✕ Отклонен: {item.serverResult.errorCode}
                                   </span>
                                 )
@@ -2395,37 +2395,37 @@ export default function ProductFilesPage({
                                 /* Клиентский статус предварительной проверки */
                                 <div>
                                   {item.status === "READY" && (
-                                    <span className="inline-flex items-center text-[10px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
+                                    <span className="inline-flex items-center text-xs font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
                                       READY
                                     </span>
                                   )}
                                   {item.status === "ALREADY_EXISTS" && (
-                                    <span className="inline-flex items-center text-[10px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
+                                    <span className="inline-flex items-center text-xs font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
                                       ALREADY_EXISTS
                                     </span>
                                   )}
                                   {item.status === "WRONG_FILENAME" && (
-                                    <span className="inline-flex items-center text-[10px] font-semibold text-red-800 bg-red-100 px-2 py-0.5 rounded">
+                                    <span className="inline-flex items-center text-xs font-semibold text-red-800 bg-red-100 px-2 py-0.5 rounded">
                                       WRONG_FILENAME
                                     </span>
                                   )}
                                   {item.status === "UNKNOWN_VARIANT" && (
-                                    <span className="inline-flex items-center text-[10px] font-semibold text-red-800 bg-red-100 px-2 py-0.5 rounded">
+                                    <span className="inline-flex items-center text-xs font-semibold text-red-800 bg-red-100 px-2 py-0.5 rounded">
                                       UNKNOWN_VARIANT
                                     </span>
                                   )}
                                   {item.status === "DUPLICATE" && (
-                                    <span className="inline-flex items-center text-[10px] font-semibold text-orange-800 bg-orange-100 px-2 py-0.5 rounded">
+                                    <span className="inline-flex items-center text-xs font-semibold text-orange-800 bg-orange-100 px-2 py-0.5 rounded">
                                       DUPLICATE
                                     </span>
                                   )}
                                   {item.status === "INVALID_PDF" && (
-                                    <span className="inline-flex items-center text-[10px] font-semibold text-red-800 bg-red-100 px-2 py-0.5 rounded">
+                                    <span className="inline-flex items-center text-xs font-semibold text-red-800 bg-red-100 px-2 py-0.5 rounded">
                                       INVALID_PDF
                                     </span>
                                   )}
                                   {item.statusText && (
-                                    <div className="text-[10px] text-atelier-muted mt-0.5">
+                                    <div className="text-xs text-atelier-muted mt-0.5">
                                       {item.statusText}
                                     </div>
                                   )}
@@ -2436,7 +2436,7 @@ export default function ProductFilesPage({
                             <td className="py-2.5 px-3 text-right">
                               <div className="flex items-center justify-end space-x-2">
                                 {item.status === "ALREADY_EXISTS" && !item.serverResult && (
-                                  <label className="flex items-center space-x-1 text-[11px] text-amber-900 cursor-pointer">
+                                  <label className="flex items-center space-x-1 text-xs text-amber-900 cursor-pointer">
                                     <input
                                       type="checkbox"
                                       checked={item.allowOverwrite}
@@ -2487,7 +2487,7 @@ export default function ProductFilesPage({
                 <div className="flex flex-wrap sm:flex-nowrap rounded-sm border border-atelier-border p-0.5 bg-atelier-surface gap-1">
                   <button
                     onClick={() => setFileFilter("ALL")}
-                    className={`min-h-[44px] px-3.5 py-2 sm:min-h-0 sm:py-1 rounded-sm text-xs sm:text-[11px] font-semibold transition-colors flex items-center justify-center ${
+                    className={`min-h-[44px] px-3.5 py-2 sm:min-h-0 sm:py-1 rounded-sm text-xs sm:text-xs font-semibold transition-colors flex items-center justify-center ${
                       fileFilter === "ALL" ? "bg-white text-brand-950 shadow-sm" : "text-atelier-muted"
                     }`}
                   >
@@ -2495,7 +2495,7 @@ export default function ProductFilesPage({
                   </button>
                   <button
                     onClick={() => setFileFilter("MISSING")}
-                    className={`min-h-[44px] px-3.5 py-2 sm:min-h-0 sm:py-1 rounded-sm text-xs sm:text-[11px] font-semibold transition-colors flex items-center justify-center ${
+                    className={`min-h-[44px] px-3.5 py-2 sm:min-h-0 sm:py-1 rounded-sm text-xs sm:text-xs font-semibold transition-colors flex items-center justify-center ${
                       fileFilter === "MISSING" ? "bg-white text-amber-700 shadow-sm" : "text-atelier-muted"
                     }`}
                   >
@@ -2503,7 +2503,7 @@ export default function ProductFilesPage({
                   </button>
                   <button
                     onClick={() => setFileFilter("HAS_FILE")}
-                    className={`min-h-[44px] px-3.5 py-2 sm:min-h-0 sm:py-1 rounded-sm text-xs sm:text-[11px] font-semibold transition-colors flex items-center justify-center ${
+                    className={`min-h-[44px] px-3.5 py-2 sm:min-h-0 sm:py-1 rounded-sm text-xs sm:text-xs font-semibold transition-colors flex items-center justify-center ${
                       fileFilter === "HAS_FILE" ? "bg-white text-emerald-700 shadow-sm" : "text-atelier-muted"
                     }`}
                   >
@@ -2515,7 +2515,7 @@ export default function ProductFilesPage({
                 <select
                   value={formatFilter}
                   onChange={(e) => setFormatFilter(e.target.value)}
-                  className="min-h-[44px] sm:min-h-0 px-3 py-2 sm:px-2 sm:py-1 text-xs sm:text-[11px] border border-atelier-border rounded-sm bg-white"
+                  className="min-h-[44px] sm:min-h-0 px-3 py-2 sm:px-2 sm:py-1 text-xs sm:text-xs border border-atelier-border rounded-sm bg-white"
                 >
                   <option value="ALL">Все форматы</option>
                   <option value="A4">Только А4</option>
@@ -2526,7 +2526,7 @@ export default function ProductFilesPage({
                 <select
                   value={heightFilter}
                   onChange={(e) => setHeightFilter(e.target.value)}
-                  className="min-h-[44px] sm:min-h-0 px-3 py-2 sm:px-2 sm:py-1 text-xs sm:text-[11px] border border-atelier-border rounded-sm bg-white"
+                  className="min-h-[44px] sm:min-h-0 px-3 py-2 sm:px-2 sm:py-1 text-xs sm:text-xs border border-atelier-border rounded-sm bg-white"
                 >
                   <option value="ALL">Любой рост</option>
                   <option value="158-164">158-164 см</option>
@@ -2544,7 +2544,7 @@ export default function ProductFilesPage({
                     setFormatPriceInputValue("");
                     setSelectedFormatForPricing(uniqueFormats[0]?.id || "");
                   }}
-                  className="min-h-[44px] sm:min-h-0 sm:h-8 px-3.5 sm:px-2.5 text-xs sm:text-[11px] border-atelier-border text-brand-900 hover:bg-brand-50"
+                  className="min-h-[44px] sm:min-h-0 sm:h-8 px-3.5 sm:px-2.5 text-xs sm:text-xs border-atelier-border text-brand-900 hover:bg-brand-50"
                   title="Массово изменить цены по форматам (A4, Плоттер и др.)"
                 >
                   <Tag className="w-3.5 h-3.5 mr-1" />
@@ -2574,7 +2574,7 @@ export default function ProductFilesPage({
               <div className="overflow-x-auto border border-atelier-border rounded-sm">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="bg-atelier-surface border-b border-atelier-border text-atelier-muted font-mono uppercase text-[10px]">
+                    <tr className="bg-atelier-surface border-b border-atelier-border text-atelier-muted font-mono uppercase text-xs">
                       <th className="py-3 px-4">Размер</th>
                       <th className="py-3 px-4">Рост</th>
                       <th className="py-3 px-4">Формат</th>
@@ -2606,11 +2606,11 @@ export default function ProductFilesPage({
                             {v.height?.code} см
                           </td>
                           <td className="py-3 px-4">
-                            <span className="font-mono bg-atelier-surface px-1.5 py-0.5 rounded text-[11px] border border-atelier-border">
+                            <span className="font-mono bg-atelier-surface px-1.5 py-0.5 rounded text-xs border border-atelier-border">
                               {v.format?.code}
                             </span>
                           </td>
-                          <td className="py-3 px-4 font-mono text-atelier-muted text-[11px]">
+                          <td className="py-3 px-4 font-mono text-atelier-muted text-xs">
                             {v.sku}
                           </td>
                           <td className="py-3 px-4">
@@ -2623,11 +2623,11 @@ export default function ProductFilesPage({
                                       : `${product.basePrice} сом`)}
                               </span>
                               {v.priceOverride !== null && v.priceOverride !== undefined ? (
-                                <span className="inline-flex items-center text-[9px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 w-fit">
+                                <span className="inline-flex items-center text-xs font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 w-fit">
                                   Индивидуальная
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center text-[9px] font-medium text-atelier-muted bg-gray-100 px-1.5 py-0.5 rounded border border-gray-200 w-fit">
+                                <span className="inline-flex items-center text-xs font-medium text-atelier-muted bg-gray-100 px-1.5 py-0.5 rounded border border-gray-200 w-fit">
                                   Базовая (наследуется)
                                 </span>
                               )}
@@ -2636,18 +2636,18 @@ export default function ProductFilesPage({
                           <td className="py-3 px-4">
                             {hasFile ? (
                               <div className="space-y-0.5">
-                                <span className="inline-flex items-center text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                <span className="inline-flex items-center text-xs font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                                   ✓ v{currentVersion.versionNumber} ({Math.round(currentVersion.fileSizeBytes / 1024)} КБ)
                                 </span>
                                 <div
-                                  className="text-[10px] text-atelier-muted truncate max-w-xs font-mono"
+                                  className="text-xs text-atelier-muted truncate max-w-xs font-mono"
                                   title={currentVersion.originalFileName}
                                 >
                                   {currentVersion.originalFileName}
                                 </div>
                               </div>
                             ) : (
-                              <span className="inline-flex items-center text-[11px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                              <span className="inline-flex items-center text-xs font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                                 ⚠️ Файл отсутствует
                               </span>
                             )}
@@ -2657,7 +2657,7 @@ export default function ProductFilesPage({
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-8 px-3 py-2 sm:px-2 sm:py-1 text-xs sm:text-[11px] text-brand-800 hover:bg-brand-50"
+                                className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-8 px-3 py-2 sm:px-2 sm:py-1 text-xs sm:text-xs text-brand-800 hover:bg-brand-50"
                                 onClick={() => {
                                   setPriceModalVariant(v);
                                   setPriceInputValue(v.priceOverride !== null && v.priceOverride !== undefined ? String(v.priceOverride) : "");
@@ -2673,7 +2673,7 @@ export default function ProductFilesPage({
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-8 px-3 py-2 sm:px-2 sm:py-1 text-xs sm:text-[11px] text-brand-800 hover:bg-brand-50"
+                                  className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-8 px-3 py-2 sm:px-2 sm:py-1 text-xs sm:text-xs text-brand-800 hover:bg-brand-50"
                                   disabled={downloadingVersionId === currentVersion.id}
                                   onClick={() =>
                                     handleTestDownload(v.id, currentVersion.id)
@@ -2688,7 +2688,7 @@ export default function ProductFilesPage({
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className={`min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-8 px-3.5 py-2 sm:px-2 sm:py-1 text-xs sm:text-[11px] ${
+                                className={`min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-8 px-3.5 py-2 sm:px-2 sm:py-1 text-xs sm:text-xs ${
                                   !hasFile
                                     ? "bg-brand-900 text-white hover:bg-brand-950 border-brand-900"
                                     : "border-atelier-border text-atelier-charcoal hover:text-brand-950"
@@ -2706,7 +2706,7 @@ export default function ProductFilesPage({
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-8 p-2.5 sm:px-2 sm:py-1 text-xs sm:text-[11px] text-red-600 hover:text-red-800 flex items-center justify-center"
+                                  className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-8 p-2.5 sm:px-2 sm:py-1 text-xs sm:text-xs text-red-600 hover:text-red-800 flex items-center justify-center"
                                   onClick={() => handleDeleteFileVersion(v.id, currentVersion.id)}
                                   title="Удалить версию файла"
                                 >
@@ -2769,14 +2769,14 @@ export default function ProductFilesPage({
                         className="w-full h-full object-cover"
                       />
                       {img.isCover && (
-                        <div className="absolute top-2 left-2 bg-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm shadow-sm flex items-center space-x-1">
+                        <div className="absolute top-2 left-2 bg-amber-500 text-white text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm shadow-sm flex items-center space-x-1">
                           <Star className="w-3 h-3 fill-white" />
                           <span>Обложка</span>
                         </div>
                       )}
                     </div>
 
-                    <div className="p-2.5 bg-white border-t border-atelier-border flex items-center justify-between gap-1 text-[11px]">
+                    <div className="p-2.5 bg-white border-t border-atelier-border flex items-center justify-between gap-1 text-xs">
                       {!img.isCover ? (
                         <button
                           onClick={() => handleSetCover(img.id)}
@@ -2823,7 +2823,7 @@ export default function ProductFilesPage({
                     <a
                       href={product.technicalDrawingUrl}
                       target="_blank"
-                      className="text-brand-700 hover:underline text-[11px] font-mono break-all line-clamp-1"
+                      className="text-brand-700 hover:underline text-xs font-mono break-all line-clamp-1"
                     >
                       {product.technicalDrawingUrl}
                     </a>
@@ -2847,7 +2847,7 @@ export default function ProductFilesPage({
                   <a
                     href={product.videoUrl}
                     target="_blank"
-                    className="text-brand-700 hover:underline text-[11px] font-mono break-all"
+                    className="text-brand-700 hover:underline text-xs font-mono break-all"
                   >
                     {product.videoUrl}
                   </a>
@@ -3146,7 +3146,7 @@ export default function ProductFilesPage({
             ) : (
               <div className="border border-atelier-border rounded-sm overflow-hidden">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-atelier-surface border-b border-atelier-border text-atelier-muted uppercase text-[10px] tracking-wider">
+                  <thead className="bg-atelier-surface border-b border-atelier-border text-atelier-muted uppercase text-xs tracking-wider">
                     <tr>
                       <th className="py-2.5 px-3">Версия</th>
                       <th className="py-2.5 px-3">Название</th>
@@ -3174,16 +3174,16 @@ export default function ProductFilesPage({
                         <td className="py-3 px-3 font-medium text-brand-950">
                           {inst.title}
                         </td>
-                        <td className="py-3 px-3 font-mono text-[11px] text-atelier-charcoal max-w-[180px] truncate" title={inst.fileName}>
+                        <td className="py-3 px-3 font-mono text-xs text-atelier-charcoal max-w-[180px] truncate" title={inst.fileName}>
                           {inst.fileName}
                         </td>
                         <td className="py-3 px-3 font-mono text-atelier-muted">
                           {Math.round(inst.fileSizeBytes / 1024)} КБ
                         </td>
-                        <td className="py-3 px-3 font-mono text-[10px] text-atelier-muted" title={inst.checksumSha256}>
+                        <td className="py-3 px-3 font-mono text-xs text-atelier-muted" title={inst.checksumSha256}>
                           {inst.checksumSha256.slice(0, 10)}...
                         </td>
-                        <td className="py-3 px-3 text-atelier-muted text-[11px]">
+                        <td className="py-3 px-3 text-atelier-muted text-xs">
                           {new Date(inst.createdAt).toLocaleDateString("ru-RU", {
                             day: "numeric",
                             month: "short",
@@ -3192,11 +3192,11 @@ export default function ProductFilesPage({
                         </td>
                         <td className="py-3 px-3">
                           {inst.isActive ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
                               ✓ Активна
                             </span>
                           ) : (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
                               Архив
                             </span>
                           )}
@@ -3206,7 +3206,7 @@ export default function ProductFilesPage({
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-8 px-3 py-2 sm:px-2 sm:py-1 text-xs sm:text-[11px] text-brand-800 hover:bg-brand-50"
+                              className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-8 px-3 py-2 sm:px-2 sm:py-1 text-xs sm:text-xs text-brand-800 hover:bg-brand-50"
                               disabled={testingInstructionId === inst.id}
                               onClick={() => handleTestDownloadInstruction(inst.id)}
                               title="Тестовое скачивание (проверка временного подписанного URL)"
@@ -3218,7 +3218,7 @@ export default function ProductFilesPage({
                             <Button
                               variant="outline"
                               size="sm"
-                              className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-8 px-3 py-2 sm:px-2 sm:py-1 text-xs sm:text-[11px] border-atelier-border text-atelier-charcoal hover:text-brand-950"
+                              className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-8 px-3 py-2 sm:px-2 sm:py-1 text-xs sm:text-xs border-atelier-border text-atelier-charcoal hover:text-brand-950"
                               disabled={togglingInstructionId === inst.id}
                               onClick={() => handleToggleInstructionActive(inst.id)}
                               title={inst.isActive ? "Отключить инструкцию" : "Сделать эту инструкцию активной"}
@@ -3230,7 +3230,7 @@ export default function ProductFilesPage({
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-8 p-2.5 sm:px-2 sm:py-1 text-xs sm:text-[11px] text-red-700 hover:bg-red-50 hover:text-red-900 flex items-center justify-center"
+                                className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:h-8 p-2.5 sm:px-2 sm:py-1 text-xs sm:text-xs text-red-700 hover:bg-red-50 hover:text-red-900 flex items-center justify-center"
                                 disabled={deactivatingInstructionId === inst.id}
                                 onClick={() => handleDeactivateInstruction(inst.id)}
                                 title="Безопасная деактивация"
@@ -3299,7 +3299,7 @@ export default function ProductFilesPage({
                           alt={drw.title}
                           className="max-h-full max-w-full object-contain"
                         />
-                        <div className={`absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border shadow-xs ${meta.badge}`}>
+                        <div className={`absolute top-2 left-2 px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider border shadow-xs ${meta.badge}`}>
                           {meta.label}
                         </div>
                       </div>
@@ -3310,26 +3310,26 @@ export default function ProductFilesPage({
                             <h3 className="font-semibold text-xs text-brand-950 truncate" title={drw.title}>
                               {drw.title}
                             </h3>
-                            <span className="text-[10px] font-mono text-neutral-400">
+                            <span className="text-xs font-mono text-neutral-400">
                               #{drw.displayOrder}
                             </span>
                           </div>
                           {drw.description && (
-                            <p className="text-[11px] text-neutral-500 line-clamp-2 mt-1">
+                            <p className="text-xs text-neutral-500 line-clamp-2 mt-1">
                               {drw.description}
                             </p>
                           )}
                           <div className="mt-2 flex items-center gap-1.5">
                             {drw.status === "PUBLISHED" ? (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 Опубликовано (v{drw.version || 1})
                               </span>
                             ) : drw.annotationsJson ? (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
                                 Черновик CAD (v{drw.version || 1})
                               </span>
                             ) : (
-                              <span className="text-[10px] text-neutral-400">
+                              <span className="text-xs text-neutral-400">
                                 Без аннотаций
                               </span>
                             )}
@@ -3340,7 +3340,7 @@ export default function ProductFilesPage({
                           <button
                             type="button"
                             onClick={() => setEditingCadDrawing(drw)}
-                            className="text-[11px] bg-brand-50 hover:bg-brand-100 text-brand-900 px-2 py-1 rounded font-medium flex items-center gap-1 border border-brand-200 transition-colors shadow-xs"
+                            className="text-xs bg-brand-50 hover:bg-brand-100 text-brand-900 px-2 py-1 rounded font-medium flex items-center gap-1 border border-brand-200 transition-colors shadow-xs"
                             title="Открыть CAD-студию для добавления аннотаций"
                           >
                             <PenTool className="w-3.5 h-3.5 text-brand-700" />
@@ -3351,7 +3351,7 @@ export default function ProductFilesPage({
                               href={drw.imageUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-[11px] text-brand-700 hover:text-brand-950 p-1 rounded hover:bg-neutral-50 transition-colors"
+                              className="text-xs text-brand-700 hover:text-brand-950 p-1 rounded hover:bg-neutral-50 transition-colors"
                               title="Просмотр исходного файла"
                             >
                               <Eye className="w-3.5 h-3.5" />
@@ -3360,7 +3360,7 @@ export default function ProductFilesPage({
                               type="button"
                               disabled={deletingDrawingId === drw.id}
                               onClick={() => handleDeleteDrawing(drw.id)}
-                              className="text-[11px] text-red-600 hover:text-red-800 p-1 rounded hover:bg-red-50 transition-colors"
+                              className="text-xs text-red-600 hover:text-red-800 p-1 rounded hover:bg-red-50 transition-colors"
                               title="Удалить чертеж"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -3490,7 +3490,7 @@ export default function ProductFilesPage({
                       onChange={handleDrawingFileChange}
                       className="text-xs text-atelier-muted file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-950 hover:file:bg-brand-100"
                     />
-                    <p className="text-[11px] text-atelier-muted mt-1">
+                    <p className="text-xs text-atelier-muted mt-1">
                       Форматы: PNG, JPG, WebP или PDF (до 15 МБ)
                     </p>
                   </div>
@@ -3527,7 +3527,7 @@ export default function ProductFilesPage({
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="font-serif text-lg font-bold text-brand-950 flex items-center gap-2">
-                  <Box className="w-5 h-5 text-[#B77D78]" />
+                  <Box className="w-5 h-5 text-brand-rose" />
                   <span>3D-модели изделия (GLB / glTF 2.0)</span>
                 </h2>
                 <p className="text-xs text-atelier-muted">
@@ -3550,19 +3550,19 @@ export default function ProductFilesPage({
                 {models3dList.map((model) => (
                   <div
                     key={model.id}
-                    className="border border-atelier-border rounded-xl p-4 bg-white flex flex-col justify-between hover:border-[#B77D78] transition-all shadow-xs"
+                    className="border border-atelier-border rounded-xl p-4 bg-white flex flex-col justify-between hover:border-brand-rose transition-all shadow-xs"
                   >
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-2">
-                          <span className="w-8 h-8 rounded-lg bg-[#B77D78]/10 text-[#B77D78] flex items-center justify-center font-bold text-xs shrink-0">
+                          <span className="w-8 h-8 rounded-lg bg-brand-rose/10 text-brand-rose flex items-center justify-center font-bold text-xs shrink-0">
                             3D
                           </span>
                           <div>
                             <h3 className="font-semibold text-sm text-neutral-900 leading-snug">
                               {model.title}
                             </h3>
-                            <div className="flex items-center gap-2 text-[11px] text-neutral-500 mt-0.5">
+                            <div className="flex items-center gap-2 text-xs text-neutral-500 mt-0.5">
                               <span>v{model.version}</span>
                               <span>•</span>
                               <span>{model.format}</span>
@@ -3574,16 +3574,16 @@ export default function ProductFilesPage({
 
                         <div className="flex items-center gap-1.5 shrink-0">
                           {model.isDemo ? (
-                            <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded border bg-amber-50 text-amber-900 border-amber-300">
+                            <span className="px-2 py-0.5 text-xs font-bold uppercase tracking-wider rounded border bg-amber-50 text-amber-900 border-amber-300">
                               Демо-прототип
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded border bg-emerald-50 text-emerald-900 border-emerald-300">
+                            <span className="px-2 py-0.5 text-xs font-bold uppercase tracking-wider rounded border bg-emerald-50 text-emerald-900 border-emerald-300">
                               Производственная (REAL)
                             </span>
                           )}
                           <span
-                            className={`px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded border ${
+                            className={`px-2 py-0.5 text-xs font-bold uppercase tracking-wider rounded border ${
                               model.isPublished
                                 ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                                 : "bg-neutral-100 text-neutral-600 border-neutral-200"
@@ -3595,7 +3595,7 @@ export default function ProductFilesPage({
                       </div>
 
                       {/* Meta pills */}
-                      <div className="flex flex-wrap gap-1.5 text-[11px]">
+                      <div className="flex flex-wrap gap-1.5 text-xs">
                         {model.sampleSize && (
                           <span className="px-2 py-0.5 bg-neutral-100 text-neutral-700 rounded-md">
                             Размер образца: <strong>{model.sampleSize}</strong>
@@ -3633,7 +3633,7 @@ export default function ProductFilesPage({
                         onClick={() => setPreviewingModel3d(model)}
                         className="text-xs flex items-center gap-1.5"
                       >
-                        <Play className="w-3.5 h-3.5 text-[#B77D78]" />
+                        <Play className="w-3.5 h-3.5 text-brand-rose" />
                         <span>3D-просмотр</span>
                       </Button>
 
@@ -3698,7 +3698,7 @@ export default function ProductFilesPage({
           <div id="model-3d-upload-form" className="bg-white border border-atelier-border rounded-sm p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-serif text-base font-bold text-brand-950 flex items-center gap-2">
-                <Upload className="w-4 h-4 text-[#B77D78]" />
+                <Upload className="w-4 h-4 text-brand-rose" />
                 <span>{replacingModelId ? "Загрузить замену 3D-модели (новая ревизия)" : "Загрузить новую 3D-модель (GLB)"}</span>
               </h3>
               {replacingModelId && (
@@ -3753,7 +3753,7 @@ export default function ProductFilesPage({
                     type="file"
                     accept=".glb,model/gltf-binary"
                     onChange={handleModel3dFileChange}
-                    className="text-xs text-atelier-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-[#B77D78]/10 file:text-[#B77D78] hover:file:bg-[#B77D78]/20"
+                    className="text-xs text-atelier-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-brand-rose/10 file:text-brand-rose hover:file:bg-brand-rose/20"
                   />
                   {model3dFileName && (
                     <div className="mt-2 text-xs text-neutral-800 font-mono flex items-center justify-center gap-2">
@@ -3859,7 +3859,7 @@ export default function ProductFilesPage({
                   id="publishCheckbox"
                   checked={model3dIsPublished}
                   onChange={(e) => setModel3dIsPublished(e.target.checked)}
-                  className="rounded border-atelier-border text-[#B77D78] focus:ring-[#B77D78]"
+                  className="rounded border-atelier-border text-brand-rose focus:ring-brand-rose"
                 />
                 <label htmlFor="publishCheckbox" className="text-xs text-neutral-800 cursor-pointer">
                   Опубликовать на витрине сразу после проверки и загрузки
@@ -3922,12 +3922,12 @@ export default function ProductFilesPage({
                   <span className="font-semibold text-atelier-charcoal">
                     Товар: {product.title}
                   </span>
-                  <span className="font-mono text-[11px] text-atelier-muted">
+                  <span className="font-mono text-xs text-atelier-muted">
                     SKU: {selectedVariant.sku}
                   </span>
                 </div>
                 <div>
-                  <span className="text-atelier-muted block text-[11px]">
+                  <span className="text-atelier-muted block text-xs">
                     Ожидаемое каноническое имя файла (Стандарт Stage 5.1):
                   </span>
                   <code className="block mt-1 font-mono font-bold text-xs bg-white px-2 py-1 rounded border border-atelier-border text-brand-950 break-all select-all">
@@ -4067,7 +4067,7 @@ export default function ProductFilesPage({
                         onChange={(e) => setAutoCanonicalRename(e.target.checked)}
                         className="rounded border-atelier-border text-brand-900 focus:ring-brand-500"
                       />
-                      <span>Привести имя файла к каноническому стандарту (<code className="font-mono font-bold text-[11px]">{modalExpected}</code>)</span>
+                      <span>Привести имя файла к каноническому стандарту (<code className="font-mono font-bold text-xs">{modalExpected}</code>)</span>
                     </label>
                   </div>
                 );
@@ -4215,7 +4215,7 @@ export default function ProductFilesPage({
                   className="w-full px-3 py-2 min-h-[44px] text-sm border border-atelier-border rounded-sm focus:outline-none focus:border-brand-500 font-mono"
                   autoFocus
                 />
-                <p className="text-[11px] text-atelier-muted mt-1">
+                <p className="text-xs text-atelier-muted mt-1">
                   Укажите индивидуальную цену для этого размера и формата.
                 </p>
               </div>
@@ -4340,7 +4340,7 @@ export default function ProductFilesPage({
                   placeholder={`Например: 450`}
                   className="w-full px-3 py-2 min-h-[44px] text-sm border border-atelier-border rounded-sm focus:outline-none focus:border-brand-500 font-mono"
                 />
-                <p className="text-[11px] text-atelier-muted mt-1">
+                <p className="text-xs text-atelier-muted mt-1">
                   Цена будет установлена для всех вариантов указанного формата (например, Plotter 900).
                 </p>
               </div>
@@ -4393,7 +4393,7 @@ export default function ProductFilesPage({
           <div className="bg-white rounded-2xl border border-atelier-border max-w-3xl w-full p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-atelier-border pb-3">
               <div className="flex items-center gap-2.5">
-                <span className="w-7 h-7 rounded-lg bg-[#B77D78]/10 text-[#B77D78] font-bold text-xs flex items-center justify-center">
+                <span className="w-7 h-7 rounded-lg bg-brand-rose/10 text-brand-rose font-bold text-xs flex items-center justify-center">
                   3D
                 </span>
                 <div>

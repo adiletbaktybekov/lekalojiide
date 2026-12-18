@@ -619,7 +619,7 @@ export default function AdminNewProductPage() {
             </Button>
           </Link>
           <div>
-            <span className="text-[10px] uppercase tracking-[0.25em] text-brand-700 font-semibold">
+            <span className="text-xs uppercase tracking-[0.25em] text-brand-700 font-semibold">
               Создание модели
             </span>
             <h1 className="font-serif text-2xl font-bold text-brand-950">
@@ -784,7 +784,7 @@ export default function AdminNewProductPage() {
 
               {/* Хлебные крошки выбранной категории и уровень сложности */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                <div className="text-[11px] text-atelier-muted bg-atelier-surface/50 px-3 py-2 rounded-sm border border-atelier-border/60 flex items-center space-x-1.5 truncate">
+                <div className="text-xs text-atelier-muted bg-atelier-surface/50 px-3 py-2 rounded-sm border border-atelier-border/60 flex items-center space-x-1.5 truncate">
                   <span className="font-medium text-brand-950">Раздел:</span>
                   <span className="text-brand-800 font-semibold truncate">
                     {mainCategories.find((c) => c.id === selectedMainCategoryId)?.title || "Не выбрана"}
@@ -873,7 +873,7 @@ export default function AdminNewProductPage() {
                     onChange={(e) => setBasePrice(e.target.value)}
                     className="w-full px-3 py-2 text-base font-bold font-mono border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900 bg-white"
                   />
-                  <p className="text-[11px] text-atelier-muted">
+                  <p className="text-xs text-atelier-muted">
                     Стандартная розничная цена одного выбранного размера
                   </p>
                 </div>
@@ -891,7 +891,7 @@ export default function AdminNewProductPage() {
                         onChange={(e) => setHasBundleOption(e.target.checked)}
                         className="rounded text-brand-900 focus:ring-brand-900"
                       />
-                      <span className="text-[11px] font-medium text-brand-900">Включить ALL</span>
+                      <span className="text-xs font-medium text-brand-900">Включить ALL</span>
                     </label>
                   </div>
                   <input
@@ -905,7 +905,7 @@ export default function AdminNewProductPage() {
                       hasBundleOption ? "bg-white border-atelier-border" : "bg-gray-100 text-gray-400"
                     }`}
                   />
-                  <p className="text-[11px] text-atelier-muted">
+                  <p className="text-xs text-atelier-muted">
                     {hasBundleOption
                       ? "Покупатель получает доступ ко всем размерам выбранного роста и формата"
                       : "Опция комплекта ALL отключена"}
@@ -922,22 +922,22 @@ export default function AdminNewProductPage() {
                       Скидочная акция и маркетинг
                     </span>
                     {discountStatus === "ACTIVE" && (
-                      <span className="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 rounded-full">
+                      <span className="px-2 py-0.5 text-xs font-bold bg-emerald-100 text-emerald-800 rounded-full">
                         ● Активна (-{discountPercent}%)
                       </span>
                     )}
                     {discountStatus === "PLANNED" && (
-                      <span className="px-2 py-0.5 text-[10px] font-bold bg-blue-100 text-blue-800 rounded-full">
+                      <span className="px-2 py-0.5 text-xs font-bold bg-blue-100 text-blue-800 rounded-full">
                         🕒 Запланирована (-{discountPercent}%)
                       </span>
                     )}
                     {discountStatus === "EXPIRED" && (
-                      <span className="px-2 py-0.5 text-[10px] font-bold bg-gray-100 text-gray-700 rounded-full">
+                      <span className="px-2 py-0.5 text-xs font-bold bg-gray-100 text-gray-700 rounded-full">
                         ✕ Завершена
                       </span>
                     )}
                     {discountStatus === "NONE" && (
-                      <span className="px-2 py-0.5 text-[10px] font-medium bg-gray-100 text-gray-500 rounded-full">
+                      <span className="px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-500 rounded-full">
                         Не установлена
                       </span>
                     )}
@@ -990,7 +990,7 @@ export default function AdminNewProductPage() {
                           className="w-full px-3 py-2 text-xs font-mono font-bold border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900 bg-white"
                         />
                         {isDiscountValid && (
-                          <p className="text-[11px] text-emerald-700 font-semibold mt-1">
+                          <p className="text-xs text-emerald-700 font-semibold mt-1">
                             Скидка {discountPercent}% (экономия {parsedBasePrice - parsedDiscountPrice!} KGS)
                           </p>
                         )}
@@ -1006,7 +1006,7 @@ export default function AdminNewProductPage() {
                           onChange={(e) => setDiscountFrom(e.target.value)}
                           className="w-full px-3 py-2 text-xs border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900 bg-white"
                         />
-                        <p className="text-[10px] text-atelier-muted mt-1">
+                        <p className="text-xs text-atelier-muted mt-1">
                           Оставьте пустым для старта сразу после сохранения
                         </p>
                       </div>
@@ -1021,13 +1021,13 @@ export default function AdminNewProductPage() {
                           onChange={(e) => setDiscountUntil(e.target.value)}
                           className="w-full px-3 py-2 text-xs border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900 bg-white"
                         />
-                        <p className="text-[10px] text-atelier-muted mt-1">
+                        <p className="text-xs text-atelier-muted mt-1">
                           Оставьте пустым, если акция бессрочная
                         </p>
                       </div>
                     </div>
 
-                    <div className="text-[11px] text-atelier-muted bg-amber-100/40 p-2.5 rounded-sm">
+                    <div className="text-xs text-atelier-muted bg-amber-100/40 p-2.5 rounded-sm">
                       <span className="font-semibold text-amber-900">Приоритет цен: </span>
                       Скидка применяется к стандартным размерам. Индивидуальные цены вариантов (priceOverride) и комплект ALL имеют высший приоритет и не снижаются акцией на товар.
                     </div>
@@ -1175,7 +1175,7 @@ export default function AdminNewProductPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                   <div className="space-y-2">
-                    <span className="text-[11px] text-atelier-muted block">
+                    <span className="text-xs text-atelier-muted block">
                       Способ 1: Загрузить одно или несколько фото с компьютера (JPG/PNG/WebP, до 10 МБ)
                     </span>
                     <input
@@ -1187,14 +1187,14 @@ export default function AdminNewProductPage() {
                       className="text-xs text-atelier-charcoal file:mr-3 file:py-1.5 file:px-3 file:rounded-sm file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-900 hover:file:bg-brand-100 cursor-pointer"
                     />
                     {isUploadingPhoto && (
-                      <p className="text-[11px] text-brand-700 animate-pulse">
+                      <p className="text-xs text-brand-700 animate-pulse">
                         Загрузка фотографий в облачное хранилище...
                       </p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <span className="text-[11px] text-atelier-muted block">
+                    <span className="text-xs text-atelier-muted block">
                       Способ 2: Добавить прямую HTTPS-ссылку на фото
                     </span>
                     <div className="flex items-center space-x-2">
@@ -1222,7 +1222,7 @@ export default function AdminNewProductPage() {
 
                 {productImages.length > 0 && (
                   <div className="space-y-2">
-                    <div className="text-[11px] text-atelier-muted">
+                    <div className="text-xs text-atelier-muted">
                       Загружено фото: <strong>{productImages.length}</strong>. Нажмите «Сделать обложкой», чтобы выбрать главное фото карточки.
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -1240,7 +1240,7 @@ export default function AdminNewProductPage() {
                               className="w-full h-full object-cover"
                             />
                             {img.isCover && (
-                              <span className="absolute top-1.5 left-1.5 bg-brand-950 text-white text-[10px] font-semibold px-2 py-0.5 rounded-sm flex items-center space-x-1">
+                              <span className="absolute top-1.5 left-1.5 bg-brand-950 text-white text-xs font-semibold px-2 py-0.5 rounded-sm flex items-center space-x-1">
                                 <Star className="w-3 h-3 fill-current" />
                                 <span>Обложка</span>
                               </span>
@@ -1252,12 +1252,12 @@ export default function AdminNewProductPage() {
                                 type="button"
                                 onClick={() => handleSetDraftCover(img.id)}
                                 disabled={isSubmitting}
-                                className="text-[11px] text-brand-800 hover:text-brand-950 font-medium underline"
+                                className="text-xs text-brand-800 hover:text-brand-950 font-medium underline"
                               >
                                 Сделать обложкой
                               </button>
                             ) : (
-                              <span className="text-[11px] text-green-700 font-medium flex items-center space-x-1">
+                              <span className="text-xs text-green-700 font-medium flex items-center space-x-1">
                                 <CheckCircle2 className="w-3 h-3" />
                                 <span>Главная</span>
                               </span>
@@ -1299,7 +1299,7 @@ export default function AdminNewProductPage() {
                       alt="Технический рисунок"
                       className="w-16 h-16 object-contain bg-white border border-atelier-border rounded-sm"
                     />
-                    <span className="text-[11px] text-brand-950 font-medium">
+                    <span className="text-xs text-brand-950 font-medium">
                       Предпросмотр технического рисунка
                     </span>
                   </div>
@@ -1440,7 +1440,7 @@ export default function AdminNewProductPage() {
                         {selectedSizes.length * selectedHeights.length * selectedFormats.length}
                       </strong>
                     </div>
-                    <span className="text-[11px] text-atelier-muted">
+                    <span className="text-xs text-atelier-muted">
                       ({selectedSizes.length} разм. × {selectedHeights.length} рост. × {selectedFormats.length} форм.)
                     </span>
                   </div>
@@ -1475,11 +1475,11 @@ export default function AdminNewProductPage() {
         <div className="lg:col-span-1 sticky top-6 space-y-4">
           <div className="bg-white border border-atelier-border rounded-sm shadow-sm overflow-hidden">
             <div className="p-3 bg-atelier-surface border-b border-atelier-border flex items-center justify-between">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-atelier-muted flex items-center space-x-1">
+              <span className="text-xs uppercase font-bold tracking-wider text-atelier-muted flex items-center space-x-1">
                 <Eye className="w-3.5 h-3.5 text-brand-700" />
                 <span>Живой предпросмотр на сайте</span>
               </span>
-              <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${isActive ? "bg-emerald-100 text-emerald-800" : "bg-gray-200 text-gray-700"}`}>
+              <span className={`text-xs font-bold uppercase px-1.5 py-0.5 rounded ${isActive ? "bg-emerald-100 text-emerald-800" : "bg-gray-200 text-gray-700"}`}>
                 {isActive ? "Опубликована" : "Черновик"}
               </span>
             </div>
@@ -1496,29 +1496,29 @@ export default function AdminNewProductPage() {
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center text-atelier-muted">
                     <Package className="w-10 h-10 stroke-1 mb-1" />
-                    <span className="text-[11px]">Фото отсутствует</span>
+                    <span className="text-xs">Фото отсутствует</span>
                   </div>
                 )}
 
                 {/* Badges in top-left */}
                 <div className="absolute top-2 left-2 flex flex-col gap-1 items-start">
                   {isNew && (
-                    <span className="bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider rounded-sm shadow-sm">
+                    <span className="bg-blue-600 text-white text-xs font-bold px-2 py-0.5 uppercase tracking-wider rounded-sm shadow-sm">
                       Новинка
                     </span>
                   )}
                   {isBestseller && (
-                    <span className="bg-amber-600 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider rounded-sm shadow-sm">
+                    <span className="bg-amber-600 text-white text-xs font-bold px-2 py-0.5 uppercase tracking-wider rounded-sm shadow-sm">
                       Хит
                     </span>
                   )}
                   {isPopular && (
-                    <span className="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider rounded-sm shadow-sm">
+                    <span className="bg-emerald-600 text-white text-xs font-bold px-2 py-0.5 uppercase tracking-wider rounded-sm shadow-sm">
                       Популярно
                     </span>
                   )}
                   {isDiscountActive && (
-                    <span className="bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider rounded-sm shadow-sm">
+                    <span className="bg-rose-600 text-white text-xs font-bold px-2 py-0.5 uppercase tracking-wider rounded-sm shadow-sm">
                       -{discountPercent}%
                     </span>
                   )}
@@ -1537,7 +1537,7 @@ export default function AdminNewProductPage() {
               </div>
 
               <div>
-                <span className="text-[10px] uppercase tracking-wider text-atelier-muted font-medium">
+                <span className="text-xs uppercase tracking-wider text-atelier-muted font-medium">
                   {categories.find((c) => c.id === categoryId)?.title || "Категория"}
                 </span>
                 <h3 className="font-serif font-bold text-base text-brand-950 leading-tight">
@@ -1551,7 +1551,7 @@ export default function AdminNewProductPage() {
               {/* Price section in preview */}
               <div className="pt-2 border-t border-atelier-border flex items-baseline justify-between">
                 <div>
-                  <span className="text-[10px] uppercase text-atelier-muted block">Цена за размер:</span>
+                  <span className="text-xs uppercase text-atelier-muted block">Цена за размер:</span>
                   <div className="flex items-baseline space-x-2">
                     {isDiscountActive ? (
                       <>
@@ -1572,7 +1572,7 @@ export default function AdminNewProductPage() {
 
                 {hasBundleOption && (
                   <div className="text-right">
-                    <span className="text-[10px] uppercase text-atelier-muted block">Комплект ALL:</span>
+                    <span className="text-xs uppercase text-atelier-muted block">Комплект ALL:</span>
                     <span className="font-serif text-sm font-bold text-brand-800 bg-brand-50 px-2 py-0.5 rounded-sm border border-brand-200">
                       {bundlePrice || "0"} KGS
                     </span>
@@ -1583,14 +1583,14 @@ export default function AdminNewProductPage() {
               {/* Sizes preview */}
               {generateVariants && selectedSizes.length > 0 && (
                 <div className="pt-2 border-t border-atelier-border">
-                  <span className="text-[10px] text-atelier-muted uppercase block mb-1">
+                  <span className="text-xs text-atelier-muted uppercase block mb-1">
                     Размеры в наличии ({selectedSizes.length}):
                   </span>
                   <div className="flex flex-wrap gap-1">
                     {selectedSizes.map((s) => (
                       <span
                         key={s}
-                        className="text-[10px] font-mono px-1.5 py-0.5 bg-atelier-surface border border-atelier-border rounded-sm"
+                        className="text-xs font-mono px-1.5 py-0.5 bg-atelier-surface border border-atelier-border rounded-sm"
                       >
                         {s}
                       </span>

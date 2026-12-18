@@ -262,7 +262,7 @@ export default function AdminCategoriesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-atelier-border pb-6">
         <div>
-          <span className="text-[10px] uppercase tracking-[0.25em] text-brand-700 font-semibold">
+          <span className="text-xs uppercase tracking-[0.25em] text-brand-700 font-semibold">
             Структура каталога
           </span>
           <h1 className="font-serif text-3xl font-bold text-brand-950 mt-1">
@@ -341,7 +341,7 @@ export default function AdminCategoriesPage() {
             </div>
           ) : (
             <table className="w-full text-left text-xs">
-              <thead className="bg-atelier-surface text-atelier-muted uppercase tracking-wider text-[10px] border-b border-atelier-border">
+              <thead className="bg-atelier-surface text-atelier-muted uppercase tracking-wider text-xs border-b border-atelier-border">
                 <tr>
                   <th className="py-3 px-4 w-2/5">Категория / Подкатегория</th>
                   <th className="py-3 px-3">Slug (URL)</th>
@@ -368,12 +368,12 @@ export default function AdminCategoriesPage() {
                             <div>
                               <div className="font-semibold text-brand-950 flex items-center space-x-2">
                                 <span>{root.title || root.name}</span>
-                                <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-xs bg-brand-50 text-brand-800 border border-brand-200">
+                                <span className="text-xs uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-xs bg-brand-50 text-brand-800 border border-brand-200">
                                   Основная
                                 </span>
                               </div>
                               {root.description && (
-                                <p className="text-[11px] text-atelier-muted truncate max-w-sm">
+                                <p className="text-xs text-atelier-muted truncate max-w-sm">
                                   {root.description}
                                 </p>
                               )}
@@ -381,16 +381,16 @@ export default function AdminCategoriesPage() {
                           </div>
                         </td>
 
-                        <td className="py-3 px-3 font-mono text-[11px] text-atelier-charcoal">
+                        <td className="py-3 px-3 font-mono text-xs text-atelier-charcoal">
                           /{root.slug}
                         </td>
 
-                        <td className="py-3 px-3 text-center font-mono text-[11px] text-atelier-muted">
+                        <td className="py-3 px-3 text-center font-mono text-xs text-atelier-muted">
                           {root.displayOrder ?? 0}
                         </td>
 
                         <td className="py-3 px-3 text-center">
-                          <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-gray-100 text-gray-700">
+                          <span className="inline-block px-2 py-0.5 rounded-full text-xs font-mono font-semibold bg-gray-100 text-gray-700">
                             {rootProductsCount}
                           </span>
                         </td>
@@ -400,7 +400,7 @@ export default function AdminCategoriesPage() {
                             type="button"
                             onClick={() => handleToggleActive(root)}
                             title="Нажмите для переключения активности"
-                            className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-semibold transition-all ${
+                            className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-xs font-semibold transition-all ${
                               root.isActive !== false
                                 ? "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
                                 : "bg-gray-100 text-gray-500 border border-gray-200 hover:bg-gray-200"
@@ -427,7 +427,7 @@ export default function AdminCategoriesPage() {
                                 variant="outline"
                                 size="sm"
                                 onClick={() => openCreateModal(root.id)}
-                                className="h-7 px-2 text-[11px] text-brand-800 border-brand-300 hover:bg-brand-50"
+                                className="h-7 px-2 text-xs text-brand-800 border-brand-300 hover:bg-brand-50"
                                 title="Создать подкатегорию внутри этого раздела"
                               >
                                 <PlusCircle className="w-3 h-3 mr-1 text-brand-700" />
@@ -440,7 +440,7 @@ export default function AdminCategoriesPage() {
                                 variant="outline"
                                 size="sm"
                                 onClick={() => openEditModal(root)}
-                                className="h-7 px-2 text-[11px]"
+                                className="h-7 px-2 text-xs"
                               >
                                 <Edit className="w-3 h-3 mr-1" />
                                 Изменить
@@ -452,7 +452,7 @@ export default function AdminCategoriesPage() {
                                 variant="outline"
                                 size="sm"
                                 onClick={() => handleDeleteCategory(root)}
-                                className="h-7 px-2 text-[11px] text-rose-700 hover:text-rose-900 border-rose-200 hover:bg-rose-50"
+                                className="h-7 px-2 text-xs text-rose-700 hover:text-rose-900 border-rose-200 hover:bg-rose-50"
                                 title="Удалить категорию (если пустая)"
                               >
                                 <Trash2 className="w-3 h-3" />
@@ -481,7 +481,7 @@ export default function AdminCategoriesPage() {
                                       {child.title || child.name}
                                     </span>
                                     {child.description && (
-                                      <p className="text-[10px] text-atelier-muted truncate max-w-sm">
+                                      <p className="text-xs text-atelier-muted truncate max-w-sm">
                                         {child.description}
                                       </p>
                                     )}
@@ -489,16 +489,16 @@ export default function AdminCategoriesPage() {
                                 </div>
                               </td>
 
-                              <td className="py-2.5 px-3 font-mono text-[11px] text-atelier-muted">
+                              <td className="py-2.5 px-3 font-mono text-xs text-atelier-muted">
                                 /{child.slug}
                               </td>
 
-                              <td className="py-2.5 px-3 text-center font-mono text-[11px] text-atelier-muted">
+                              <td className="py-2.5 px-3 text-center font-mono text-xs text-atelier-muted">
                                 {child.displayOrder ?? 0}
                               </td>
 
                               <td className="py-2.5 px-3 text-center">
-                                <span className="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-gray-50 text-gray-600 border border-gray-200">
+                                <span className="inline-block px-1.5 py-0.5 rounded-full text-xs font-mono font-medium bg-gray-50 text-gray-600 border border-gray-200">
                                   {childProductsCount}
                                 </span>
                               </td>
@@ -508,7 +508,7 @@ export default function AdminCategoriesPage() {
                                   type="button"
                                   onClick={() => handleToggleActive(child)}
                                   title="Нажмите для переключения активности"
-                                  className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-medium transition-all ${
+                                  className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-xs font-medium transition-all ${
                                     child.isActive !== false
                                       ? "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
                                       : "bg-gray-100 text-gray-500 border border-gray-200 hover:bg-gray-200"
@@ -534,7 +534,7 @@ export default function AdminCategoriesPage() {
                                     variant="outline"
                                     size="sm"
                                     onClick={() => openEditModal(child)}
-                                    className="h-6 px-2 text-[10px]"
+                                    className="h-6 px-2 text-xs"
                                   >
                                     <Edit className="w-3 h-3 mr-1" />
                                     Изменить
@@ -544,7 +544,7 @@ export default function AdminCategoriesPage() {
                                     variant="outline"
                                     size="sm"
                                     onClick={() => handleDeleteCategory(child)}
-                                    className="h-6 px-1.5 text-[10px] text-rose-700 hover:text-rose-900 border-rose-200 hover:bg-rose-50"
+                                    className="h-6 px-1.5 text-xs text-rose-700 hover:text-rose-900 border-rose-200 hover:bg-rose-50"
                                     title="Удалить подкатегорию"
                                   >
                                     <Trash2 className="w-3 h-3" />
@@ -616,7 +616,7 @@ export default function AdminCategoriesPage() {
                       </option>
                     ))}
                 </select>
-                <p className="text-[11px] text-atelier-muted mt-1">
+                <p className="text-xs text-atelier-muted mt-1">
                   {formParentId
                     ? "Категория будет вложена как подкатегория в выбранный раздел"
                     : "Категория будет создана на верхнем уровне каталога"}
@@ -657,7 +657,7 @@ export default function AdminCategoriesPage() {
                   placeholder="platya"
                   className="w-full px-3 py-2 text-xs border border-atelier-border rounded-sm font-mono focus:outline-none focus:border-brand-900"
                 />
-                <p className="text-[11px] text-atelier-muted mt-0.5">
+                <p className="text-xs text-atelier-muted mt-0.5">
                   Используется в URL: /catalog?categorySlug={formSlug || "..."}
                 </p>
               </div>
@@ -676,7 +676,7 @@ export default function AdminCategoriesPage() {
                     onChange={(e) => setFormDisplayOrder(Number(e.target.value) || 0)}
                     className="w-full px-3 py-2 text-xs border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900 font-mono"
                   />
-                  <p className="text-[10px] text-atelier-muted mt-0.5">
+                  <p className="text-xs text-atelier-muted mt-0.5">
                     Меньшее число — выше в списке
                   </p>
                 </div>

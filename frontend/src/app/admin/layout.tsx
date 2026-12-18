@@ -18,6 +18,8 @@ import {
   SlidersHorizontal,
   Sparkles,
   Scissors,
+  BadgeCheck,
+  QrCode,
 } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 
@@ -31,8 +33,10 @@ const ADMIN_NAV_ITEMS = [
   { href: "/admin/sizes", label: "Размеры", icon: Ruler },
   { href: "/admin/dictionaries", label: "Справочники", icon: SlidersHorizontal },
   { href: "/admin/orders", label: "Заказы", icon: ShoppingCart },
+  { href: "/admin/manual-payments", label: "Проверка оплат", icon: BadgeCheck },
+  { href: "/admin/payment-methods", label: "Способы оплаты", icon: QrCode },
   { href: "/admin/users", label: "Пользователи", icon: Users },
-  { href: "/admin/payments", label: "Платежи", icon: CreditCard },
+  { href: "/admin/payments", label: "Журнал эквайринга", icon: CreditCard },
 ];
 
 export default function AdminLayout({
@@ -100,7 +104,7 @@ export default function AdminLayout({
                 <span className="font-serif text-lg tracking-[0.15em] font-bold uppercase text-white">
                   Lekalo Zhiide
                 </span>
-                <span className="text-[10px] tracking-widest uppercase bg-brand-800 text-brand-200 px-2 py-0.5 rounded font-mono">
+                <span className="text-xs tracking-widest uppercase bg-brand-800 text-brand-200 px-2 py-0.5 rounded font-mono">
                   Admin
                 </span>
               </Link>
@@ -113,7 +117,7 @@ export default function AdminLayout({
               </span>
               <Link
                 href="/"
-                className="inline-flex items-center min-h-[44px] px-2.5 space-x-1 text-brand-300 hover:text-white transition-colors uppercase tracking-wider text-[11px]"
+                className="inline-flex items-center min-h-[44px] px-2.5 space-x-1 text-brand-300 hover:text-white transition-colors uppercase tracking-wider text-xs"
               >
                 <ArrowLeft className="w-3.5 h-3.5 mr-1" />
                 <span>На витрину</span>
@@ -137,7 +141,7 @@ export default function AdminLayout({
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`inline-flex items-center min-h-[38px] sm:min-h-0 space-x-1.5 px-2.5 py-1.5 text-[11px] uppercase tracking-wider rounded-sm transition-colors whitespace-nowrap ${
+                    className={`inline-flex items-center min-h-[38px] sm:min-h-0 space-x-1.5 px-2.5 py-1.5 text-xs uppercase tracking-wider rounded-sm transition-colors whitespace-nowrap ${
                       isActive
                         ? "bg-white text-brand-950 font-semibold shadow-sm"
                         : "text-brand-200 hover:text-white hover:bg-brand-800/60"

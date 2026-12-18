@@ -9,6 +9,7 @@ import { useAuth } from "../../../lib/auth-context";
 import { useFavorites } from "../../../lib/favorites-context";
 import { isDeprecatedStorageUrl } from "../../../lib/image-url";
 import { Button } from "../../../components/ui/Button";
+import { GarmentArt, resolveGarmentKind } from "../../../components/ui/GarmentArt";
 import { TrustGuaranteeStrip } from "../../../components/shared/TrustGuaranteeStrip";
 import { DifficultyBadge } from "../../../components/ui/Badge";
 import { ProductCard } from "../../../components/catalog/ProductCard";
@@ -899,19 +900,19 @@ export default function ProductDetailView({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           {/* LEFT: Gallery Column */}
           <div className="lg:col-span-7 space-y-4">
-            <div className="relative aspect-[3/4] max-h-[640px] bg-[#F6F2EC] rounded-xl border border-[#EFEAE3] overflow-hidden flex items-center justify-center group">
+            <div className="relative aspect-[3/4] w-full lg:aspect-[4/5] bg-mat-soft rounded-xl overflow-hidden flex items-center justify-center group">
               {/* Single subtle badge on main image */}
               <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 items-start">
                 {isDiscountActive && discountPercent ? (
-                  <span className="bg-brand-rose text-white text-xs font-medium px-2.5 py-1 rounded-xs shadow-2xs">
+                  <span className="bg-tape text-brand-chocolate text-sm font-semibold px-3 py-1 rounded-sm">
                     -{discountPercent}%
                   </span>
                 ) : product.isNew ? (
-                  <span className="bg-white/95 text-brand-graphite border border-[#EAE5DC] text-xs font-medium px-2.5 py-1 rounded-xs shadow-2xs">
+                  <span className="bg-white text-brand-chocolate text-sm font-semibold px-3 py-1 rounded-sm">
                     Новинка
                   </span>
                 ) : product.isBestseller ? (
-                  <span className="bg-[#F3EFE9] text-brand-chocolate border border-[#E5DFD5] text-xs font-medium px-2.5 py-1 rounded-xs shadow-2xs">
+                  <span className="bg-white text-brand-chocolate text-sm font-semibold px-3 py-1 rounded-sm">
                     Бестселлер
                   </span>
                 ) : null}
@@ -926,14 +927,12 @@ export default function ProductDetailView({
                   className="w-full h-full object-cover object-top cursor-zoom-in transition-transform duration-300 group-hover:scale-[1.02]"
                 />
               ) : (
-                <div className="flex flex-col items-center justify-center text-atelier-muted p-12 text-center">
-                  <Scissors className="w-16 h-16 stroke-[1.2] mb-3 text-atelier-accent" />
-                  <span className="text-xs uppercase tracking-wider font-medium">
-                    {product.title}
-                  </span>
-                  <span className="text-[11px] text-atelier-muted mt-1">
-                    Фотография примерки готовится
-                  </span>
+                <div className="flex flex-col items-center justify-center w-full h-full p-8 text-center text-mat">
+                  <GarmentArt
+                    kind={resolveGarmentKind(product.category?.slug, (product.category as any)?.title, product.title)}
+                    className="h-3/5"
+                  />
+                  <span className="mt-6 text-sm text-brand-taupe">Фото модели обновляется</span>
                 </div>
               )}
 
@@ -1005,7 +1004,7 @@ export default function ProductDetailView({
               {/* Category & Difficulty */}
               <div className="flex items-center space-x-3 mb-2.5 flex-wrap gap-y-1">
                 {product.category && (
-                  <span className="text-xs uppercase tracking-widest text-brand-800 font-semibold">
+                  <span className="text-xs text-brand-800 font-semibold">
                     {(product.category as any)?.title || product.category?.name}
                   </span>
                 )}
@@ -1019,22 +1018,22 @@ export default function ProductDetailView({
               </div>
 
               {/* Title */}
-              <h1 className="font-serif text-2xl sm:text-3xl font-normal text-brand-chocolate leading-tight">
+              <h1 className="text-3xl sm:text-5xl">
                 {product.title}
               </h1>
 
               {/* Price Block */}
               <div className="mt-3 flex flex-col space-y-1.5">
                 <div className="flex items-baseline space-x-3 flex-wrap">
-                  <span className="font-serif text-2xl sm:text-3xl font-medium text-brand-chocolate">
+                  <span className="text-3xl font-bold text-brand-chocolate">
                     {currentDisplayPrice > 0
-                      ? `${currentDisplayPrice.toLocaleString("ru-RU")} KGS`
-                      : "Бесплатно"}
+                      ? `${currentDisplayPrice.toLocaleString("ru-RU")} сом`
+                      : "Цена уточняется"}
                   </span>
 
                   {isDiscountActive && originalDisplayPrice && (
                     <span className="text-base text-atelier-muted line-through font-medium">
-                      {originalDisplayPrice.toLocaleString("ru-RU")} KGS
+                      {originalDisplayPrice.toLocaleString("ru-RU")} сом
                     </span>
                   )}
 
@@ -1050,7 +1049,7 @@ export default function ProductDetailView({
                   <div className="flex items-center space-x-2 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-sm w-fit mt-1">
                     <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
                     <span>
-                      Ваша выгода: {bundleSavings.amount.toLocaleString("ru-RU")} KGS ({bundleSavings.percent}%)
+                      Ваша выгода: {bundleSavings.amount.toLocaleString("ru-RU")} сом ({bundleSavings.percent}%)
                     </span>
                   </div>
                 )}
@@ -1065,7 +1064,7 @@ export default function ProductDetailView({
                   </div>
                 )}
 
-                <span className="text-[11px] text-atelier-muted">
+                <span className="text-xs text-atelier-muted">
                   {purchaseMode === "bundle"
                     ? "Все размеры в выбранном росте и формате PDF (моментальный доступ в кабинете)"
                     : "Электронная выкройка одного размера в формате PDF для печати"}
@@ -1075,22 +1074,22 @@ export default function ProductDetailView({
 
             {/* PURCHASE MODE TOGGLE: Single Size vs ALL Bundle */}
             {hasBundleOption && (
-              <div className="py-4 border-b border-[#EAE4DC]">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-brand-chocolate mb-2">
+              <div className="py-4 border-b border-brand-beige">
+                <label className="block text-xs font-semibold text-brand-chocolate mb-2">
                   Вариант покупки:
                 </label>
-                <div className="grid grid-cols-2 gap-2 p-1 bg-[#FAF8F5] rounded-lg border border-[#EAE4DC]">
+                <div className="grid grid-cols-2 gap-2 p-1 bg-brand-ivory rounded-lg border border-brand-beige">
                   <button
                     onClick={() => setPurchaseMode("single")}
                     className={`py-2.5 px-3 text-xs rounded-md transition-all text-center flex flex-col items-center justify-center ${
                       purchaseMode === "single"
-                        ? "bg-white text-brand-chocolate font-semibold shadow-2xs border border-[#EAE4DC]"
+                        ? "bg-white text-brand-chocolate font-semibold shadow-2xs border border-brand-beige"
                         : "text-brand-graphite/80 hover:text-brand-chocolate"
                     }`}
                   >
                     <span>Один размер</span>
-                    <span className="text-[10px] text-[#8C7E75] font-normal mt-0.5">
-                      от {(product.currentPrice ?? product.basePrice ?? 0).toLocaleString("ru-RU")} KGS
+                    <span className="text-xs text-brand-taupe font-normal mt-0.5">
+                      от {(product.currentPrice ?? product.basePrice ?? 0).toLocaleString("ru-RU")} сом
                     </span>
                   </button>
 
@@ -1104,12 +1103,12 @@ export default function ProductDetailView({
                   >
                     <span className="flex items-center space-x-1">
                       <span>Комплект ALL</span>
-                      <span className="bg-brand-rose/15 text-brand-rose text-[9px] font-bold px-1.5 py-0.5 rounded-full">
+                      <span className="bg-brand-rose/15 text-brand-rose text-xs font-bold px-1.5 py-0.5 rounded-full">
                         Выгодно
                       </span>
                     </span>
-                    <span className="text-[10px] text-[#8C7E75] font-normal mt-0.5">
-                      {product.bundlePrice ? `${Number(product.bundlePrice).toLocaleString("ru-RU")} KGS` : "Все размеры"}
+                    <span className="text-xs text-brand-taupe font-normal mt-0.5">
+                      {product.bundlePrice ? `${Number(product.bundlePrice).toLocaleString("ru-RU")} сом` : "Все размеры"}
                     </span>
                   </button>
                 </div>
@@ -1117,12 +1116,12 @@ export default function ProductDetailView({
             )}
 
             {/* VARIANT CONFIGURATOR */}
-            <div className="py-5 border-b border-[#EAE4DC] space-y-5">
+            <div className="py-5 border-b border-brand-beige space-y-5">
               {/* SIZE SELECTION */}
               {purchaseMode === "single" ? (
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <label className="text-xs font-semibold uppercase tracking-wider text-brand-chocolate">
+                    <label className="text-xs font-semibold text-brand-chocolate">
                       Размер:{" "}
                       <span className="text-brand-rose font-semibold">
                         {selectedSize ? `${selectedSize} RU` : "Выберите"}
@@ -1130,7 +1129,7 @@ export default function ProductDetailView({
                     </label>
                     <button
                       onClick={() => setSizeGuideOpen(true)}
-                      className="text-[11px] text-brand-chocolate hover:text-brand-rose font-medium inline-flex items-center space-x-1 underline"
+                      className="text-xs text-brand-chocolate hover:text-brand-rose font-medium inline-flex items-center space-x-1 underline"
                     >
                       <Ruler className="w-3 h-3" />
                       <span>Таблица размеров</span>
@@ -1144,7 +1143,7 @@ export default function ProductDetailView({
                         className={`h-9 min-w-[44px] px-3.5 text-xs font-medium border rounded-md transition-all ${
                           selectedSize === s.code
                             ? "bg-brand-chocolate text-white border-brand-chocolate shadow-2xs"
-                            : "border-[#DFD8CE] bg-white text-brand-graphite hover:border-brand-chocolate hover:bg-[#FAF8F5]"
+                            : "border-brand-300 bg-white text-brand-graphite hover:border-brand-chocolate hover:bg-brand-ivory"
                         }`}
                       >
                         {s.code}
@@ -1154,12 +1153,12 @@ export default function ProductDetailView({
                 </div>
               ) : (
                 /* BUNDLE INFORMATIVE BANNER */
-                <div className="p-4 bg-[#FAF8F5] border border-brand-rose/40 rounded-lg text-xs text-brand-chocolate space-y-1.5">
+                <div className="p-4 bg-brand-ivory border border-brand-rose/40 rounded-lg text-xs text-brand-chocolate space-y-1.5">
                   <div className="font-semibold flex items-center space-x-1.5 text-brand-chocolate">
                     <Layers className="w-4 h-4 text-brand-rose" />
                     <span>Комплект ALL — все размеры и ростовки</span>
                   </div>
-                  <p className="text-[11px] text-brand-graphite/85 leading-relaxed">
+                  <p className="text-xs text-brand-graphite/85 leading-relaxed">
                     Полный набор выкроек ({product.bundleAvailability?.totalVariantsCount || singleVariants.length || 16} файлов):
                     размеры <strong>{availableSizes.map((s) => s.code).join(", ") || "42–48"}</strong>,
                     все ростовки (<strong>{availableHeights.map((h) => h.code).join(", ") || "164–176"} см</strong>)
@@ -1172,7 +1171,7 @@ export default function ProductDetailView({
               {!isProductLevelFullBundle && (
               <>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-brand-chocolate mb-2">
+                <label className="block text-xs font-semibold text-brand-chocolate mb-2">
                   Ростовая группа:{" "}
                   <span className="text-brand-rose font-semibold">
                     {availableHeights.find((h) => h.code === selectedHeight)?.label || cleanHeightStr(selectedHeight)}
@@ -1186,7 +1185,7 @@ export default function ProductDetailView({
                       className={`h-9 px-4 text-xs font-medium border rounded-md transition-all ${
                         selectedHeight === h.code
                           ? "bg-brand-chocolate text-white border-brand-chocolate shadow-2xs"
-                          : "border-[#DFD8CE] bg-white text-brand-graphite hover:border-brand-chocolate hover:bg-[#FAF8F5]"
+                          : "border-brand-300 bg-white text-brand-graphite hover:border-brand-chocolate hover:bg-brand-ivory"
                       }`}
                     >
                       {h.label}
@@ -1197,7 +1196,7 @@ export default function ProductDetailView({
 
               {/* FORMAT SELECTION */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-brand-chocolate mb-2">
+                <label className="block text-xs font-semibold text-brand-chocolate mb-2">
                   Формат файла PDF:{" "}
                   <span className="text-brand-rose font-semibold">
                     {cleanFormatStr(selectedFormat)}
@@ -1221,24 +1220,24 @@ export default function ProductDetailView({
                         className={`py-2.5 px-3 text-xs border rounded-md text-left transition-all flex flex-col ${
                           selectedFormat === f.code
                             ? "bg-brand-chocolate text-white border-brand-chocolate font-medium shadow-2xs"
-                            : "border-[#DFD8CE] bg-white text-brand-graphite hover:bg-[#FAF8F5] hover:border-brand-chocolate"
+                            : "border-brand-300 bg-white text-brand-graphite hover:bg-brand-ivory hover:border-brand-chocolate"
                         }`}
                       >
                         <div className="flex justify-between items-center w-full">
                           <span className="font-semibold">{f.label}</span>
                           {fmtPrice !== null && (
                             <span
-                              className={`text-[11px] font-mono font-semibold ${
+                              className={`text-sm font-semibold ${
                                 selectedFormat === f.code ? "text-white" : "text-brand-chocolate"
                               }`}
                             >
-                              {fmtPrice} KGS
+                              {fmtPrice} сом
                             </span>
                           )}
                         </div>
                         <span
-                          className={`text-[10px] mt-0.5 ${
-                            selectedFormat === f.code ? "text-white/80" : "text-[#8C7E75]"
+                          className={`text-xs mt-0.5 ${
+                            selectedFormat === f.code ? "text-white/80" : "text-brand-taupe"
                           }`}
                         >
                           {f.code === "A4"
@@ -1261,7 +1260,7 @@ export default function ProductDetailView({
                     <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="font-semibold text-amber-950">Выкройка пока готовится</p>
-                      <p className="text-amber-800 text-[11px] mt-0.5 leading-relaxed">
+                      <p className="text-amber-800 text-xs mt-0.5 leading-relaxed">
                         {isProductLevelFullBundle
                           ? product.bundleAvailability?.message ||
                             "Комплект ALL готовится конструктором (требуется готовность всех вариантов)."
@@ -1298,8 +1297,8 @@ export default function ProductDetailView({
                       <ShoppingBag className="w-5 h-5 mr-2" />
                       <span>
                         {isProductLevelFullBundle
-                          ? `Добавить комплект ALL • ${currentDisplayPrice.toLocaleString("ru-RU")} KGS`
-                          : `Добавить в корзину • ${currentDisplayPrice.toLocaleString("ru-RU")} KGS`}
+                          ? `Добавить комплект ALL, ${currentDisplayPrice.toLocaleString("ru-RU")} сом`
+                          : `Добавить в корзину, ${currentDisplayPrice.toLocaleString("ru-RU")} сом`}
                       </span>
                     </>
                   )}
@@ -1315,7 +1314,7 @@ export default function ProductDetailView({
                   className={`w-full py-2.5 px-4 rounded-md border text-xs font-medium flex items-center justify-center gap-2 transition-all ${
                     isFavorite(product.id)
                       ? "bg-rose-50/70 border-brand-rose/50 text-brand-chocolate"
-                      : "bg-white border-[#DFD8CE] text-[#5C4F47] hover:border-brand-chocolate hover:text-brand-chocolate"
+                      : "bg-white border-brand-300 text-brand-500 hover:border-brand-chocolate hover:text-brand-chocolate"
                   }`}
                 >
                   <Heart
@@ -1389,7 +1388,7 @@ export default function ProductDetailView({
                   >
                     Технический рисунок
                     {technicalDrawingsList.length > 1 && (
-                      <span className="ml-1.5 px-1.5 py-0.5 text-[10px] bg-neutral-100 text-neutral-600 rounded-full font-normal">
+                      <span className="ml-1.5 px-1.5 py-0.5 text-xs bg-neutral-100 text-neutral-600 rounded-full font-normal">
                         {technicalDrawingsList.length}
                       </span>
                     )}
@@ -1401,13 +1400,13 @@ export default function ProductDetailView({
                     onClick={() => setActiveTab("3d")}
                     className={`pb-2.5 font-semibold transition-all whitespace-nowrap border-b-2 flex items-center gap-1.5 ${
                       activeTab === "3d"
-                        ? "border-[#B77D78] text-[#B77D78]"
+                        ? "border-brand-rose text-brand-rose"
                         : "border-transparent text-atelier-muted hover:text-brand-900"
                     }`}
                   >
-                    <Box className="w-3.5 h-3.5 text-[#B77D78]" />
+                    <Box className="w-3.5 h-3.5 text-brand-rose" />
                     <span>3D-просмотр</span>
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 bg-[#B77D78]/10 text-[#B77D78] rounded-full">
+                    <span className="text-xs font-bold px-1.5 py-0.5 bg-brand-rose/10 text-brand-rose rounded-full">
                       3D
                     </span>
                   </button>
@@ -1432,7 +1431,7 @@ export default function ProductDetailView({
                 <div className="text-xs text-atelier-charcoal leading-relaxed space-y-3 animate-in fade-in">
                   <p className="whitespace-pre-line">{product.description}</p>
 
-                  <div className="pt-3 border-t border-atelier-border/50 text-[11px] text-atelier-muted space-y-1">
+                  <div className="pt-3 border-t border-atelier-border/50 text-xs text-atelier-muted space-y-1">
                     <p className="font-semibold text-atelier-charcoal">В комплект входит:</p>
                     <ul className="list-disc pl-4 space-y-0.5">
                       <li>Выкройка в выбранном формате печати (PDF с припусками на швы).</li>
@@ -1493,7 +1492,7 @@ export default function ProductDetailView({
                           className={`px-3 py-1.5 text-xs rounded-lg transition-all ${
                             idx === activeDrawingIndex
                               ? "bg-neutral-900 text-white font-medium shadow-xs"
-                              : "bg-white border border-[#EFECE6] text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50"
+                              : "bg-white border border-brand-beige text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50"
                           }`}
                         >
                           {drawing.title || `Вид ${idx + 1}`}
@@ -1532,7 +1531,7 @@ export default function ProductDetailView({
                       <span>Увеличить чертеж</span>
                     </button>
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-atelier-muted">
+                  <div className="flex items-center justify-between text-xs text-atelier-muted">
                     <p>
                       {currentDrawing.description || "Конструктивный CAD-чертеж изделия: модельные линии, рельефы, вытачки и припуски."}
                     </p>
@@ -1572,7 +1571,7 @@ export default function ProductDetailView({
                       className="w-full h-full"
                     />
                   </div>
-                  <p className="text-[11px] text-atelier-muted">
+                  <p className="text-xs text-atelier-muted">
                     Видеообзор кроя, посадки и динамики изделия на фигуре.
                   </p>
                 </div>
@@ -1632,7 +1631,7 @@ export default function ProductDetailView({
                 <p className="text-xs font-bold text-brand-950 truncate max-w-[140px]">
                   {product.title}
                 </p>
-                <p className="text-[10px] text-atelier-muted truncate">
+                <p className="text-xs text-atelier-muted truncate">
                   {purchaseMode === "bundle"
                     ? "Комплект ALL"
                     : `${selectedSize || "Размер"} • ${cleanFormatStr(selectedFormat)}`}
@@ -1644,11 +1643,11 @@ export default function ProductDetailView({
             <div className="flex items-center space-x-2 flex-shrink-0">
               <div className="text-right">
                 <span className="font-serif font-bold text-base text-brand-950">
-                  {currentDisplayPrice.toLocaleString("ru-RU")} KGS
+                  {currentDisplayPrice.toLocaleString("ru-RU")} сом
                 </span>
                 {isDiscountActive && originalDisplayPrice && (
-                  <span className="block text-[10px] text-atelier-muted line-through -mt-1">
-                    {originalDisplayPrice.toLocaleString("ru-RU")} KGS
+                  <span className="block text-xs text-atelier-muted line-through -mt-1">
+                    {originalDisplayPrice.toLocaleString("ru-RU")} сом
                   </span>
                 )}
               </div>
@@ -1690,7 +1689,7 @@ export default function ProductDetailView({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 min-w-0">
-              <span className="text-xs font-semibold uppercase tracking-wider text-white/90 truncate">
+              <span className="text-xs font-semibold text-white/90 truncate">
                 {currentDrawing.title || "Технический CAD-чертеж"} • {product.title}
               </span>
 
@@ -1774,7 +1773,7 @@ export default function ProductDetailView({
                   aria-label="Переключить отображение CAD-аннотаций"
                   className={`px-2.5 py-1.5 text-xs rounded-lg border transition-all flex items-center gap-1.5 min-h-[36px] ${
                     showCadAnnotations
-                      ? "bg-[#B77D78] text-white border-[#B77D78]"
+                      ? "bg-brand-rose text-white border-brand-rose"
                       : "bg-white/10 text-white/80 border-white/20 hover:bg-white/20"
                   }`}
                   title={showCadAnnotations ? "Скрыть CAD-разметку" : "Показать CAD-разметку"}
@@ -1897,7 +1896,7 @@ export default function ProductDetailView({
 
           {/* Bottom Bar: Instructions & Counter */}
           <footer
-            className="w-full max-w-6xl flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/60 pt-2 border-t border-white/10"
+            className="w-full max-w-6xl flex flex-wrap items-center justify-between gap-2 text-xs text-white/60 pt-2 border-t border-white/10"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-2">
@@ -1931,7 +1930,7 @@ export default function ProductDetailView({
         >
           {/* Top Bar with Counter and Close */}
           <div className="absolute top-4 inset-x-4 flex items-center justify-between text-white z-10">
-            <span className="text-xs font-medium tracking-wider text-white/70">
+            <span className="text-xs font-medium text-white/70">
               {lightboxIndex + 1} / {allImages.length}
             </span>
             <button
@@ -1990,10 +1989,10 @@ export default function ProductDetailView({
           onClick={() => setSizeGuideOpen(false)}
         >
           <div
-            className="bg-white max-w-lg w-full p-6 rounded-xl shadow-2xl border border-[#EAE4DC] max-h-[90vh] overflow-y-auto"
+            className="bg-white max-w-lg w-full p-6 rounded-xl shadow-2xl border border-brand-beige max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#EAE4DC] pb-3">
+            <div className="flex items-center justify-between border-b border-brand-beige pb-3">
               <div className="flex items-center space-x-2">
                 <Ruler className="w-5 h-5 text-brand-rose" />
                 <h3 className="font-serif text-lg font-medium text-brand-chocolate">
@@ -2004,7 +2003,7 @@ export default function ProductDetailView({
                 type="button"
                 aria-label="Закрыть таблицу размеров"
                 onClick={() => setSizeGuideOpen(false)}
-                className="p-2 text-[#8C7E75] hover:text-brand-chocolate rounded-full hover:bg-[#FAF8F5]"
+                className="p-2 text-brand-taupe hover:text-brand-chocolate rounded-full hover:bg-brand-ivory"
               >
                 <X className="w-5 h-5" />
               </button>

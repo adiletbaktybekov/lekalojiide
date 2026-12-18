@@ -86,7 +86,7 @@ export default function AdminPaymentsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-atelier-border pb-6">
         <div>
-          <span className="text-[10px] uppercase tracking-[0.25em] text-brand-700 font-semibold">
+          <span className="text-xs uppercase tracking-[0.25em] text-brand-700 font-semibold">
             Эквайринг и интеграции
           </span>
           <h1 className="font-serif text-3xl font-bold text-brand-950 mt-1">
@@ -154,7 +154,7 @@ export default function AdminPaymentsPage() {
           </select>
         </div>
 
-        <span className="text-atelier-muted text-[11px]">
+        <span className="text-atelier-muted text-xs">
           Всего зарегистрировано событий: <strong>{total}</strong>
         </span>
       </div>
@@ -173,7 +173,7 @@ export default function AdminPaymentsPage() {
             </div>
           ) : (
             <table className="w-full text-left text-xs">
-              <thead className="bg-atelier-surface text-atelier-muted uppercase tracking-wider text-[10px] border-b border-atelier-border">
+              <thead className="bg-atelier-surface text-atelier-muted uppercase tracking-wider text-xs border-b border-atelier-border">
                 <tr>
                   <th className="py-3 px-4">Время</th>
                   <th className="py-3 px-4">Шлюз</th>
@@ -183,7 +183,7 @@ export default function AdminPaymentsPage() {
                   <th className="py-3 px-4 text-right">Payload</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-atelier-border font-mono text-[11px]">
+              <tbody className="divide-y divide-atelier-border font-mono text-xs">
                 {events.map((evt) => (
                   <tr key={evt.id} className="hover:bg-atelier-subtle transition-colors">
                     <td className="py-3 px-4 text-atelier-muted font-sans text-xs">
@@ -273,7 +273,7 @@ export default function AdminPaymentsPage() {
                 <h3 className="font-serif text-lg font-bold text-brand-950">
                   Сырые данные события (Webhook Payload)
                 </h3>
-                <p className="text-[11px] text-atelier-muted font-mono">
+                <p className="text-xs text-atelier-muted font-mono">
                   {selectedEvent.gateway} • ID: {selectedEvent.id}
                 </p>
               </div>

@@ -389,7 +389,7 @@ export default function AdminHomepageManagementPage() {
       )}
 
       {/* Tabs navigation */}
-      <div className="flex border-b border-atelier-border gap-2">
+      <div className="flex border-b border-atelier-border gap-2 overflow-x-auto">
         <button
           onClick={() => setActiveTab("hero")}
           className={`flex items-center space-x-2 px-5 py-3 text-xs font-semibold border-b-2 transition-colors ${
@@ -454,32 +454,32 @@ export default function AdminHomepageManagementPage() {
                       : "Обнаружены проблемы в опубликованной конфигурации Hero Featured"}
                   </h3>
                 </div>
-                <span className="text-[11px] opacity-80">
+                <span className="text-xs opacity-80">
                   Проверка выполняется автоматически без изменения настроек
                 </span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 text-xs">
                 <div className="bg-white/80 rounded px-3 py-2 border border-current/10">
-                  <span className="text-[10px] uppercase tracking-wider opacity-70 block">Товар в БД</span>
+                  <span className="text-xs uppercase tracking-wider opacity-70 block">Товар в БД</span>
                   <strong className={heroValidation.productExists ? "text-emerald-700" : "text-red-700"}>
                     {heroValidation.productExists ? "Существует" : "Не найден (404)"}
                   </strong>
                 </div>
                 <div className="bg-white/80 rounded px-3 py-2 border border-current/10">
-                  <span className="text-[10px] uppercase tracking-wider opacity-70 block">Публикация</span>
+                  <span className="text-xs uppercase tracking-wider opacity-70 block">Публикация</span>
                   <strong className={heroValidation.productIsPublished ? "text-emerald-700" : "text-red-700"}>
                     {heroValidation.productIsPublished ? "Опубликован" : "Не опубликован"}
                   </strong>
                 </div>
                 <div className="bg-white/80 rounded px-3 py-2 border border-current/10">
-                  <span className="text-[10px] uppercase tracking-wider opacity-70 block">URL фото</span>
+                  <span className="text-xs uppercase tracking-wider opacity-70 block">URL фото</span>
                   <strong className={heroValidation.imageSpecified ? "text-emerald-700" : "text-red-700"}>
                     {heroValidation.imageSpecified ? "Указан" : "Отсутствует"}
                   </strong>
                 </div>
                 <div className="bg-white/80 rounded px-3 py-2 border border-current/10">
-                  <span className="text-[10px] uppercase tracking-wider opacity-70 block">Доступность фото</span>
+                  <span className="text-xs uppercase tracking-wider opacity-70 block">Доступность фото</span>
                   <strong className={heroValidation.imageAccessible ? "text-emerald-700" : "text-red-700"}>
                     {heroValidation.imageAccessible
                       ? `Доступно (${heroValidation.imageStatusCode || 200})`
@@ -567,7 +567,7 @@ export default function AdminHomepageManagementPage() {
                     )}
                     <div>
                       <div className="font-semibold text-brand-950">{selectedProduct.title}</div>
-                      <div className="text-[11px] text-atelier-muted">
+                      <div className="text-xs text-atelier-muted">
                         Категория: {selectedProduct.categoryTitle} • Базовая цена: {selectedProduct.basePrice} KGS
                         {selectedProduct.bundlePrice ? ` • Комплект ALL: ${selectedProduct.bundlePrice} KGS` : ""}
                       </div>
@@ -576,7 +576,7 @@ export default function AdminHomepageManagementPage() {
                   <Link
                     href={`/catalog/${selectedProduct.slug}`}
                     target="_blank"
-                    className="text-brand-800 hover:text-brand-950 shrink-0 font-medium text-[11px] flex items-center"
+                    className="text-brand-800 hover:text-brand-950 shrink-0 font-medium text-xs flex items-center"
                   >
                     <span>Смотреть</span>
                     <ExternalLink className="w-3 h-3 ml-1" />
@@ -652,7 +652,7 @@ export default function AdminHomepageManagementPage() {
 
               {selectedProduct && selectedProduct.images.length > 0 && (
                 <div>
-                  <span className="text-[11px] text-atelier-muted block mb-2">
+                  <span className="text-xs text-atelier-muted block mb-2">
                     Выберите из загруженных фотографий выбранной модели:
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -731,7 +731,7 @@ export default function AdminHomepageManagementPage() {
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] text-atelier-muted mb-1">
+                  <label className="block text-xs text-atelier-muted mb-1">
                     Дата начала показа
                   </label>
                   <input
@@ -742,7 +742,7 @@ export default function AdminHomepageManagementPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-atelier-muted mb-1">
+                  <label className="block text-xs text-atelier-muted mb-1">
                     Дата завершения показа
                   </label>
                   <input
@@ -753,7 +753,7 @@ export default function AdminHomepageManagementPage() {
                   />
                 </div>
               </div>
-              <p className="text-[11px] text-atelier-muted">
+              <p className="text-xs text-atelier-muted">
                 Если даты не указаны, блок отображается бессрочно при включенном чекбоксе активности.
               </p>
             </div>
@@ -779,7 +779,7 @@ export default function AdminHomepageManagementPage() {
                 <span>Живой предпросмотр на сайте</span>
               </div>
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
+                className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
                   heroEnabled ? "bg-emerald-100 text-emerald-800" : "bg-gray-100 text-gray-700"
                 }`}
               >
@@ -814,19 +814,19 @@ export default function AdminHomepageManagementPage() {
 
                   {/* Top badges bar */}
                   <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
-                    <div className="flex items-center space-x-1.5 px-2.5 py-1 bg-white/95 backdrop-blur-xs text-brand-950 rounded-sm text-[10px] sm:text-xs font-semibold uppercase tracking-wider shadow-sm truncate">
+                    <div className="flex items-center space-x-1.5 px-2.5 py-1 bg-white/95 backdrop-blur-xs text-brand-950 rounded-sm text-xs sm:text-xs font-semibold uppercase tracking-wider shadow-sm truncate">
                       <Sparkles className="w-3.5 h-3.5 text-brand-800 shrink-0" />
                       <span className="truncate">{heroBadge || "Хит сезона"}</span>
                     </div>
 
-                    <div className="px-2 py-0.5 bg-brand-900/90 text-white rounded-sm text-[10px] font-mono shadow-sm shrink-0 whitespace-nowrap">
+                    <div className="px-2 py-0.5 bg-brand-900/90 text-white rounded-sm text-xs font-mono shadow-sm shrink-0 whitespace-nowrap">
                       A4 + Плоттер
                     </div>
                   </div>
 
                   {/* Bottom overlay info */}
                   <div className="absolute bottom-0 left-0 right-0 p-5 text-white z-10">
-                    <span className="text-[11px] uppercase tracking-widest text-brand-200 font-semibold block mb-1">
+                    <span className="text-xs uppercase tracking-widest text-brand-200 font-semibold block mb-1">
                       {heroSubtitle || "Флагманская выкройка"}
                     </span>
                     <h3 className="font-serif text-xl sm:text-2xl font-bold leading-snug">
@@ -852,7 +852,7 @@ export default function AdminHomepageManagementPage() {
               </div>
 
               {/* Floating benefit tag below card */}
-              <div className="mt-3 flex items-center justify-between text-[11px] text-atelier-muted px-2">
+              <div className="mt-3 flex items-center justify-between text-xs text-atelier-muted px-2">
                 <span>Размеры 40–60 • Европейская градация</span>
                 <span className="font-medium text-brand-900">Припуски 1 см заложены</span>
               </div>
@@ -1115,7 +1115,7 @@ export default function AdminHomepageManagementPage() {
             </div>
 
             <div className="bg-gradient-to-r from-brand-950 via-brand-900 to-brand-950 text-white p-8 rounded-sm text-center space-y-4 shadow-md">
-              <span className="text-[11px] uppercase tracking-widest text-brand-300 font-semibold inline-block">
+              <span className="text-xs uppercase tracking-widest text-brand-300 font-semibold inline-block">
                 {bannerBadge}
               </span>
               <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight">

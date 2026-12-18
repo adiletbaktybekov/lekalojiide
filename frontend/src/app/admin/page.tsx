@@ -50,7 +50,7 @@ export default function AdminDashboardPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-atelier-border pb-6">
         <div>
-          <span className="text-[10px] uppercase tracking-[0.25em] text-brand-700 font-semibold">
+          <span className="text-xs uppercase tracking-[0.25em] text-brand-700 font-semibold">
             Панель управления
           </span>
           <h1 className="font-serif text-3xl font-bold text-brand-950 mt-1">
@@ -115,7 +115,7 @@ export default function AdminDashboardPage() {
               `${(stats?.revenue.totalAmount || 0).toLocaleString("ru-RU")} KGS`
             )}
           </div>
-          <p className="text-[11px] text-atelier-muted">
+          <p className="text-xs text-atelier-muted">
             По подтверждённым заказам
           </p>
         </div>
@@ -137,7 +137,7 @@ export default function AdminDashboardPage() {
               stats?.orders.total || 0
             )}
           </div>
-          <div className="text-[11px] text-atelier-muted flex items-center space-x-2">
+          <div className="text-xs text-atelier-muted flex items-center space-x-2">
             <span className="text-emerald-700 font-medium">
               {stats?.orders.paid || 0} оплачено
             </span>
@@ -165,7 +165,7 @@ export default function AdminDashboardPage() {
               stats?.products.total || 0
             )}
           </div>
-          <div className="text-[11px] text-atelier-muted flex items-center space-x-2">
+          <div className="text-xs text-atelier-muted flex items-center space-x-2">
             <span className="text-emerald-700 font-medium">
               {stats?.products.published || 0} опубликовано
             </span>
@@ -193,7 +193,7 @@ export default function AdminDashboardPage() {
               stats?.users.total || 0
             )}
           </div>
-          <p className="text-[11px] text-atelier-muted">
+          <p className="text-xs text-atelier-muted">
             Зарегистрированных покупателей
           </p>
         </div>
@@ -261,7 +261,7 @@ export default function AdminDashboardPage() {
             </h2>
             <Link
               href="/admin/orders"
-              className="text-[11px] text-brand-700 hover:text-brand-950 font-medium uppercase tracking-wider"
+              className="text-xs text-brand-700 hover:text-brand-950 font-medium uppercase tracking-wider"
             >
               Все заказы →
             </Link>
@@ -278,7 +278,7 @@ export default function AdminDashboardPage() {
               </div>
             ) : (
               <table className="w-full text-left text-xs">
-                <thead className="bg-atelier-surface text-atelier-muted uppercase tracking-wider text-[10px] border-b border-atelier-border">
+                <thead className="bg-atelier-surface text-atelier-muted uppercase tracking-wider text-xs border-b border-atelier-border">
                   <tr>
                     <th className="py-2.5 px-4">№ Заказа</th>
                     <th className="py-2.5 px-4">Покупатель</th>
@@ -339,7 +339,7 @@ export default function AdminDashboardPage() {
             </h2>
             <Link
               href="/admin/users"
-              className="text-[11px] text-brand-700 hover:text-brand-950 font-medium uppercase tracking-wider"
+              className="text-xs text-brand-700 hover:text-brand-950 font-medium uppercase tracking-wider"
             >
               Все пользователи →
             </Link>
@@ -356,7 +356,7 @@ export default function AdminDashboardPage() {
               </div>
             ) : (
               <table className="w-full text-left text-xs">
-                <thead className="bg-atelier-surface text-atelier-muted uppercase tracking-wider text-[10px] border-b border-atelier-border">
+                <thead className="bg-atelier-surface text-atelier-muted uppercase tracking-wider text-xs border-b border-atelier-border">
                   <tr>
                     <th className="py-2.5 px-4">Email</th>
                     <th className="py-2.5 px-4">Имя</th>
@@ -375,7 +375,7 @@ export default function AdminDashboardPage() {
                       </td>
                       <td className="py-3 px-4">
                         <span
-                          className={`text-[10px] font-mono px-2 py-0.5 rounded font-semibold ${
+                          className={`text-xs font-mono px-2 py-0.5 rounded font-semibold ${
                             u.role === "ADMIN"
                               ? "bg-purple-100 text-purple-800"
                               : u.role === "CONTENT_MANAGER"
@@ -388,7 +388,7 @@ export default function AdminDashboardPage() {
                       </td>
                       <td className="py-3 px-4">
                         <span
-                          className={`inline-flex items-center text-[11px] ${
+                          className={`inline-flex items-center text-xs ${
                             u.isActive ? "text-emerald-700 font-medium" : "text-red-600"
                           }`}
                         >

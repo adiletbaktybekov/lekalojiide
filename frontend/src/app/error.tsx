@@ -25,7 +25,7 @@ export default function GlobalError({
         <div className="w-16 h-16 rounded-full bg-rose-50 border border-rose-200/70 flex items-center justify-center mx-auto mb-6 text-brand-rose">
           <AlertTriangle className="w-8 h-8 stroke-[1.5]" />
         </div>
-        <p className="text-xs uppercase tracking-widest text-brand-800 font-semibold mb-2">
+        <p className="text-xs text-brand-800 font-semibold mb-2">
           Временный сбой
         </p>
         <h1 className="text-2xl sm:text-3xl font-serif font-bold text-brand-950 mb-3">

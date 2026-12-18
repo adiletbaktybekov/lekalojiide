@@ -1,5 +1,5 @@
 import { Injectable, Optional, Inject } from "@nestjs/common";
-import { PrismaClient, OrderStatus, PaymentStatus, WebhookStatus, Role, EntitlementStatus } from "@prisma/client";
+import { PrismaClient, OrderStatus, PaymentStatus, WebhookStatus, Role } from "@prisma/client";
 import * as crypto from "node:crypto";
 import { PrismaService } from "../../lib/prisma.service";
 import { prisma as defaultPrisma } from "../../lib/prisma";
@@ -23,6 +23,8 @@ import {
   ServiceUnavailableError,
 } from "../../utils/errors";
 import { IMailService, createMailService } from "../auth/mail.service";
+import { grantPurchaseEntitlements } from "../orders/grant-purchase-entitlements";
+import { isManualTransferGateway } from "../manual-payments/manual-payment.policy";
 
 export interface InitiatePaymentResponse {
   paymentId: string;
@@ -150,6 +152,16 @@ export class PaymentsService {
     const succeededPayment = order.payments.find((p) => p.status === PaymentStatus.SUCCEEDED);
     if (succeededPayment) {
       throw new BadRequestError("ORDER_ALREADY_PAID", "Заказ уже успешно оплачен");
+    }
+
+    const manualPayment = order.payments.find(
+      (p) => isManualTransferGateway(p.paymentGateway) && p.status === PaymentStatus.PENDING
+    );
+    if (manualPayment || order.status === OrderStatus.PENDING_PAYMENT) {
+      throw new BadRequestError(
+        "MANUAL_TRANSFER_IN_PROGRESS",
+        "Заказ ожидает банковский перевод. Интернет-эквайринг для него отключён, чтобы не создать вторую оплату."
+      );
     }
 
     // Если это не повторная попытка (не retry), проверяем свежий PENDING-платеж (< 15 минут)
@@ -459,6 +471,24 @@ export class PaymentsService {
         return { received: true, idempotent: true };
       }
 
+      // 7.4. Старый webhook не может подтвердить заказ, который ждёт ручной перевод.
+      if (
+        isManualTransferGateway(payment.paymentGateway) ||
+        order.status === OrderStatus.PENDING_PAYMENT
+      ) {
+        await tx.paymentWebhookEvent.update({
+          where: { id: webhookEvent.id },
+          data: {
+            status: WebhookStatus.IGNORED,
+            paymentId: payment.id,
+            errorMessage:
+              "MANUAL_TRANSFER_WEBHOOK_BLOCKED: заказ ожидает ручное подтверждение зачисления и не может быть оплачен webhook эквайринга",
+            processedAt: new Date(),
+          },
+        });
+        return { received: true, ignored: true, reason: "MANUAL_TRANSFER" };
+      }
+
       // 7.5. Защита от выдачи прав по отменённому или возвращённому заказу (TASK 49)
       if (
         order.status === OrderStatus.CANCELLED ||
@@ -496,143 +526,7 @@ export class PaymentsService {
           },
         });
 
-        // Атомарная выдача цифровых прав PurchaseEntitlement для каждой позиции заказа
-        let targetUserId = order.userId;
-        if (!targetUserId && order.customerEmail) {
-          const userRecord = await tx.user.findUnique({
-            where: { email: order.customerEmail },
-          });
-          if (userRecord) {
-            targetUserId = userRecord.id;
-          }
-        }
-
-        if (targetUserId && order.items && order.items.length > 0) {
-          for (const item of order.items) {
-            // Ветка A: Полный комплект ALL на уровне товара (без фиктивного ProductVariant) -> выдаём ВСЕ активные варианты (размеры x ростовки x форматы)
-            if (item.isFullBundle && item.productId) {
-              const allProductVariants = await tx.productVariant.findMany({
-                where: {
-                  productId: item.productId,
-                  isActive: true,
-                  size: { code: { not: "ALL" } },
-                },
-              });
-
-              for (const cVar of allProductVariants) {
-                await tx.purchaseEntitlement.upsert({
-                  where: {
-                    user_variant_unique: {
-                      userId: targetUserId,
-                      variantId: cVar.id,
-                    },
-                  },
-                  create: {
-                    userId: targetUserId,
-                    orderItemId: item.id,
-                    variantId: cVar.id,
-                    status: EntitlementStatus.ACTIVE,
-                    downloadCount: 0,
-                  },
-                  update: {
-                    status: EntitlementStatus.ACTIVE,
-                    orderItemId: item.id,
-                    updatedAt: new Date(),
-                  },
-                });
-              }
-              continue;
-            }
-
-            const variant = item.variant;
-            const isBundle = variant?.size?.code === "ALL";
-
-            if (isBundle && variant) {
-              // Комплект ALL: находим все размеры этого товара для выбранного роста и формата
-              const childVariants = await tx.productVariant.findMany({
-                where: {
-                  productId: variant.productId,
-                  heightId: variant.heightId,
-                  formatId: variant.formatId,
-                  isActive: true,
-                  size: { code: { not: "ALL" } },
-                },
-              });
-
-              for (const cVar of childVariants) {
-                await tx.purchaseEntitlement.upsert({
-                  where: {
-                    user_variant_unique: {
-                      userId: targetUserId,
-                      variantId: cVar.id,
-                    },
-                  },
-                  create: {
-                    userId: targetUserId,
-                    orderItemId: item.id,
-                    variantId: cVar.id,
-                    status: EntitlementStatus.ACTIVE,
-                    downloadCount: 0,
-                  },
-                  update: {
-                    status: EntitlementStatus.ACTIVE,
-                    orderItemId: item.id,
-                    updatedAt: new Date(),
-                  },
-                });
-              }
-
-              // Если для самого варианта ALL загружен отдельный производственный PDF
-              const hasAllFile = await tx.digitalFile.findFirst({
-                where: { variantId: variant.id, isActive: true },
-              });
-              if (hasAllFile) {
-                await tx.purchaseEntitlement.upsert({
-                  where: {
-                    user_variant_unique: {
-                      userId: targetUserId,
-                      variantId: variant.id,
-                    },
-                  },
-                  create: {
-                    userId: targetUserId,
-                    orderItemId: item.id,
-                    variantId: variant.id,
-                    status: EntitlementStatus.ACTIVE,
-                    downloadCount: 0,
-                  },
-                  update: {
-                    status: EntitlementStatus.ACTIVE,
-                    orderItemId: item.id,
-                    updatedAt: new Date(),
-                  },
-                });
-              }
-            } else if (item.productVariantId) {
-              // Обычная покупка одного размера
-              await tx.purchaseEntitlement.upsert({
-                where: {
-                  user_variant_unique: {
-                    userId: targetUserId,
-                    variantId: item.productVariantId,
-                  },
-                },
-                create: {
-                  userId: targetUserId,
-                  orderItemId: item.id,
-                  variantId: item.productVariantId,
-                  status: EntitlementStatus.ACTIVE,
-                  downloadCount: 0,
-                },
-                update: {
-                  status: EntitlementStatus.ACTIVE,
-                  orderItemId: item.id,
-                  updatedAt: new Date(),
-                },
-              });
-            }
-          }
-        }
+        await grantPurchaseEntitlements(tx, order);
 
         await tx.paymentWebhookEvent.update({
           where: { id: webhookEvent.id },

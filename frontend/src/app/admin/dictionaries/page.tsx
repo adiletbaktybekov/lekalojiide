@@ -364,7 +364,7 @@ export default function AdminDictionariesPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-atelier-border pb-4">
         <div>
-          <span className="text-[10px] uppercase tracking-[0.25em] text-brand-700 font-semibold">
+          <span className="text-xs uppercase tracking-[0.25em] text-brand-700 font-semibold">
             Конфигурация каталога
           </span>
           <h1 className="font-serif text-2xl font-bold text-brand-950 flex items-center space-x-2">
@@ -451,7 +451,7 @@ export default function AdminDictionariesPage() {
         >
           <Ruler className="w-4 h-4 text-brand-700" />
           <span>Ростовки</span>
-          <span className="ml-1.5 px-1.5 py-0.2 text-[10px] rounded-full bg-brand-100 text-brand-900 font-mono">
+          <span className="ml-1.5 px-1.5 py-0.2 text-xs rounded-full bg-brand-100 text-brand-900 font-mono">
             {heights.length}
           </span>
         </button>
@@ -467,7 +467,7 @@ export default function AdminDictionariesPage() {
         >
           <Printer className="w-4 h-4 text-brand-700" />
           <span>Форматы выкроек</span>
-          <span className="ml-1.5 px-1.5 py-0.2 text-[10px] rounded-full bg-brand-100 text-brand-900 font-mono">
+          <span className="ml-1.5 px-1.5 py-0.2 text-xs rounded-full bg-brand-100 text-brand-900 font-mono">
             {formats.length}
           </span>
         </button>
@@ -491,7 +491,7 @@ export default function AdminDictionariesPage() {
                 <Ruler className="w-4 h-4 text-brand-800" />
                 <span>Реестр ростовок (диапазоны роста)</span>
               </h2>
-              <p className="text-[11px] text-atelier-muted mt-0.5">
+              <p className="text-xs text-atelier-muted mt-0.5">
                 Активные ростовки предлагаются покупателям в фильтрах каталога и при генерации матриц выкроек
               </p>
             </div>
@@ -510,7 +510,7 @@ export default function AdminDictionariesPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-atelier-border bg-atelier-surface text-[10px] font-bold uppercase tracking-wider text-atelier-muted">
+                  <tr className="border-b border-atelier-border bg-atelier-surface text-xs font-bold uppercase tracking-wider text-atelier-muted">
                     <th className="py-3 px-4">Порядок</th>
                     <th className="py-3 px-4">Код ростовки</th>
                     <th className="py-3 px-4">Название</th>
@@ -550,12 +550,12 @@ export default function AdminDictionariesPage() {
                         </td>
                         <td className="py-3 px-4">
                           {isInUse ? (
-                            <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-brand-50 text-brand-900 border border-brand-200">
+                            <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-xs font-mono font-semibold bg-brand-50 text-brand-900 border border-brand-200">
                               <Package className="w-3 h-3 text-brand-700" />
                               <span>{h.variantsCount} вар.</span>
                             </span>
                           ) : (
-                            <span className="text-[10px] text-atelier-muted italic">
+                            <span className="text-xs text-atelier-muted italic">
                               Не используется
                             </span>
                           )}
@@ -565,7 +565,7 @@ export default function AdminDictionariesPage() {
                             type="button"
                             onClick={() => toggleHeightActive(h)}
                             title={h.isActive ? "Нажмите для деактивации" : "Нажмите для активации"}
-                            className={`inline-flex items-center min-h-[44px] sm:min-h-0 space-x-1.5 px-3 py-2 sm:px-2 sm:py-0.5 rounded text-xs sm:text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                            className={`inline-flex items-center min-h-[44px] sm:min-h-0 space-x-1.5 px-3 py-2 sm:px-2 sm:py-0.5 rounded text-xs sm:text-xs font-bold uppercase tracking-wider transition-colors ${
                               h.isActive
                                 ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
                                 : "bg-gray-200 text-gray-700 hover:bg-gray-300"
@@ -630,7 +630,7 @@ export default function AdminDictionariesPage() {
                 <Printer className="w-4 h-4 text-brand-800" />
                 <span>Реестр форматов выкроек</span>
               </h2>
-              <p className="text-[11px] text-atelier-muted mt-0.5">
+              <p className="text-xs text-atelier-muted mt-0.5">
                 Форматы печати (А4, Плоттер 900 мм и др.) для генерации лекал и проверки файлов
               </p>
             </div>
@@ -649,7 +649,7 @@ export default function AdminDictionariesPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-atelier-border bg-atelier-surface text-[10px] font-bold uppercase tracking-wider text-atelier-muted">
+                  <tr className="border-b border-atelier-border bg-atelier-surface text-xs font-bold uppercase tracking-wider text-atelier-muted">
                     <th className="py-3 px-4">Порядок</th>
                     <th className="py-3 px-4">Код формата</th>
                     <th className="py-3 px-4">Название</th>
@@ -694,17 +694,17 @@ export default function AdminDictionariesPage() {
                         <td className="py-3 px-4">
                           {isInUse ? (
                             <div className="flex flex-col space-y-0.5">
-                              <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-brand-50 text-brand-900 border border-brand-200">
+                              <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-xs font-mono font-semibold bg-brand-50 text-brand-900 border border-brand-200">
                                 <span>{f.variantsCount} вар.</span>
                               </span>
                               {f.productsCount ? (
-                                <span className="text-[10px] text-atelier-muted font-mono">
+                                <span className="text-xs text-atelier-muted font-mono">
                                   в {f.productsCount} товарах
                                 </span>
                               ) : null}
                             </div>
                           ) : (
-                            <span className="text-[10px] text-atelier-muted italic">
+                            <span className="text-xs text-atelier-muted italic">
                               Не используется
                             </span>
                           )}
@@ -714,7 +714,7 @@ export default function AdminDictionariesPage() {
                             type="button"
                             onClick={() => toggleFormatActive(f)}
                             title={f.isActive ? "Нажмите для деактивации" : "Нажмите для активации"}
-                            className={`inline-flex items-center min-h-[44px] sm:min-h-0 space-x-1.5 px-3 py-2 sm:px-2 sm:py-0.5 rounded text-xs sm:text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                            className={`inline-flex items-center min-h-[44px] sm:min-h-0 space-x-1.5 px-3 py-2 sm:px-2 sm:py-0.5 rounded text-xs sm:text-xs font-bold uppercase tracking-wider transition-colors ${
                               f.isActive
                                 ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
                                 : "bg-gray-200 text-gray-700 hover:bg-gray-300"
@@ -808,7 +808,7 @@ export default function AdminDictionariesPage() {
                   placeholder="например: 164-170"
                   className="w-full px-3 py-2 border border-atelier-border rounded-sm font-mono uppercase focus:outline-none focus:border-brand-900"
                 />
-                <span className="text-[10px] text-atelier-muted">
+                <span className="text-xs text-atelier-muted">
                   Уникальный идентификатор, используемый в SKU лекал
                 </span>
               </div>
@@ -950,7 +950,7 @@ export default function AdminDictionariesPage() {
                   placeholder="например: PLOTTER_900 или A4"
                   className="w-full px-3 py-2 border border-atelier-border rounded-sm font-mono uppercase focus:outline-none focus:border-brand-900"
                 />
-                <span className="text-[10px] text-atelier-muted">
+                <span className="text-xs text-atelier-muted">
                   Используется в кодах файлов и SKU (например: A4, PLOTTER_900)
                 </span>
               </div>
@@ -1079,7 +1079,7 @@ export default function AdminDictionariesPage() {
                   <Lock className="w-3.5 h-3.5 text-amber-700" />
                   <span>Значение используется в {deleteTarget.variantsCount} вариантах!</span>
                 </div>
-                <p className="text-[11px] text-amber-800">
+                <p className="text-xs text-amber-800">
                   Физическое удаление невозможно для сохранения целостности каталога и заказов. Пожалуйста, используйте переключатель «Деактивировать».
                 </p>
               </div>

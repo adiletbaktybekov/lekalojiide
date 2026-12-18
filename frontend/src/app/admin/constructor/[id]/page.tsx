@@ -1742,7 +1742,7 @@ export default function ConstructorWorkspacePage() {
   if (loading) {
     return (
       <div className="min-h-[80vh] flex flex-col items-center justify-center space-y-4">
-        <div className="w-10 h-10 border-4 border-[#B77D78]/20 border-t-[#B77D78] rounded-full animate-spin" />
+        <div className="w-10 h-10 border-4 border-brand-rose/20 border-t-brand-rose rounded-full animate-spin" />
         <p className="text-xs uppercase tracking-widest text-atelier-muted">
           Загрузка CAD-студии и геометрии лекал...
         </p>
@@ -1784,11 +1784,11 @@ export default function ConstructorWorkspacePage() {
               <h1 className="font-semibold text-sm text-neutral-100 flex items-center gap-2">
                 <span>{project.title}</span>
               </h1>
-              <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-neutral-800 text-neutral-300 border border-neutral-700">
+              <span className="px-1.5 py-0.2 rounded text-xs font-mono bg-neutral-800 text-neutral-300 border border-neutral-700">
                 v{project.version}
               </span>
               <span
-                className={`px-2 py-0.2 rounded text-[10px] font-bold uppercase tracking-wider ${
+                className={`px-2 py-0.2 rounded text-xs font-bold uppercase tracking-wider ${
                   project.status === "APPROVED"
                     ? "bg-emerald-950 text-emerald-300 border border-emerald-800"
                     : "bg-amber-950 text-amber-300 border border-amber-800"
@@ -1797,7 +1797,7 @@ export default function ConstructorWorkspacePage() {
                 {project.status}
               </span>
             </div>
-            <p className="text-[11px] text-neutral-400">
+            <p className="text-xs text-neutral-400">
               Базовый размер: <strong>{project.baseSize}</strong> ({project.baseHeight} см) • Единицы: <strong>миллиметры (мм)</strong>
             </p>
           </div>
@@ -1809,7 +1809,7 @@ export default function ConstructorWorkspacePage() {
             type="button"
             onClick={() => setActiveTab("2d")}
             className={`px-3 py-1.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
-              activeTab === "2d" ? "bg-[#B77D78] text-white shadow-xs" : "text-neutral-400 hover:text-white"
+              activeTab === "2d" ? "bg-brand-rose text-white shadow-xs" : "text-neutral-400 hover:text-white"
             }`}
           >
             <Scissors className="w-3.5 h-3.5" />
@@ -1819,7 +1819,7 @@ export default function ConstructorWorkspacePage() {
             type="button"
             onClick={() => setActiveTab("3d")}
             className={`px-3 py-1.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
-              activeTab === "3d" ? "bg-[#B77D78] text-white shadow-xs" : "text-neutral-400 hover:text-white"
+              activeTab === "3d" ? "bg-brand-rose text-white shadow-xs" : "text-neutral-400 hover:text-white"
             }`}
           >
             <Box className="w-3.5 h-3.5" />
@@ -1829,7 +1829,7 @@ export default function ConstructorWorkspacePage() {
             type="button"
             onClick={() => setActiveTab("seams")}
             className={`px-3 py-1.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
-              activeTab === "seams" ? "bg-[#B77D78] text-white shadow-xs" : "text-neutral-400 hover:text-white"
+              activeTab === "seams" ? "bg-brand-rose text-white shadow-xs" : "text-neutral-400 hover:text-white"
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -1839,7 +1839,7 @@ export default function ConstructorWorkspacePage() {
             type="button"
             onClick={() => setActiveTab("grading")}
             className={`px-3 py-1.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
-              activeTab === "grading" ? "bg-[#B77D78] text-white shadow-xs" : "text-neutral-400 hover:text-white"
+              activeTab === "grading" ? "bg-brand-rose text-white shadow-xs" : "text-neutral-400 hover:text-white"
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
@@ -1849,7 +1849,7 @@ export default function ConstructorWorkspacePage() {
             type="button"
             onClick={() => setActiveTab("techpack")}
             className={`px-3 py-1.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
-              activeTab === "techpack" ? "bg-[#B77D78] text-white shadow-xs" : "text-neutral-400 hover:text-white"
+              activeTab === "techpack" ? "bg-brand-rose text-white shadow-xs" : "text-neutral-400 hover:text-white"
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
@@ -1890,7 +1890,7 @@ export default function ConstructorWorkspacePage() {
             <button
               type="button"
               onClick={() => handleExport("DXF")}
-              className="px-2 py-1 text-[11px] text-neutral-300 hover:text-white hover:bg-neutral-700 rounded transition-colors"
+              className="px-2 py-1 text-xs text-neutral-300 hover:text-white hover:bg-neutral-700 rounded transition-colors"
               title="Экспорт в промышленный DXF-AAMA"
             >
               DXF
@@ -1898,7 +1898,7 @@ export default function ConstructorWorkspacePage() {
             <button
               type="button"
               onClick={() => handleExport("PDF_A4")}
-              className="px-2 py-1 text-[11px] text-neutral-300 hover:text-white hover:bg-neutral-700 rounded transition-colors"
+              className="px-2 py-1 text-xs text-neutral-300 hover:text-white hover:bg-neutral-700 rounded transition-colors"
               title="Экспорт раскладки PDF A4 (100% масштаб)"
             >
               A4
@@ -1906,7 +1906,7 @@ export default function ConstructorWorkspacePage() {
             <button
               type="button"
               onClick={() => handleExport("PLOTTER_900")}
-              className="px-2 py-1 text-[11px] text-neutral-300 hover:text-white hover:bg-neutral-700 rounded transition-colors"
+              className="px-2 py-1 text-xs text-neutral-300 hover:text-white hover:bg-neutral-700 rounded transition-colors"
               title="Экспорт рулона Плоттер 900 мм"
             >
               900
@@ -1914,7 +1914,7 @@ export default function ConstructorWorkspacePage() {
             <button
               type="button"
               onClick={() => handleExport("GLB")}
-              className="px-2 py-1 text-[11px] text-[#B77D78] hover:bg-[#B77D78]/20 rounded transition-colors"
+              className="px-2 py-1 text-xs text-brand-rose hover:bg-brand-rose/20 rounded transition-colors"
               title="Экспорт бинарного glTF 2.0"
             >
               GLB
@@ -1937,7 +1937,7 @@ export default function ConstructorWorkspacePage() {
             onClick={handleRunSimulation}
             disabled={isSimulating}
             isLoading={isSimulating}
-            className="text-xs bg-[#B77D78] hover:bg-[#a36d68] text-white flex items-center gap-1.5"
+            className="text-xs bg-brand-rose hover:bg-[#a36d68] text-white flex items-center gap-1.5"
           >
             <Play className="w-3.5 h-3.5" />
             <span>3D-Сетка (DEMO)</span>
@@ -1993,7 +1993,7 @@ export default function ConstructorWorkspacePage() {
                       activeTool === tool.id
                         ? tool.id === "delete"
                           ? "bg-red-700 text-white"
-                          : "bg-[#B77D78] text-white"
+                          : "bg-brand-rose text-white"
                         : "text-neutral-400"
                     }`}
                     title={tool.label}
@@ -2007,7 +2007,7 @@ export default function ConstructorWorkspacePage() {
                 type="button"
                 onClick={() => setActiveTool("pan")}
                 className={`p-1.5 rounded hover:bg-neutral-800 transition-colors ${
-                  activeTool === "pan" ? "bg-[#B77D78] text-white" : "text-neutral-400"
+                  activeTool === "pan" ? "bg-brand-rose text-white" : "text-neutral-400"
                 }`}
                 title="Панорамирование холста (Alt+Drag)"
               >
@@ -2040,7 +2040,7 @@ export default function ConstructorWorkspacePage() {
               <button
                 type="button"
                 onClick={() => setSnapStepMm((s) => (s === 1 ? 5 : s === 5 ? 0 : 1))}
-                className={`px-1 py-0.5 rounded text-[9px] font-mono border ${
+                className={`px-1 py-0.5 rounded text-xs font-mono border ${
                   snapStepMm > 0
                     ? "border-emerald-700 text-emerald-400 bg-emerald-950/40"
                     : "border-neutral-700 text-neutral-500"
@@ -2106,13 +2106,13 @@ export default function ConstructorWorkspacePage() {
               </svg>
 
               {/* Rulers Overlay + STAGE 21 Multi-Size Bar */}
-              <div className="absolute top-0 left-0 right-0 h-8 bg-[#181818]/95 border-b border-neutral-800 text-[10px] text-neutral-400 font-mono flex items-center justify-between px-3 z-10 gap-2">
+              <div className="absolute top-0 left-0 right-0 h-8 bg-[#181818]/95 border-b border-neutral-800 text-xs text-neutral-400 font-mono flex items-center justify-between px-3 z-10 gap-2">
                 <div className="flex items-center gap-1.5 overflow-x-auto">
                   <button
                     type="button"
                     onClick={() => handleAutoGrade()}
                     disabled={autoGradingLoading}
-                    className="px-2 py-0.5 rounded bg-indigo-700 hover:bg-indigo-600 text-white font-sans text-[11px] font-medium shrink-0"
+                    className="px-2 py-0.5 rounded bg-indigo-700 hover:bg-indigo-600 text-white font-sans text-xs font-medium shrink-0"
                     title="Автоматическая конструктивная градация 40–54 (ГОСТ)"
                   >
                     {autoGradingLoading ? "Градация..." : "Автоградация 40–54"}
@@ -2128,7 +2128,7 @@ export default function ConstructorWorkspacePage() {
                         type="button"
                         disabled={!hasData}
                         onClick={() => toggleVisibleSize(sz)}
-                        className={`px-1.5 py-0.5 rounded text-[10px] border transition-colors flex items-center gap-1 ${
+                        className={`px-1.5 py-0.5 rounded text-xs border transition-colors flex items-center gap-1 ${
                           active
                             ? "bg-neutral-800 border-white text-white"
                             : hasData
@@ -2160,7 +2160,7 @@ export default function ConstructorWorkspacePage() {
                         visibleSizes.length > 0 ? visibleSizes : undefined
                       )
                     }
-                    className="px-2 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-emerald-300 border border-neutral-700 text-[10px]"
+                    className="px-2 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-emerald-300 border border-neutral-700 text-xs"
                     title="Экспорт мультиразмерного PDF A4 (1:1 + квадрат 100×100 мм)"
                   >
                     PDF {visibleSizes.length > 0 ? `(${visibleSizes.length})` : "40–54"}
@@ -2174,7 +2174,7 @@ export default function ConstructorWorkspacePage() {
                         visibleSizes.length > 0 ? visibleSizes : undefined
                       )
                     }
-                    className="px-2 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-sky-300 border border-neutral-700 text-[10px]"
+                    className="px-2 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-sky-300 border border-neutral-700 text-xs"
                     title="Экспорт мультиразмерного ASTM DXF со слоями размеров"
                   >
                     DXF {visibleSizes.length > 0 ? `(${visibleSizes.length})` : "40–54"}
@@ -2600,7 +2600,7 @@ export default function ConstructorWorkspacePage() {
               </svg>
 
               {/* Bottom Canvas Coordinate & Unit Bar */}
-              <div className="absolute bottom-2 left-14 bg-neutral-900/90 border border-neutral-800 rounded px-3 py-1 text-[11px] font-mono text-neutral-400 flex items-center gap-3 flex-wrap">
+              <div className="absolute bottom-2 left-14 bg-neutral-900/90 border border-neutral-800 rounded px-3 py-1 text-xs font-mono text-neutral-400 flex items-center gap-3 flex-wrap">
                 <span>Инструмент: <strong className="text-amber-400 uppercase">{activeTool}</strong></span>
                 <span>•</span>
                 <span>Масштаб: <strong>{Math.round(zoom * 100)}%</strong></span>
@@ -2623,7 +2623,7 @@ export default function ConstructorWorkspacePage() {
                 <span className="text-xs font-bold text-neutral-200 uppercase tracking-wider">
                   Детали кроя ({project.pieces.length})
                 </span>
-                <span className="text-[10px] text-neutral-400">
+                <span className="text-xs text-neutral-400">
                   {project.category}
                 </span>
               </div>
@@ -2636,7 +2636,7 @@ export default function ConstructorWorkspacePage() {
                     onClick={() => setActivePieceIndex(idx)}
                     className={`p-2.5 rounded-lg border text-xs cursor-pointer flex items-center justify-between transition-colors ${
                       idx === activePieceIndex
-                        ? "bg-[#B77D78]/20 border-[#B77D78] text-white"
+                        ? "bg-brand-rose/20 border-brand-rose text-white"
                         : "bg-neutral-800/60 border-neutral-800 text-neutral-300 hover:bg-neutral-800"
                     }`}
                   >
@@ -2649,7 +2649,7 @@ export default function ConstructorWorkspacePage() {
                         {piece.name}
                       </span>
                     </div>
-                    <span className="text-[10px] text-neutral-400 font-mono">
+                    <span className="text-xs text-neutral-400 font-mono">
                       x{piece.quantity} {piece.isSymmetric ? "(симм)" : ""}
                     </span>
                   </div>
@@ -2664,12 +2664,12 @@ export default function ConstructorWorkspacePage() {
                       <h3 className="font-semibold text-neutral-100 flex items-center gap-1.5">
                         <span>{activePiece.name}</span>
                         {dirtyPieceIds[activePiece.id] && (
-                          <span className="px-1.5 py-0.5 text-[9px] font-mono bg-amber-900/70 text-amber-300 border border-amber-700 rounded">
+                          <span className="px-1.5 py-0.5 text-xs font-mono bg-amber-900/70 text-amber-300 border border-amber-700 rounded">
                             ИЗМЕНЕНО
                           </span>
                         )}
                       </h3>
-                      <p className="text-[11px] text-neutral-400">
+                      <p className="text-xs text-neutral-400">
                         Категория: {activePiece.pieceCategory}
                       </p>
                     </div>
@@ -2712,7 +2712,7 @@ export default function ConstructorWorkspacePage() {
                   </div>
 
                   {/* Metric Readouts */}
-                  <div className="grid grid-cols-2 gap-2 bg-neutral-900 p-2.5 rounded-lg border border-neutral-800 text-[11px]">
+                  <div className="grid grid-cols-2 gap-2 bg-neutral-900 p-2.5 rounded-lg border border-neutral-800 text-xs">
                     <div>
                       <span className="text-neutral-500">Площадь:</span>
                       <p className="font-mono text-neutral-200 font-semibold">
@@ -2742,7 +2742,7 @@ export default function ConstructorWorkspacePage() {
 
                   {/* Seam Allowance Controls (Tool 7: Allowance) */}
                   <div className="p-2.5 bg-neutral-900 rounded-lg border border-neutral-800 space-y-2">
-                    <div className="flex items-center justify-between text-[11px]">
+                    <div className="flex items-center justify-between text-xs">
                       <span className="text-neutral-300 font-semibold">Припуск на шов (мм):</span>
                       <span className="font-mono text-amber-400 font-bold">
                         {activePiece.geometryJson?.seamAllowanceMm ?? 10} мм
@@ -2759,7 +2759,7 @@ export default function ConstructorWorkspacePage() {
                               return g;
                             })
                           }
-                          className={`flex-1 py-1 text-[10px] font-mono rounded border ${
+                          className={`flex-1 py-1 text-xs font-mono rounded border ${
                             (activePiece.geometryJson?.seamAllowanceMm ?? 10) === val
                               ? "bg-amber-600 border-amber-500 text-white"
                               : "bg-neutral-800 border-neutral-700 text-neutral-300 hover:bg-neutral-700"
@@ -2775,7 +2775,7 @@ export default function ConstructorWorkspacePage() {
                   {selection.kind === "point" && activePiece.geometryJson?.points?.[selection.index] && (
                     <div className="p-2.5 bg-neutral-900 rounded-lg border border-amber-700/60 space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-semibold text-amber-300">
+                        <span className="text-xs font-semibold text-amber-300">
                           Точка #{selection.index + 1} (
                           {activePiece.geometryJson.points[selection.index].type || "CORNER"})
                         </span>
@@ -2788,7 +2788,7 @@ export default function ConstructorWorkspacePage() {
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                      <div className="grid grid-cols-2 gap-2 text-[11px]">
+                      <div className="grid grid-cols-2 gap-2 text-xs">
                         <div>
                           <label className="text-neutral-500 block">X (мм)</label>
                           <input
@@ -2832,7 +2832,7 @@ export default function ConstructorWorkspacePage() {
                             return g;
                           })
                         }
-                        className="w-full py-1 text-[11px] bg-neutral-800 hover:bg-neutral-700 text-cyan-300 border border-neutral-700 rounded"
+                        className="w-full py-1 text-xs bg-neutral-800 hover:bg-neutral-700 text-cyan-300 border border-neutral-700 rounded"
                       >
                         Переключить Угол / Кривая Безье (SMOOTH)
                       </button>
@@ -2840,7 +2840,7 @@ export default function ConstructorWorkspacePage() {
                   )}
 
                   {selection.kind === "grainline" && activePiece.geometryJson?.grainline && (
-                    <div className="p-2.5 bg-neutral-900 rounded-lg border border-emerald-700/60 space-y-2 text-[11px]">
+                    <div className="p-2.5 bg-neutral-900 rounded-lg border border-emerald-700/60 space-y-2 text-xs">
                       <div className="flex items-center justify-between">
                         <span className="font-semibold text-emerald-300">Долевая нить (Grainline)</span>
                         <button
@@ -2878,7 +2878,7 @@ export default function ConstructorWorkspacePage() {
 
                   {/* Measurement Readout */}
                   {measureResult && (
-                    <div className="p-2.5 bg-amber-950/30 border border-amber-700/60 rounded-lg text-[11px] font-mono space-y-1">
+                    <div className="p-2.5 bg-amber-950/30 border border-amber-700/60 rounded-lg text-xs font-mono space-y-1">
                       <div className="flex justify-between text-amber-300 font-bold">
                         <span>Измерение:</span>
                         <span>
@@ -2897,7 +2897,7 @@ export default function ConstructorWorkspacePage() {
                   <div className="space-y-1.5">
                     <span className="font-semibold text-neutral-300">Геометрическая валидация:</span>
                     {activeValidation && (
-                      <div className="space-y-1 text-[11px]">
+                      <div className="space-y-1 text-xs">
                         <div
                           className={`flex items-center gap-1.5 ${
                             activeValidation.isClosed ? "text-emerald-400" : "text-red-400"
@@ -2943,11 +2943,11 @@ export default function ConstructorWorkspacePage() {
                   {/* Operation History (Undo Stack) */}
                   {undoStack.length > 0 && (
                     <div className="border-t border-neutral-800 pt-2.5 space-y-1.5">
-                      <span className="text-[11px] font-semibold text-neutral-300 flex items-center gap-1.5">
+                      <span className="text-xs font-semibold text-neutral-300 flex items-center gap-1.5">
                         <History className="w-3.5 h-3.5 text-amber-400" />
                         <span>История операций ({undoStack.length}):</span>
                       </span>
-                      <div className="max-h-24 overflow-y-auto space-y-1 text-[10px] font-mono">
+                      <div className="max-h-24 overflow-y-auto space-y-1 text-xs font-mono">
                         {[...undoStack].reverse().slice(0, 6).map((op) => (
                           <div
                             key={op.id}
@@ -2965,14 +2965,14 @@ export default function ConstructorWorkspacePage() {
                   {Array.isArray((activePiece.geometryJson as any)?.revisionHistory) &&
                     (activePiece.geometryJson as any).revisionHistory.length > 0 && (
                       <div className="border-t border-neutral-800 pt-2.5 space-y-1.5">
-                        <span className="text-[11px] font-semibold text-neutral-300 flex items-center gap-1.5">
+                        <span className="text-xs font-semibold text-neutral-300 flex items-center gap-1.5">
                           <RotateCcw className="w-3.5 h-3.5 text-sky-400" />
                           <span>
                             Сохранённые ревизии (
                             {(activePiece.geometryJson as any).revisionHistory.length}):
                           </span>
                         </span>
-                        <div className="max-h-28 overflow-y-auto space-y-1 text-[10px]">
+                        <div className="max-h-28 overflow-y-auto space-y-1 text-xs">
                           {[...(activePiece.geometryJson as any).revisionHistory]
                             .reverse()
                             .slice(0, 5)
@@ -3039,8 +3039,8 @@ export default function ConstructorWorkspacePage() {
                   <button
                     type="button"
                     onClick={() => setViewportAngle("front")}
-                    className={`px-2 py-0.5 rounded text-[11px] ${
-                      viewportAngle === "front" ? "bg-[#B77D78] text-white" : "text-neutral-400"
+                    className={`px-2 py-0.5 rounded text-xs ${
+                      viewportAngle === "front" ? "bg-brand-rose text-white" : "text-neutral-400"
                     }`}
                   >
                     Спереди
@@ -3048,8 +3048,8 @@ export default function ConstructorWorkspacePage() {
                   <button
                     type="button"
                     onClick={() => setViewportAngle("side")}
-                    className={`px-2 py-0.5 rounded text-[11px] ${
-                      viewportAngle === "side" ? "bg-[#B77D78] text-white" : "text-neutral-400"
+                    className={`px-2 py-0.5 rounded text-xs ${
+                      viewportAngle === "side" ? "bg-brand-rose text-white" : "text-neutral-400"
                     }`}
                   >
                     Сбоку
@@ -3057,8 +3057,8 @@ export default function ConstructorWorkspacePage() {
                   <button
                     type="button"
                     onClick={() => setViewportAngle("back")}
-                    className={`px-2 py-0.5 rounded text-[11px] ${
-                      viewportAngle === "back" ? "bg-[#B77D78] text-white" : "text-neutral-400"
+                    className={`px-2 py-0.5 rounded text-xs ${
+                      viewportAngle === "back" ? "bg-brand-rose text-white" : "text-neutral-400"
                     }`}
                   >
                     Сзади
@@ -3072,7 +3072,7 @@ export default function ConstructorWorkspacePage() {
                   <button
                     type="button"
                     onClick={() => setShadingMode("solid")}
-                    className={`px-2 py-0.5 rounded text-[11px] ${
+                    className={`px-2 py-0.5 rounded text-xs ${
                       shadingMode === "solid" ? "bg-neutral-600 text-white" : "text-neutral-400"
                     }`}
                   >
@@ -3081,7 +3081,7 @@ export default function ConstructorWorkspacePage() {
                   <button
                     type="button"
                     onClick={() => setShadingMode("strain")}
-                    className={`px-2 py-0.5 rounded text-[11px] ${
+                    className={`px-2 py-0.5 rounded text-xs ${
                       shadingMode === "strain" ? "bg-emerald-700 text-white" : "text-neutral-400"
                     }`}
                   >
@@ -3094,7 +3094,7 @@ export default function ConstructorWorkspacePage() {
                 size="sm"
                 onClick={handleRunSimulation}
                 disabled={isSimulating}
-                className="text-xs bg-[#B77D78] hover:bg-[#a36d68] text-white"
+                className="text-xs bg-brand-rose hover:bg-[#a36d68] text-white"
               >
                 <Play className="w-3.5 h-3.5 mr-1" />
                 <span>{isSimulating ? "Расчёт XPBD..." : "Запустить 3D-симуляцию (XPBD)"}</span>
@@ -3102,11 +3102,11 @@ export default function ConstructorWorkspacePage() {
             </div>
 
             {/* Honest Physics Status Banner */}
-            <div className="bg-emerald-950/35 border-b border-emerald-900/50 px-5 py-1.5 text-[11px] text-emerald-200 flex items-center justify-between shrink-0">
+            <div className="bg-emerald-950/35 border-b border-emerald-900/50 px-5 py-1.5 text-xs text-emerald-200 flex items-center justify-between shrink-0">
               <span>
                 <strong>XPBD_CLOTH_SOLVER (Real Cloth Physics)</strong>: гравитация, растяжение, сдвиг, изгиб, сшивание швов, коллизии с параметрическим аватаром и самопересечения.
               </span>
-              <span className="text-amber-300/90 text-[10px]">
+              <span className="text-amber-300/90 text-xs">
                 Цифровая 3D-примерка не заменяет физический отшив (PHYSICALLY_VERIFIED).
               </span>
             </div>
@@ -3116,7 +3116,7 @@ export default function ConstructorWorkspacePage() {
               {/* Left Sidebar: Avatar, Fabric Material & Quality Controls */}
               <div className="w-72 bg-[#181818] border-r border-neutral-800 p-4 overflow-y-auto space-y-4 shrink-0 text-xs">
                 <div>
-                  <label className="block text-[11px] uppercase tracking-wider text-neutral-400 mb-1.5 font-semibold">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400 mb-1.5 font-semibold">
                     1. Профиль мерок (3D-аватар)
                   </label>
                   <select
@@ -3135,14 +3135,14 @@ export default function ConstructorWorkspacePage() {
                     type="button"
                     onClick={handleSaveParametricAvatar}
                     disabled={isSavingAvatar}
-                    className="mt-2 w-full py-1.5 px-2.5 rounded bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-[11px] text-neutral-200 transition-colors"
+                    className="mt-2 w-full py-1.5 px-2.5 rounded bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-xs text-neutral-200 transition-colors"
                   >
                     {isSavingAvatar ? "Сохранение..." : "Сохранить профиль 3D-аватара"}
                   </button>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] uppercase tracking-wider text-neutral-400 mb-1.5 font-semibold">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400 mb-1.5 font-semibold">
                     2. Физический материал ткани
                   </label>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -3162,19 +3162,19 @@ export default function ConstructorWorkspacePage() {
                         onClick={() => setSimMaterialCode(m.code)}
                         className={`p-2 rounded border text-left transition-colors ${
                           simMaterialCode === m.code
-                            ? "bg-[#B77D78]/20 border-[#B77D78] text-white"
+                            ? "bg-brand-rose/20 border-brand-rose text-white"
                             : "bg-neutral-900 border-neutral-800 text-neutral-400 hover:border-neutral-600"
                         }`}
                       >
-                        <div className="font-medium text-[11px]">{m.label}</div>
-                        <div className="text-[10px] text-neutral-500">{m.gsm}</div>
+                        <div className="font-medium text-xs">{m.label}</div>
+                        <div className="text-xs text-neutral-500">{m.gsm}</div>
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] uppercase tracking-wider text-neutral-400 mb-1.5 font-semibold">
+                  <label className="block text-xs uppercase tracking-wider text-neutral-400 mb-1.5 font-semibold">
                     3. Качество 3D-сетки
                   </label>
                   <div className="grid grid-cols-3 gap-1 bg-neutral-900 p-1 rounded border border-neutral-800">
@@ -3183,8 +3183,8 @@ export default function ConstructorWorkspacePage() {
                         key={q}
                         type="button"
                         onClick={() => setSimQuality(q)}
-                        className={`py-1 rounded text-[11px] ${
-                          simQuality === q ? "bg-[#B77D78] text-white" : "text-neutral-400 hover:text-white"
+                        className={`py-1 rounded text-xs ${
+                          simQuality === q ? "bg-brand-rose text-white" : "text-neutral-400 hover:text-white"
                         }`}
                       >
                         {q === "LOW" ? "Быстро" : q === "MEDIUM" ? "Баланс" : "Детально"}
@@ -3194,7 +3194,7 @@ export default function ConstructorWorkspacePage() {
                 </div>
 
                 {simResult?.material && (
-                  <div className="p-3 rounded-lg bg-neutral-900/90 border border-neutral-800 space-y-1 text-[11px]">
+                  <div className="p-3 rounded-lg bg-neutral-900/90 border border-neutral-800 space-y-1 text-xs">
                     <div className="font-semibold text-neutral-200 mb-1">
                       Параметры: {simResult.material.nameRu}
                     </div>
@@ -3220,7 +3220,7 @@ export default function ConstructorWorkspacePage() {
                 )}
 
                 {simResult?.meshSummary && (
-                  <div className="p-3 rounded-lg bg-neutral-900/90 border border-neutral-800 space-y-1 text-[11px]">
+                  <div className="p-3 rounded-lg bg-neutral-900/90 border border-neutral-800 space-y-1 text-xs">
                     <div className="font-semibold text-neutral-200 mb-1">Сетка и ограничения XPBD</div>
                     <div className="flex justify-between text-neutral-400">
                       <span>Вершин / Треуг. ткани:</span>
@@ -3245,7 +3245,7 @@ export default function ConstructorWorkspacePage() {
               {/* Center Interactive WebGL 3D Viewport */}
               <div className="flex-1 relative bg-[#141414]">
                 {simStatusMessage && (
-                  <div className="absolute top-3 right-3 bg-neutral-900/95 border border-neutral-700 px-3 py-1.5 rounded-lg text-[11px] font-mono text-emerald-400 z-20 shadow-lg max-w-md">
+                  <div className="absolute top-3 right-3 bg-neutral-900/95 border border-neutral-700 px-3 py-1.5 rounded-lg text-xs font-mono text-emerald-400 z-20 shadow-lg max-w-md">
                     {simStatusMessage}
                   </div>
                 )}
@@ -3260,7 +3260,7 @@ export default function ConstructorWorkspacePage() {
 
                 {/* Strain Heatmap Legend */}
                 {shadingMode === "strain" && simResult && (
-                  <div className="absolute bottom-4 right-4 bg-neutral-900/90 border border-neutral-700 p-3 rounded-lg text-[10px] font-mono space-y-1 z-10">
+                  <div className="absolute bottom-4 right-4 bg-neutral-900/90 border border-neutral-700 p-3 rounded-lg text-xs font-mono space-y-1 z-10">
                     <span className="font-semibold text-neutral-200">Карта натяжения (XPBD Strain %):</span>
                     <div className="flex items-center gap-2">
                       <span className="w-3 h-3 rounded bg-blue-500" />
@@ -3284,12 +3284,12 @@ export default function ConstructorWorkspacePage() {
 
               {/* Right Sidebar: Fit Diagnostics */}
               <div className="w-76 bg-[#181818] border-l border-neutral-800 p-4 overflow-y-auto space-y-4 shrink-0 text-xs">
-                <div className="font-semibold text-neutral-200 uppercase text-[11px] tracking-wider">
+                <div className="font-semibold text-neutral-200 uppercase text-xs tracking-wider">
                   Диагностика посадки (Fit Analysis)
                 </div>
 
                 {!simResult?.diagnostics ? (
-                  <div className="p-3 rounded-lg bg-neutral-900/70 border border-neutral-800 text-neutral-400 text-[11px]">
+                  <div className="p-3 rounded-lg bg-neutral-900/70 border border-neutral-800 text-neutral-400 text-xs">
                     Запустите симуляцию, чтобы получить численные показатели натяжения, провисания, баланса низа и коллизий с аватаром.
                   </div>
                 ) : (
@@ -3297,7 +3297,7 @@ export default function ConstructorWorkspacePage() {
                     <div className="p-3 rounded-lg bg-neutral-900 border border-neutral-800 flex items-center justify-between">
                       <span className="text-neutral-400">Статус посадки:</span>
                       <span
-                        className={`px-2 py-0.5 rounded font-mono text-[11px] font-semibold ${
+                        className={`px-2 py-0.5 rounded font-mono text-xs font-semibold ${
                           simResult.diagnostics.fitStatus === "OPTIMAL"
                             ? "bg-emerald-900/60 text-emerald-300"
                             : simResult.diagnostics.fitStatus === "TIGHT" ||
@@ -3310,39 +3310,39 @@ export default function ConstructorWorkspacePage() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 text-[11px]">
+                    <div className="grid grid-cols-2 gap-2 text-xs">
                       <div className="p-2.5 rounded bg-neutral-900 border border-neutral-800">
-                        <div className="text-neutral-500 text-[10px]">Макс. натяжение</div>
+                        <div className="text-neutral-500 text-xs">Макс. натяжение</div>
                         <div className="font-mono text-sm text-neutral-100">
                           {simResult.diagnostics.maxStrainPercent}%
                         </div>
                       </div>
                       <div className="p-2.5 rounded bg-neutral-900 border border-neutral-800">
-                        <div className="text-neutral-500 text-[10px]">Среднее натяжение</div>
+                        <div className="text-neutral-500 text-xs">Среднее натяжение</div>
                         <div className="font-mono text-sm text-neutral-100">
                           {simResult.diagnostics.avgStrainPercent}%
                         </div>
                       </div>
                       <div className="p-2.5 rounded bg-neutral-900 border border-neutral-800">
-                        <div className="text-neutral-500 text-[10px]">Провисание (drape)</div>
+                        <div className="text-neutral-500 text-xs">Провисание (drape)</div>
                         <div className="font-mono text-sm text-neutral-100">
                           {simResult.diagnostics.saggingMm} мм
                         </div>
                       </div>
                       <div className="p-2.5 rounded bg-neutral-900 border border-neutral-800">
-                        <div className="text-neutral-500 text-[10px]">Баланс перед/спинка</div>
+                        <div className="text-neutral-500 text-xs">Баланс перед/спинка</div>
                         <div className="font-mono text-sm text-neutral-100">
                           {simResult.diagnostics.hemBalanceDiffMm} мм
                         </div>
                       </div>
                       <div className="p-2.5 rounded bg-neutral-900 border border-neutral-800">
-                        <div className="text-neutral-500 text-[10px]">Проникновения</div>
+                        <div className="text-neutral-500 text-xs">Проникновения</div>
                         <div className="font-mono text-sm text-neutral-100">
                           {simResult.diagnostics.penetrationCount} ({simResult.diagnostics.maxPenetrationMm} мм)
                         </div>
                       </div>
                       <div className="p-2.5 rounded bg-neutral-900 border border-neutral-800">
-                        <div className="text-neutral-500 text-[10px]">Зазор швов</div>
+                        <div className="text-neutral-500 text-xs">Зазор швов</div>
                         <div className="font-mono text-sm text-neutral-100">
                           {simResult.diagnostics.seamGapAvgMm} мм
                         </div>
@@ -3350,11 +3350,11 @@ export default function ConstructorWorkspacePage() {
                     </div>
 
                     <div className="space-y-2">
-                      <div className="text-[11px] font-semibold text-neutral-300">Проблемные зоны и выводы</div>
+                      <div className="text-xs font-semibold text-neutral-300">Проблемные зоны и выводы</div>
                       {(simResult.diagnostics.problemZones || []).map((pz: any, idx: number) => (
                         <div
                           key={idx}
-                          className={`p-2.5 rounded border text-[11px] ${
+                          className={`p-2.5 rounded border text-xs ${
                             pz.severity === "CRITICAL"
                               ? "bg-red-950/40 border-red-900/70 text-red-200"
                               : pz.severity === "WARNING"
@@ -3362,7 +3362,7 @@ export default function ConstructorWorkspacePage() {
                               : "bg-neutral-900 border-neutral-800 text-neutral-300"
                           }`}
                         >
-                          <div className="flex justify-between font-mono text-[10px] mb-1 opacity-80">
+                          <div className="flex justify-between font-mono text-xs mb-1 opacity-80">
                             <span>{pz.zone}</span>
                             <span>{pz.metric}</span>
                           </div>
@@ -3372,7 +3372,7 @@ export default function ConstructorWorkspacePage() {
                     </div>
 
                     {simResult.avatarSummary && (
-                      <div className="p-2.5 rounded bg-neutral-900/80 border border-neutral-800 text-[10px] text-neutral-400 space-y-0.5">
+                      <div className="p-2.5 rounded bg-neutral-900/80 border border-neutral-800 text-xs text-neutral-400 space-y-0.5">
                         <div className="font-semibold text-neutral-300">{simResult.avatarSummary.name}</div>
                         <div>
                           Рост: {simResult.avatarSummary.measurementsMm.heightMm} мм · Ог:{" "}
@@ -3399,7 +3399,7 @@ export default function ConstructorWorkspacePage() {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="font-serif text-lg font-bold text-neutral-100 flex items-center gap-2">
-                  <Layers className="w-5 h-5 text-[#B77D78]" />
+                  <Layers className="w-5 h-5 text-brand-rose" />
                   <span>Менеджер швейных соединений (Seam Network)</span>
                 </h2>
                 <p className="text-xs text-neutral-400">
@@ -3407,7 +3407,7 @@ export default function ConstructorWorkspacePage() {
                 </p>
               </div>
 
-              <Button size="sm" className="text-xs bg-[#B77D78] hover:bg-[#a36d68] text-white">
+              <Button size="sm" className="text-xs bg-brand-rose hover:bg-[#a36d68] text-white">
                 <Plus className="w-4 h-4 mr-1" />
                 <span>Добавить шовное соединение</span>
               </Button>
@@ -3415,7 +3415,7 @@ export default function ConstructorWorkspacePage() {
 
             <div className="border border-neutral-800 rounded-xl overflow-hidden bg-neutral-900">
               <table className="w-full text-left text-xs text-neutral-300">
-                <thead className="bg-neutral-800 text-neutral-400 uppercase text-[10px] tracking-wider">
+                <thead className="bg-neutral-800 text-neutral-400 uppercase text-xs tracking-wider">
                   <tr>
                     <th className="px-4 py-3">Название шва</th>
                     <th className="px-4 py-3">Деталь 1 (Срез А)</th>
@@ -3444,7 +3444,7 @@ export default function ConstructorWorkspacePage() {
                         {seam.mismatchMm.toFixed(1)} мм
                       </td>
                       <td className="px-4 py-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-950 text-emerald-300 border border-emerald-800">
+                        <span className="px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-emerald-950 text-emerald-300 border border-emerald-800">
                           {seam.status} (Согласовано)
                         </span>
                       </td>
@@ -3462,7 +3462,7 @@ export default function ConstructorWorkspacePage() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-neutral-800 pb-4">
               <div>
                 <h2 className="font-serif text-lg font-bold text-neutral-100 flex items-center gap-2">
-                  <Sliders className="w-5 h-5 text-[#B77D78]" />
+                  <Sliders className="w-5 h-5 text-brand-rose" />
                   <span>Параметрическая градация и валидация размеров</span>
                 </h2>
                 <p className="text-xs text-neutral-400">
@@ -3474,7 +3474,7 @@ export default function ConstructorWorkspacePage() {
                 size="sm"
                 onClick={handleValidateGrading}
                 disabled={isValidatingGrading}
-                className="bg-[#B77D78] hover:bg-[#a56b66] text-white flex items-center gap-2 text-xs"
+                className="bg-brand-rose hover:bg-[#a56b66] text-white flex items-center gap-2 text-xs"
               >
                 <ShieldCheck className="w-4 h-4" />
                 <span>{isValidatingGrading ? "Проверка..." : "Проверить приёмку градации"}</span>
@@ -3488,18 +3488,18 @@ export default function ConstructorWorkspacePage() {
                   <span className="text-xs font-semibold text-neutral-300">Статус производственной готовности:</span>
                   {gradingAudit ? (
                     gradingAudit.isReadyForProduction ? (
-                      <span className="px-2.5 py-1 text-[11px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                      <span className="px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         ГОТОВ К ПРОИЗВОДСТВУ (APPROVED)
                       </span>
                     ) : (
-                      <span className="px-2.5 py-1 text-[11px] font-bold rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-1">
+                      <span className="px-2.5 py-1 text-xs font-bold rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-1">
                         <AlertTriangle className="w-3.5 h-3.5" />
                         BLOCKED BY CONSTRUCTOR
                       </span>
                     )
                   ) : (
-                    <span className="px-2.5 py-1 text-[11px] font-bold rounded-full bg-neutral-800 text-neutral-400 border border-neutral-700">
+                    <span className="px-2.5 py-1 text-xs font-bold rounded-full bg-neutral-800 text-neutral-400 border border-neutral-700">
                       ТРЕБУЕТСЯ ВАЛИДАЦИЯ
                     </span>
                   )}
@@ -3518,12 +3518,12 @@ export default function ConstructorWorkspacePage() {
                     <AlertTriangle className="w-4 h-4 text-rose-400" />
                     <span>Причины блокировки производственного экспорта:</span>
                   </div>
-                  <ul className="list-disc list-inside space-y-0.5 pl-2 text-[11px] text-rose-200/90">
+                  <ul className="list-disc list-inside space-y-0.5 pl-2 text-xs text-rose-200/90">
                     {gradingAudit.blockingReasons.map((reason: string, i: number) => (
                       <li key={i}>{reason}</li>
                     ))}
                   </ul>
-                  <p className="text-[10px] text-rose-400/80 pt-1">
+                  <p className="text-xs text-rose-400/80 pt-1">
                     * Производственный экспорт заблокирован до предоставления сертифицированных приращений конструктором (ГОСТ / ISO).
                   </p>
                 </div>
@@ -3536,7 +3536,7 @@ export default function ConstructorWorkspacePage() {
                     <AlertTriangle className="w-4 h-4 text-amber-400" />
                     <span>Предупреждения конструкторского контроля (не блокируют экспорт):</span>
                   </div>
-                  <ul className="list-disc list-inside space-y-0.5 pl-2 text-[11px] text-amber-200/90">
+                  <ul className="list-disc list-inside space-y-0.5 pl-2 text-xs text-amber-200/90">
                     {gradingAudit.sequenceAudit.warnings.map((w: string, i: number) => (
                       <li key={i}>{w}</li>
                     ))}
@@ -3558,31 +3558,31 @@ export default function ConstructorWorkspacePage() {
               {gradingAudit && (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs pt-1">
                   <div className="p-2.5 rounded-lg bg-neutral-950/60 border border-neutral-800/80">
-                    <span className="text-[10px] text-neutral-400 uppercase tracking-wider block">Правил градации</span>
+                    <span className="text-xs text-neutral-400 uppercase tracking-wider block">Правил градации</span>
                     <span className="font-mono text-sm font-bold text-white">{gradingAudit.rulesCount}</span>
-                    <span className="text-[10px] text-neutral-500 block">
+                    <span className="text-xs text-neutral-500 block">
                       ({gradingAudit.approvedRulesCount} утверждено / {gradingAudit.demoRulesCount} демо)
                     </span>
                   </div>
 
                   <div className="p-2.5 rounded-lg bg-neutral-950/60 border border-neutral-800/80">
-                    <span className="text-[10px] text-neutral-400 uppercase tracking-wider block">Привязка pointId</span>
+                    <span className="text-xs text-neutral-400 uppercase tracking-wider block">Привязка pointId</span>
                     <span className="font-mono text-sm font-bold text-emerald-400">АКТИВНА</span>
-                    <span className="text-[10px] text-neutral-500 block">Защита от сдвига вершин</span>
+                    <span className="text-xs text-neutral-500 block">Защита от сдвига вершин</span>
                   </div>
 
                   <div className="p-2.5 rounded-lg bg-neutral-950/60 border border-neutral-800/80">
-                    <span className="text-[10px] text-neutral-400 uppercase tracking-wider block">Монотонность площадей</span>
+                    <span className="text-xs text-neutral-400 uppercase tracking-wider block">Монотонность площадей</span>
                     <span className={`font-mono text-sm font-bold ${gradingAudit.sequenceAudit?.isMonotonic ? "text-emerald-400" : "text-rose-400"}`}>
                       {gradingAudit.sequenceAudit?.isMonotonic ? "СОБЛЮДЕНА" : "НАРУШЕНА"}
                     </span>
-                    <span className="text-[10px] text-neutral-500 block">Строгий рост 42 &lt; 44 &lt; 46 &lt; 48</span>
+                    <span className="text-xs text-neutral-500 block">Строгий рост 42 &lt; 44 &lt; 46 &lt; 48</span>
                   </div>
 
                   <div className="p-2.5 rounded-lg bg-neutral-950/60 border border-neutral-800/80">
-                    <span className="text-[10px] text-neutral-400 uppercase tracking-wider block">Целостность SHA-256</span>
+                    <span className="text-xs text-neutral-400 uppercase tracking-wider block">Целостность SHA-256</span>
                     <span className="font-mono text-sm font-bold text-emerald-400">ХЕШИРОВАНО</span>
-                    <span className="text-[10px] text-neutral-500 block">Криптографическая ревизия</span>
+                    <span className="text-xs text-neutral-500 block">Криптографическая ревизия</span>
                   </div>
                 </div>
               )}
@@ -3599,22 +3599,22 @@ export default function ConstructorWorkspacePage() {
                     key={size}
                     className={`p-4 rounded-xl border text-xs space-y-2 ${
                       idx === 1
-                        ? "bg-[#B77D78]/20 border-[#B77D78] text-white"
+                        ? "bg-brand-rose/20 border-brand-rose text-white"
                         : "bg-neutral-900 border-neutral-800 text-neutral-300"
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-bold">{size}</span>
                       {idx === 1 && (
-                        <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-[#B77D78] text-white">
+                        <span className="px-1.5 py-0.5 text-xs font-bold uppercase rounded bg-brand-rose text-white">
                           BASE
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-neutral-300 font-mono">
+                    <p className="text-xs text-neutral-300 font-mono">
                       Смещение груди: {chestShift}
                     </p>
-                    <p className="text-[11px] text-neutral-300 font-mono">
+                    <p className="text-xs text-neutral-300 font-mono">
                       Смещение длины: {lengthShift}
                     </p>
                     <div className="flex gap-2 mt-2">
@@ -3622,7 +3622,7 @@ export default function ConstructorWorkspacePage() {
                         size="sm"
                         variant="outline"
                         onClick={() => handleExport("PDF_A4", { sizeCode, allowDemoExport: true })}
-                        className={`flex-1 text-[11px] font-medium ${
+                        className={`flex-1 text-xs font-medium ${
                           idx === 1
                             ? "bg-white text-stone-900 hover:bg-neutral-200 border-white"
                             : "bg-neutral-800 text-neutral-200 hover:bg-neutral-700 border-neutral-700"
@@ -3633,7 +3633,7 @@ export default function ConstructorWorkspacePage() {
                       <Button
                         size="sm"
                         onClick={() => handleExport("PDF_A4", { sizeCode, isProductionExport: true })}
-                        className="flex-1 text-[11px] font-medium bg-[#B77D78] text-white hover:bg-[#a56b66]"
+                        className="flex-1 text-xs font-medium bg-brand-rose text-white hover:bg-[#a56b66]"
                       >
                         Пром экспорт
                       </Button>
@@ -3660,7 +3660,7 @@ export default function ConstructorWorkspacePage() {
             <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
               <div>
                 <h2 className="font-serif text-xl font-bold text-neutral-100 flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-[#B77D78]" />
+                  <FileText className="w-5 h-5 text-brand-rose" />
                   <span>Технический паспорт изделия (Tech Pack)</span>
                 </h2>
                 <p className="text-xs text-neutral-400">
@@ -3671,7 +3671,7 @@ export default function ConstructorWorkspacePage() {
               <Button
                 size="sm"
                 onClick={() => handleExport("TECH_PACK")}
-                className="text-xs bg-[#B77D78] hover:bg-[#a36d68] text-white"
+                className="text-xs bg-brand-rose hover:bg-[#a36d68] text-white"
               >
                 <Download className="w-3.5 h-3.5 mr-1.5" />
                 <span>Скачать Tech Pack (JSON)</span>
@@ -3684,7 +3684,7 @@ export default function ConstructorWorkspacePage() {
                 <AlertTriangle className="w-4 h-4 text-amber-400" />
                 <span>Контрольный калибровочный квадрат 100 x 100 мм (True Scale 1:1)</span>
               </div>
-              <p className="text-[11px] text-amber-300/90 leading-relaxed">
+              <p className="text-xs text-amber-300/90 leading-relaxed">
                 На первой странице каждого файла PDF A4 и непрерывного рулона Plotter 900 размещён квадрат проверки масштаба 100 × 100 мм с осевыми перекрестиями. Перед раскроем ткани <strong>обязательно проверьте стороны квадрата физической линейкой</strong>.
                 При расхождениях отключите масштабирование в настройках печати («Реальный размер / 100%», запретить «Подогнать под размер страницы»).
               </p>
@@ -3699,9 +3699,9 @@ export default function ConstructorWorkspacePage() {
                   <div key={p.id} className="p-3 bg-neutral-800/60 rounded-lg border border-neutral-800 flex justify-between">
                     <div>
                       <p className="font-medium text-white">{p.name}</p>
-                      <p className="text-[11px] text-neutral-400">Материал: {p.materialName || "Основная ткань"}</p>
+                      <p className="text-xs text-neutral-400">Материал: {p.materialName || "Основная ткань"}</p>
                     </div>
-                    <div className="text-right font-mono text-[11px] text-neutral-300">
+                    <div className="text-right font-mono text-xs text-neutral-300">
                       <p>Кол-во: x{p.quantity}</p>
                       <p>{(p.areaMm2 / 100).toFixed(0)} см²</p>
                     </div>
@@ -3717,12 +3717,12 @@ export default function ConstructorWorkspacePage() {
               </h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs text-neutral-300">
-                  <thead className="bg-neutral-800/80 text-neutral-400 uppercase text-[10px] tracking-wider">
+                  <thead className="bg-neutral-800/80 text-neutral-400 uppercase text-xs tracking-wider">
                     <tr>
                       <th className="px-3 py-2">Контрольное измерение</th>
                       <th className="px-3 py-2">Метод замера</th>
                       <th className="px-3 py-2 text-center">42 (XS)</th>
-                      <th className="px-3 py-2 text-center font-bold text-white bg-[#B77D78]/20">44 (S) [Базовый]</th>
+                      <th className="px-3 py-2 text-center font-bold text-white bg-brand-rose/20">44 (S) [Базовый]</th>
                       <th className="px-3 py-2 text-center">46 (M)</th>
                       <th className="px-3 py-2 text-center">48 (L)</th>
                       <th className="px-3 py-2 text-center">Допуск (±)</th>
@@ -3733,7 +3733,7 @@ export default function ConstructorWorkspacePage() {
                       <td className="px-3 py-2.5 font-sans font-medium text-white">Длина изделия по спинке</td>
                       <td className="px-3 py-2.5 font-sans text-neutral-400">От 7-го шейного позвонка вниз</td>
                       <td className="px-3 py-2.5 text-center">112.0 см</td>
-                      <td className="px-3 py-2.5 text-center font-bold text-white bg-[#B77D78]/10">114.0 см</td>
+                      <td className="px-3 py-2.5 text-center font-bold text-white bg-brand-rose/10">114.0 см</td>
                       <td className="px-3 py-2.5 text-center">114.5 см</td>
                       <td className="px-3 py-2.5 text-center">115.0 см</td>
                       <td className="px-3 py-2.5 text-center text-neutral-400">0.5 см</td>
@@ -3742,7 +3742,7 @@ export default function ConstructorWorkspacePage() {
                       <td className="px-3 py-2.5 font-sans font-medium text-white">Ширина на уровне проймы (грудь)</td>
                       <td className="px-3 py-2.5 font-sans text-neutral-400">В полуобхвате под проймами</td>
                       <td className="px-3 py-2.5 text-center">54.0 см</td>
-                      <td className="px-3 py-2.5 text-center font-bold text-white bg-[#B77D78]/10">56.0 см</td>
+                      <td className="px-3 py-2.5 text-center font-bold text-white bg-brand-rose/10">56.0 см</td>
                       <td className="px-3 py-2.5 text-center">58.0 см</td>
                       <td className="px-3 py-2.5 text-center">60.0 см</td>
                       <td className="px-3 py-2.5 text-center text-neutral-400">0.5 см</td>
@@ -3751,7 +3751,7 @@ export default function ConstructorWorkspacePage() {
                       <td className="px-3 py-2.5 font-sans font-medium text-white">Ширина по линии бёдер</td>
                       <td className="px-3 py-2.5 font-sans text-neutral-400">В полуобхвате 20 см ниже талии</td>
                       <td className="px-3 py-2.5 text-center">57.0 см</td>
-                      <td className="px-3 py-2.5 text-center font-bold text-white bg-[#B77D78]/10">59.0 см</td>
+                      <td className="px-3 py-2.5 text-center font-bold text-white bg-brand-rose/10">59.0 см</td>
                       <td className="px-3 py-2.5 text-center">61.0 см</td>
                       <td className="px-3 py-2.5 text-center">63.0 см</td>
                       <td className="px-3 py-2.5 text-center text-neutral-400">0.5 см</td>
@@ -3760,7 +3760,7 @@ export default function ConstructorWorkspacePage() {
                       <td className="px-3 py-2.5 font-sans font-medium text-white">Длина рукава от горловины</td>
                       <td className="px-3 py-2.5 font-sans text-neutral-400">По верхнему шву со спущенным плечом</td>
                       <td className="px-3 py-2.5 text-center">72.0 см</td>
-                      <td className="px-3 py-2.5 text-center font-bold text-white bg-[#B77D78]/10">73.5 см</td>
+                      <td className="px-3 py-2.5 text-center font-bold text-white bg-brand-rose/10">73.5 см</td>
                       <td className="px-3 py-2.5 text-center">74.0 см</td>
                       <td className="px-3 py-2.5 text-center">74.5 см</td>
                       <td className="px-3 py-2.5 text-center text-neutral-400">0.5 см</td>
@@ -3793,11 +3793,11 @@ export default function ConstructorWorkspacePage() {
             <div className="flex items-center justify-between border-b border-neutral-800 pb-4">
               <div>
                 <div className="flex items-center space-x-2">
-                  <span className="text-[11px] uppercase tracking-wider font-semibold text-amber-400 bg-amber-950/60 border border-amber-800/80 px-2 py-0.5 rounded">
+                  <span className="text-xs uppercase tracking-wider font-semibold text-amber-400 bg-amber-950/60 border border-amber-800/80 px-2 py-0.5 rounded">
                     Stage 15.5 • Приёмка лекал & Производственная готовность
                   </span>
                   <span className="text-neutral-500">•</span>
-                  <span className="text-[11px] text-neutral-400 font-mono">
+                  <span className="text-xs text-neutral-400 font-mono">
                     {intakeData?.bom?.totalRequired ?? project.pieces.length} деталей BOM • {intakeData?.matrix?.totalVariants ?? 16} вариантов • True Scale 1:1
                   </span>
                 </div>
@@ -3830,19 +3830,19 @@ export default function ConstructorWorkspacePage() {
                   <ShieldAlert className="w-5 h-5 text-red-400 shrink-0" />
                   <span>ПРОИЗВОДСТВЕННЫЙ ЭКСПОРТ И ПРОДАЖА ЗАБЛОКИРОВАНЫ (BLOCKED BY CONSTRUCTOR)</span>
                 </div>
-                <span className="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-red-900/80 text-red-100 border border-red-700">
+                <span className="px-2.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-red-900/80 text-red-100 border border-red-700">
                   НЕ ГОТОВО К ПРОДАЖЕ
                 </span>
               </div>
-              <p className="text-[12px] text-red-300 leading-relaxed">
+              <p className="text-sm text-red-300 leading-relaxed">
                 Изделие «{project.title}» ({intakeData?.bom?.categoryLabel || project.category}) находится в статусе инженерной подготовки. Выкройка <strong>не допущена к производственному раскрою и продаже</strong> в соответствии с регламентом ГОСТ / ISO.
               </p>
               {intakeData?.blockingReasons && intakeData.blockingReasons.length > 0 && (
                 <div className="bg-red-900/30 border border-red-800/50 rounded-lg p-3 space-y-1.5">
-                  <p className="font-semibold text-red-200 text-[11px] uppercase tracking-wider">
+                  <p className="font-semibold text-red-200 text-xs uppercase tracking-wider">
                     Активные блокирующие причины ({intakeData.blockingReasons.length}):
                   </p>
-                  <ul className="list-disc list-inside space-y-1 text-red-300/90 text-[11px]">
+                  <ul className="list-disc list-inside space-y-1 text-red-300/90 text-xs">
                     {intakeData.blockingReasons.map((reason: string, idx: number) => (
                       <li key={idx}>{reason}</li>
                     ))}
@@ -3854,41 +3854,41 @@ export default function ConstructorWorkspacePage() {
             {/* OVERVIEW STATS */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
               <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
-                <p className="text-neutral-400 text-[11px]">Комплектность BOM</p>
+                <p className="text-neutral-400 text-xs">Комплектность BOM</p>
                 <p className="text-xl font-bold text-amber-400 mt-1">
                   {intakeData?.bom?.presentInCad ?? project.pieces.length} / {intakeData?.bom?.totalRequired ?? project.pieces.length}
                 </p>
-                <p className="text-[10px] text-neutral-500 mt-0.5">
+                <p className="text-xs text-neutral-500 mt-0.5">
                   Готовность: {intakeData?.bom?.completenessPercentage ?? 100}% ({intakeData?.bom?.status ?? "INCOMPLETE"})
                 </p>
               </div>
 
               <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
-                <p className="text-neutral-400 text-[11px]">CAD-исходники</p>
+                <p className="text-neutral-400 text-xs">CAD-исходники</p>
                 <p className="text-xl font-bold text-neutral-100 mt-1">
                   {intakeData?.rawAssets?.length ?? 0} файлов
                 </p>
-                <p className="text-[10px] text-amber-400 mt-0.5">
+                <p className="text-xs text-amber-400 mt-0.5">
                   Ожидаются чистовые DXF/SVG
                 </p>
               </div>
 
               <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
-                <p className="text-neutral-400 text-[11px]">Градация ГОСТ</p>
+                <p className="text-neutral-400 text-xs">Градация ГОСТ</p>
                 <p className="text-xl font-bold text-red-400 mt-1">
                   {intakeData?.gradingTableStatus?.status ?? "NOT_APPROVED"}
                 </p>
-                <p className="text-[10px] text-neutral-500 mt-0.5">
+                <p className="text-xs text-neutral-500 mt-0.5">
                   {intakeData?.gradingTableStatus?.approvedRules ?? 0} утверждено
                 </p>
               </div>
 
               <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
-                <p className="text-neutral-400 text-[11px]">Матрица вариантов</p>
+                <p className="text-neutral-400 text-xs">Матрица вариантов</p>
                 <p className="text-xl font-bold text-red-400 mt-1">
                   0 / {intakeData?.matrix?.totalVariants ?? 16} допущено
                 </p>
-                <p className="text-[10px] text-red-400/80 mt-0.5">
+                <p className="text-xs text-red-400/80 mt-0.5">
                   100% BLOCKED BY CONSTRUCTOR
                 </p>
               </div>
@@ -3929,7 +3929,7 @@ export default function ConstructorWorkspacePage() {
                     Панель владельца: производственный статус и действия до запуска
                   </h3>
                 </div>
-                <span className="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-red-950 text-red-300 border border-red-800">
+                <span className="px-2.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-red-950 text-red-300 border border-red-800">
                   {intakeData?.readinessVerdict ?? "BLOCKED_BY_CONSTRUCTOR"}
                 </span>
               </div>
@@ -3942,12 +3942,12 @@ export default function ConstructorWorkspacePage() {
                       <Archive className="w-3.5 h-3.5 text-amber-400" />
                       Сводка переданных материалов изделия
                     </span>
-                    <span className="text-[10px] font-mono text-neutral-400">
+                    <span className="text-xs font-mono text-neutral-400">
                       ID: {projectId.slice(0, 8)}...
                     </span>
                   </div>
 
-                  <div className="space-y-2 text-[11px]">
+                  <div className="space-y-2 text-xs">
                     <div className="flex items-center justify-between">
                       <span className="text-neutral-400">Полученные документы:</span>
                       <span className="font-mono text-white font-medium">
@@ -3999,12 +3999,12 @@ export default function ConstructorWorkspacePage() {
                       <CheckSquare className="w-3.5 h-3.5 text-amber-400" />
                       Оставшиеся действия владельца (Адилет)
                     </span>
-                    <span className="text-[10px] font-mono text-amber-400 font-bold">
+                    <span className="text-xs font-mono text-amber-400 font-bold">
                       ТРЕБУЕТСЯ ДЕЙСТВИЕ
                     </span>
                   </div>
 
-                  <div className="space-y-1.5 text-[11px] text-neutral-300">
+                  <div className="space-y-1.5 text-xs text-neutral-300">
                     <div className="flex items-start gap-2">
                       <span className="text-amber-400 font-bold shrink-0">1.</span>
                       <span>Загрузить <strong>9 недостающих лекал</strong> (стойка, подборт, листочка, подзор, 5 подкладочных) в DXF/SVG.</span>
@@ -4043,7 +4043,7 @@ export default function ConstructorWorkspacePage() {
                     Приёмка и загрузка оригинальных файлов и документов изделия
                   </h3>
                 </div>
-                <span className="text-[10px] text-neutral-400 font-mono">
+                <span className="text-xs text-neutral-400 font-mono">
                   Неизменяемое хранение • Авторасчёт SHA-256
                 </span>
               </div>
@@ -4104,7 +4104,7 @@ export default function ConstructorWorkspacePage() {
                       className="text-xs text-neutral-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-neutral-800 file:text-neutral-200 hover:file:bg-neutral-700 cursor-pointer"
                     />
                     {selectedFile && (
-                      <span className="text-[11px] text-neutral-400 font-mono">
+                      <span className="text-xs text-neutral-400 font-mono">
                         {selectedFile.size} байт ({Math.round(selectedFile.size / 1024)} КБ)
                       </span>
                     )}
@@ -4112,8 +4112,8 @@ export default function ConstructorWorkspacePage() {
                 </div>
 
                 {fileSha256 && (
-                  <div className="p-3 bg-neutral-950/80 border border-neutral-800 rounded font-mono text-[11px] text-neutral-300 space-y-1">
-                    <div className="text-neutral-400 text-[10px] uppercase tracking-wider">Вычисленная контрольная сумма SHA-256 (64 hex):</div>
+                  <div className="p-3 bg-neutral-950/80 border border-neutral-800 rounded font-mono text-xs text-neutral-300 space-y-1">
+                    <div className="text-neutral-400 text-xs uppercase tracking-wider">Вычисленная контрольная сумма SHA-256 (64 hex):</div>
                     <div className="text-amber-400 break-all select-all">{fileSha256}</div>
                   </div>
                 )}
@@ -4151,7 +4151,7 @@ export default function ConstructorWorkspacePage() {
                     Архив оригинальных зарегистрированных файлов и документов ({intakeData?.rawAssets?.length ?? 0})
                   </h3>
                 </div>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-neutral-800 text-neutral-300">
+                <span className="px-2 py-0.5 rounded text-xs font-mono bg-neutral-800 text-neutral-300">
                   Неизменяемый реестр
                 </span>
               </div>
@@ -4163,7 +4163,7 @@ export default function ConstructorWorkspacePage() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs text-neutral-300">
-                    <thead className="bg-neutral-800/80 text-neutral-400 uppercase text-[10px] tracking-wider">
+                    <thead className="bg-neutral-800/80 text-neutral-400 uppercase text-xs tracking-wider">
                       <tr>
                         <th className="px-3 py-2">Имя файла</th>
                         <th className="px-3 py-2">Тип / Формат</th>
@@ -4176,7 +4176,7 @@ export default function ConstructorWorkspacePage() {
                         <th className="px-3 py-2 text-right">Действия</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-neutral-800 font-mono text-[11px]">
+                    <tbody className="divide-y divide-neutral-800 font-mono text-xs">
                       {intakeData.rawAssets.map((asset: any) => {
                         const isImportable = asset.format?.includes("DXF") || asset.format?.includes("SVG");
                         const meta = asset.metadataJson || {};
@@ -4191,27 +4191,27 @@ export default function ConstructorWorkspacePage() {
                             <tr className="hover:bg-neutral-800/40">
                               <td className="px-3 py-2 font-medium text-white font-sans">
                                 <div>{asset.originalFileName}</div>
-                                {meta.notes && <div className="text-[10px] text-neutral-500">{meta.notes}</div>}
+                                {meta.notes && <div className="text-xs text-neutral-500">{meta.notes}</div>}
                               </td>
                               <td className="px-3 py-2 font-sans">
-                                <span className="px-1.5 py-0.5 rounded text-[10px] bg-neutral-800 text-amber-300 border border-neutral-700">
+                                <span className="px-1.5 py-0.5 rounded text-xs bg-neutral-800 text-amber-300 border border-neutral-700">
                                   {asset.format}
                                 </span>
                               </td>
                               <td className="px-3 py-2 text-center text-neutral-400">
                                 {Number(asset.fileSizeBytes)} Б
                               </td>
-                              <td className="px-3 py-2 text-[10px] text-neutral-400 font-mono select-all">
+                              <td className="px-3 py-2 text-xs text-neutral-400 font-mono select-all">
                                 <div className="text-amber-400/90 font-medium">{asset.checksumSha256?.substring(0, 16)}...{asset.checksumSha256?.substring(48)}</div>
-                                <div className="text-[9px] text-neutral-500">серверный хеш (авторитетный)</div>
+                                <div className="text-xs text-neutral-500">серверный хеш (авторитетный)</div>
                               </td>
-                              <td className="px-3 py-2 text-center text-[10px] font-sans text-neutral-300">
+                              <td className="px-3 py-2 text-center text-xs font-sans text-neutral-300">
                                 <div>{new Date(asset.createdAt).toLocaleDateString("ru-RU")}</div>
                                 <div className="text-neutral-500">{meta.author || "Не указан"}</div>
                               </td>
                               <td className="px-3 py-2 text-center font-sans">
                                 <span
-                                  className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
+                                  className={`px-1.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider ${
                                     importStatus === "IMPORTED"
                                       ? "bg-emerald-950 text-emerald-300 border border-emerald-800"
                                       : importStatus === "REJECTED" || asset.verificationStatus === "REJECTED"
@@ -4225,12 +4225,12 @@ export default function ConstructorWorkspacePage() {
                               <td className="px-3 py-2 text-center font-sans text-neutral-300">
                                 <div>{piecesCount} дет.</div>
                                 {unsupportedCount > 0 && (
-                                  <div className="text-[9px] text-amber-400">{unsupportedCount} не подд.</div>
+                                  <div className="text-xs text-amber-400">{unsupportedCount} не подд.</div>
                                 )}
                               </td>
                               <td className="px-3 py-2 text-center font-sans">
                                 <span
-                                  className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                                  className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                                     geomStatus === "VALID" || geomStatus === "VALID_PDF_VECTOR"
                                       ? "bg-emerald-900/40 text-emerald-300 border border-emerald-800"
                                       : geomStatus === "INVALID" || geomStatus === "INVALID_PDF"
@@ -4247,7 +4247,7 @@ export default function ConstructorWorkspacePage() {
                                     size="sm"
                                     onClick={() => handleImportAsset(asset.id, asset.originalFileName)}
                                     disabled={importingAssetId === asset.id}
-                                    className="text-[10px] py-1 px-2.5 bg-neutral-800 hover:bg-neutral-700 text-amber-300 border border-amber-800/60"
+                                    className="text-xs py-1 px-2.5 bg-neutral-800 hover:bg-neutral-700 text-amber-300 border border-amber-800/60"
                                   >
                                     {importingAssetId === asset.id ? "Импорт..." : "Импорт в САПР"}
                                   </Button>
@@ -4256,7 +4256,7 @@ export default function ConstructorWorkspacePage() {
                             </tr>
                             {blockReason && (
                               <tr className="bg-red-950/20 text-red-300 border-b border-red-900/40">
-                                <td colSpan={9} className="px-3 py-1.5 text-[10px] font-sans">
+                                <td colSpan={9} className="px-3 py-1.5 text-xs font-sans">
                                   <span className="font-bold text-red-400">Причина отказа импорта:</span> {blockReason}
                                 </td>
                               </tr>
@@ -4273,10 +4273,10 @@ export default function ConstructorWorkspacePage() {
             {/* STAGE 15.13.1: SEGREGATED INTAKE & PRODUCTION STATUS DASHBOARD (9 INDICATORS) */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                <span className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
                   Панель производственных показателей и целостности данных (9 параметров)
                 </span>
-                <span className="text-[10px] font-mono text-amber-400">
+                <span className="text-xs font-mono text-amber-400">
                   Комплект: {intakeData?.kitStatus ?? intakeData?.bom?.status ?? "INCOMPLETE_MISSING_PARTS"} • Геометрия: {intakeData?.projectGeometryStatus ?? "PARTIAL_GEOMETRY_VALIDATED"}
                 </span>
               </div>
@@ -4285,13 +4285,13 @@ export default function ConstructorWorkspacePage() {
                 {/* 1. Загруженные детали */}
                 <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 flex items-center justify-between">
                   <div>
-                    <span className="text-[11px] text-neutral-400 uppercase tracking-wider font-semibold">1. Загруженные детали</span>
+                    <span className="text-xs text-neutral-400 uppercase tracking-wider font-semibold">1. Загруженные детали</span>
                     <div className="text-lg font-bold text-amber-400 mt-1">
                       {intakeData?.metrics?.loadedPiecesCount ?? intakeData?.bom?.presentInCad ?? project.pieces.length} из {intakeData?.bom?.totalRequired ?? 13} деталей
                     </div>
-                    <p className="text-[10px] text-neutral-500 mt-0.5">В САПР пальто «Чолпон» (4/13)</p>
+                    <p className="text-xs text-neutral-500 mt-0.5">В САПР пальто «Чолпон» (4/13)</p>
                   </div>
-                  <span className="px-2 py-1 rounded text-[10px] font-mono bg-amber-950 text-amber-300 border border-amber-800 font-bold">
+                  <span className="px-2 py-1 rounded text-xs font-mono bg-amber-950 text-amber-300 border border-amber-800 font-bold">
                     {intakeData?.metrics?.loadedPiecesCount ?? intakeData?.bom?.presentInCad ?? project.pieces.length === intakeData?.bom?.totalRequired ? "100%" : "31%"}
                   </span>
                 </div>
@@ -4299,13 +4299,13 @@ export default function ConstructorWorkspacePage() {
                 {/* 2. Проверенные детали */}
                 <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 flex items-center justify-between">
                   <div>
-                    <span className="text-[11px] text-neutral-400 uppercase tracking-wider font-semibold">2. Проверенные детали</span>
+                    <span className="text-xs text-neutral-400 uppercase tracking-wider font-semibold">2. Проверенные детали</span>
                     <div className="text-lg font-bold text-emerald-400 mt-1">
                       {intakeData?.metrics?.validatedPiecesCount ?? project.pieces.length} деталей (VALID)
                     </div>
-                    <p className="text-[10px] text-neutral-500 mt-0.5">Замкнутый контур, нет самопересечений</p>
+                    <p className="text-xs text-neutral-500 mt-0.5">Замкнутый контур, нет самопересечений</p>
                   </div>
-                  <span className="px-2 py-1 rounded text-[10px] font-mono bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold">
+                  <span className="px-2 py-1 rounded text-xs font-mono bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold">
                     VALID
                   </span>
                 </div>
@@ -4313,13 +4313,13 @@ export default function ConstructorWorkspacePage() {
                 {/* 3. Отсутствующие детали */}
                 <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 flex items-center justify-between">
                   <div>
-                    <span className="text-[11px] text-neutral-400 uppercase tracking-wider font-semibold">3. Отсутствующие детали</span>
+                    <span className="text-xs text-neutral-400 uppercase tracking-wider font-semibold">3. Отсутствующие детали</span>
                     <div className="text-lg font-bold text-red-400 mt-1">
                       {intakeData?.metrics?.missingPiecesCount ?? intakeData?.bom?.missingPiecesCount ?? 9} из {intakeData?.bom?.totalRequired ?? 13} деталей
                     </div>
-                    <p className="text-[10px] text-neutral-500 mt-0.5">Подкладка, подборт, листочка, пояс</p>
+                    <p className="text-xs text-neutral-500 mt-0.5">Подкладка, подборт, листочка, пояс</p>
                   </div>
-                  <span className="px-2 py-1 rounded text-[10px] font-mono bg-red-950 text-red-300 border border-red-800 font-bold">
+                  <span className="px-2 py-1 rounded text-xs font-mono bg-red-950 text-red-300 border border-red-800 font-bold">
                     НЕПОЛНЫЙ BOM
                   </span>
                 </div>
@@ -4327,13 +4327,13 @@ export default function ConstructorWorkspacePage() {
                 {/* 4. Отсутствующие материалы */}
                 <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 flex items-center justify-between">
                   <div>
-                    <span className="text-[11px] text-neutral-400 uppercase tracking-wider font-semibold">4. Отсутствующие материалы</span>
+                    <span className="text-xs text-neutral-400 uppercase tracking-wider font-semibold">4. Отсутствующие материалы</span>
                     <div className="text-lg font-bold text-amber-400 mt-1">
                       {intakeData?.metrics?.missingMaterialsCount ?? intakeData?.bom?.missingMaterialsCount ?? 5} спецификаций
                     </div>
-                    <p className="text-[10px] text-neutral-500 mt-0.5">Подкладочная ткань, карманка, бортовка</p>
+                    <p className="text-xs text-neutral-500 mt-0.5">Подкладочная ткань, карманка, бортовка</p>
                   </div>
-                  <span className="px-2 py-1 rounded text-[10px] font-mono bg-amber-950 text-amber-300 border border-amber-800 font-bold">
+                  <span className="px-2 py-1 rounded text-xs font-mono bg-amber-950 text-amber-300 border border-amber-800 font-bold">
                     МАТЕРИАЛЫ
                   </span>
                 </div>
@@ -4341,13 +4341,13 @@ export default function ConstructorWorkspacePage() {
                 {/* 5. Отсутствующие документы */}
                 <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 flex items-center justify-between">
                   <div>
-                    <span className="text-[11px] text-neutral-400 uppercase tracking-wider font-semibold">5. Недостающие документы</span>
+                    <span className="text-xs text-neutral-400 uppercase tracking-wider font-semibold">5. Недостающие документы</span>
                     <div className="text-lg font-bold text-blue-400 mt-1">
                       {intakeData?.metrics?.missingDocumentsCount ?? intakeData?.intakeChecklist?.missingStepsCount ?? 5} из 6 документов
                     </div>
-                    <p className="text-[10px] text-neutral-500 mt-0.5">Оригинал CAD, эскиз, табель, поверка</p>
+                    <p className="text-xs text-neutral-500 mt-0.5">Оригинал CAD, эскиз, табель, поверка</p>
                   </div>
-                  <span className="px-2 py-1 rounded text-[10px] font-mono bg-blue-950 text-blue-300 border border-blue-800 font-bold">
+                  <span className="px-2 py-1 rounded text-xs font-mono bg-blue-950 text-blue-300 border border-blue-800 font-bold">
                     ПРИЁМКА (6 ЭТАПОВ)
                   </span>
                 </div>
@@ -4355,13 +4355,13 @@ export default function ConstructorWorkspacePage() {
                 {/* 6. Пользовательские измерения */}
                 <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 flex items-center justify-between">
                   <div>
-                    <span className="text-[11px] text-neutral-400 uppercase tracking-wider font-semibold">6. Пользовательские замеры</span>
+                    <span className="text-xs text-neutral-400 uppercase tracking-wider font-semibold">6. Пользовательские замеры</span>
                     <div className="text-lg font-bold text-purple-400 mt-1">
                       {intakeData?.metrics?.userRecordedCalibrationsCount ?? 0} замеров (USER_RECORDED)
                     </div>
-                    <p className="text-[10px] text-neutral-500 mt-0.5">Внесены вручную (нет доказательства печати)</p>
+                    <p className="text-xs text-neutral-500 mt-0.5">Внесены вручную (нет доказательства печати)</p>
                   </div>
-                  <span className="px-2 py-1 rounded text-[10px] font-mono bg-purple-950 text-purple-300 border border-purple-800 font-bold">
+                  <span className="px-2 py-1 rounded text-xs font-mono bg-purple-950 text-purple-300 border border-purple-800 font-bold">
                     БЕЗ ДОКАЗАТЕЛЬСТВ
                   </span>
                 </div>
@@ -4369,13 +4369,13 @@ export default function ConstructorWorkspacePage() {
                 {/* 7. Физически подтверждённые измерения */}
                 <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 flex items-center justify-between">
                   <div>
-                    <span className="text-[11px] text-neutral-400 uppercase tracking-wider font-semibold">7. Физически подтверждено</span>
+                    <span className="text-xs text-neutral-400 uppercase tracking-wider font-semibold">7. Физически подтверждено</span>
                     <div className="text-lg font-bold text-emerald-400 mt-1">
                       {intakeData?.metrics?.physicallyVerifiedCalibrationsCount ?? 0} актов (PHYSICALLY_VERIFIED)
                     </div>
-                    <p className="text-[10px] text-neutral-500 mt-0.5">С фото, SHA-256 и подписью администратора</p>
+                    <p className="text-xs text-neutral-500 mt-0.5">С фото, SHA-256 и подписью администратора</p>
                   </div>
-                  <span className="px-2 py-1 rounded text-[10px] font-mono bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold">
+                  <span className="px-2 py-1 rounded text-xs font-mono bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold">
                     {intakeData?.metrics?.physicallyVerifiedCalibrationsCount > 0 ? "ВЕРИФИЦИРОВАНО" : "ОЖИДАЕТСЯ"}
                   </span>
                 </div>
@@ -4383,13 +4383,13 @@ export default function ConstructorWorkspacePage() {
                 {/* 8. Актуальные ревизии */}
                 <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 flex items-center justify-between">
                   <div>
-                    <span className="text-[11px] text-neutral-400 uppercase tracking-wider font-semibold">8. Актуальные ревизии</span>
+                    <span className="text-xs text-neutral-400 uppercase tracking-wider font-semibold">8. Актуальные ревизии</span>
                     <div className="text-lg font-bold text-emerald-400 mt-1">
                       {intakeData?.metrics?.activeRevisionsCount ?? 0} активных
                     </div>
-                    <p className="text-[10px] text-neutral-500 mt-0.5">Действующие градированные ревизии</p>
+                    <p className="text-xs text-neutral-500 mt-0.5">Действующие градированные ревизии</p>
                   </div>
-                  <span className="px-2 py-1 rounded text-[10px] font-mono bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold">
+                  <span className="px-2 py-1 rounded text-xs font-mono bg-emerald-950 text-emerald-300 border border-emerald-800 font-bold">
                     ACTIVE
                   </span>
                 </div>
@@ -4397,13 +4397,13 @@ export default function ConstructorWorkspacePage() {
                 {/* 9. Устаревшие ревизии */}
                 <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-4 flex items-center justify-between">
                   <div>
-                    <span className="text-[11px] text-neutral-400 uppercase tracking-wider font-semibold">9. Устаревшие ревизии</span>
+                    <span className="text-xs text-neutral-400 uppercase tracking-wider font-semibold">9. Устаревшие ревизии</span>
                     <div className="text-lg font-bold text-neutral-400 mt-1">
                       {intakeData?.metrics?.supersededRevisionsCount ?? 0} архивных
                     </div>
-                    <p className="text-[10px] text-neutral-500 mt-0.5">SUPERSEDED при мутациях геометрии</p>
+                    <p className="text-xs text-neutral-500 mt-0.5">SUPERSEDED при мутациях геометрии</p>
                   </div>
-                  <span className="px-2 py-1 rounded text-[10px] font-mono bg-neutral-800 text-neutral-300 border border-neutral-700 font-bold">
+                  <span className="px-2 py-1 rounded text-xs font-mono bg-neutral-800 text-neutral-300 border border-neutral-700 font-bold">
                     АРХИВ
                   </span>
                 </div>
@@ -4419,7 +4419,7 @@ export default function ConstructorWorkspacePage() {
                     1. Ведомость деталей «{project.title}» (Master Pattern BOM)
                   </h3>
                 </div>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-950 text-amber-300 border border-amber-800">
+                <span className="px-2 py-0.5 rounded text-xs font-mono bg-amber-950 text-amber-300 border border-amber-800">
                   {intakeData?.bom?.presentInCad ?? project.pieces.length} из {intakeData?.bom?.totalRequired ?? project.pieces.length} деталей в наличии
                 </span>
               </div>
@@ -4430,7 +4430,7 @@ export default function ConstructorWorkspacePage() {
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs text-neutral-300">
-                  <thead className="bg-neutral-800/80 text-neutral-400 uppercase text-[10px] tracking-wider">
+                  <thead className="bg-neutral-800/80 text-neutral-400 uppercase text-xs tracking-wider">
                     <tr>
                       <th className="px-2 py-2 w-8">№</th>
                       <th className="px-2 py-2">Название детали</th>
@@ -4445,7 +4445,7 @@ export default function ConstructorWorkspacePage() {
                       <th className="px-2 py-2">Причина блокировки</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-neutral-800 font-mono text-[11px]">
+                  <tbody className="divide-y divide-neutral-800 font-mono text-xs">
                     {(intakeData?.bom?.items || []).map((item: any) => (
                       <tr
                         key={item.index}
@@ -4454,16 +4454,16 @@ export default function ConstructorWorkspacePage() {
                         <td className="px-2 py-2 text-neutral-500 font-sans">{item.index}</td>
                         <td className="px-2 py-2 font-sans font-medium text-white">
                           <div>{item.name}</div>
-                          <div className="text-[10px] text-neutral-500 font-normal">{item.description}</div>
+                          <div className="text-xs text-neutral-500 font-normal">{item.description}</div>
                         </td>
                         <td className="px-2 py-2 text-center">
                           {item.quantity} шт. {item.isSymmetric ? "(парная)" : ""}
                         </td>
                         <td className="px-2 py-2 font-sans">
                           <span
-                            className={`px-1.5 py-0.5 rounded text-[10px] ${
+                            className={`px-1.5 py-0.5 rounded text-xs ${
                               item.materialType === "SHELL"
-                                ? "bg-[#B77D78]/20 text-[#D8A49B]"
+                                ? "bg-brand-rose/20 text-[#D8A49B]"
                                 : "bg-blue-950 text-blue-300 border border-blue-800/60"
                             }`}
                           >
@@ -4472,18 +4472,18 @@ export default function ConstructorWorkspacePage() {
                         </td>
                         <td className="px-2 py-2 text-center font-sans">
                           {item.cadSourceStatus === "PRESENT" ? (
-                            <span className="text-emerald-400 text-[10px] font-bold">✓ В наличии</span>
+                            <span className="text-emerald-400 text-xs font-bold">✓ В наличии</span>
                           ) : (
-                            <span className="text-red-400 text-[10px] font-bold">✗ Отсутствует</span>
+                            <span className="text-red-400 text-xs font-bold">✗ Отсутствует</span>
                           )}
                         </td>
                         <td className="px-2 py-2 text-center font-sans">
                           {item.geometryStatus === "VALID" ? (
-                            <span className="text-emerald-400 text-[10px] font-semibold">VALID</span>
+                            <span className="text-emerald-400 text-xs font-semibold">VALID</span>
                           ) : item.geometryStatus === "MISSING_SOURCE" ? (
-                            <span className="text-neutral-500 text-[10px]">—</span>
+                            <span className="text-neutral-500 text-xs">—</span>
                           ) : (
-                            <span className="text-red-400 text-[10px] font-bold">{item.geometryStatus}</span>
+                            <span className="text-red-400 text-xs font-bold">{item.geometryStatus}</span>
                           )}
                         </td>
                         <td className="px-2 py-2 text-center">
@@ -4494,7 +4494,7 @@ export default function ConstructorWorkspacePage() {
                         </td>
                         <td className="px-2 py-2 text-center font-sans">
                           <span
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                            className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
                               item.gradingStatus === "APPROVED"
                                 ? "bg-emerald-950 text-emerald-300 border border-emerald-800"
                                 : item.gradingStatus === "SUPERSEDED"
@@ -4507,10 +4507,10 @@ export default function ConstructorWorkspacePage() {
                             {item.gradingStatus}
                           </span>
                         </td>
-                        <td className="px-2 py-2 text-center font-mono text-[10px] text-neutral-300">
+                        <td className="px-2 py-2 text-center font-mono text-xs text-neutral-300">
                           {item.currentRevision}
                         </td>
-                        <td className="px-2 py-2 font-sans text-[10px]">
+                        <td className="px-2 py-2 font-sans text-xs">
                           {item.blockingReason ? (
                             <span className="text-red-400 font-medium">{item.blockingReason}</span>
                           ) : (
@@ -4533,7 +4533,7 @@ export default function ConstructorWorkspacePage() {
                     2. Последовательность приёмки лекал от конструктора (6 этапов)
                   </h3>
                 </div>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-blue-950 text-blue-300 border border-blue-800">
+                <span className="px-2 py-0.5 rounded text-xs font-mono bg-blue-950 text-blue-300 border border-blue-800">
                   {intakeData?.intakeChecklist?.completedStepsCount ?? 0} из 6 этапов завершено
                 </span>
               </div>
@@ -4565,7 +4565,7 @@ export default function ConstructorWorkspacePage() {
                         <span>{stepItem.title}</span>
                       </div>
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
+                        className={`px-1.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider ${
                           stepItem.status === "PRESENT"
                             ? "bg-emerald-900/60 text-emerald-200 border border-emerald-700"
                             : "bg-red-900/60 text-red-200 border border-red-700"
@@ -4575,15 +4575,15 @@ export default function ConstructorWorkspacePage() {
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-neutral-400 leading-relaxed">
+                    <p className="text-xs text-neutral-400 leading-relaxed">
                       {stepItem.description}
                     </p>
 
                     {stepItem.document && (
-                      <div className="pt-2 border-t border-neutral-800/60 font-mono text-[10px] text-neutral-400 space-y-0.5">
+                      <div className="pt-2 border-t border-neutral-800/60 font-mono text-xs text-neutral-400 space-y-0.5">
                         <div className="text-white font-medium truncate">{stepItem.document.name}</div>
                         <div>Тип: {stepItem.document.type} • Версия: {stepItem.document.version}</div>
-                        <div className="text-[9px] text-neutral-500 truncate">SHA-256: {stepItem.document.checksumSha256}</div>
+                        <div className="text-xs text-neutral-500 truncate">SHA-256: {stepItem.document.checksumSha256}</div>
                       </div>
                     )}
                   </div>
@@ -4600,14 +4600,14 @@ export default function ConstructorWorkspacePage() {
                     3. Матрица производственных вариантов ({intakeData?.matrix?.totalVariants ?? 16} вариантов)
                   </h3>
                 </div>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-red-950 text-red-300 border border-red-800">
+                <span className="px-2 py-0.5 rounded text-xs font-mono bg-red-950 text-red-300 border border-red-800">
                   {intakeData?.matrix?.blockedCount ?? (intakeData?.matrix?.totalVariants ?? 16)} вариантов заблокировано
                 </span>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs text-neutral-300">
-                  <thead className="bg-neutral-800/80 text-neutral-400 uppercase text-[10px] tracking-wider">
+                  <thead className="bg-neutral-800/80 text-neutral-400 uppercase text-xs tracking-wider">
                     <tr>
                       <th className="px-3 py-2">Артикул / SKU</th>
                       <th className="px-3 py-2 text-center">Размер</th>
@@ -4620,14 +4620,14 @@ export default function ConstructorWorkspacePage() {
                       <th className="px-3 py-2">Статус экспорта</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-neutral-800 font-mono text-[11px]">
+                  <tbody className="divide-y divide-neutral-800 font-mono text-xs">
                     {(intakeData?.matrix?.variants || []).map((v: any) => (
                       <tr key={v.sku} className="hover:bg-neutral-800/40">
                         <td className="px-3 py-2 font-bold text-white">{v.sku}</td>
                         <td className="px-3 py-2 text-center">{v.sizeCode}</td>
                         <td className="px-3 py-2 text-center">{v.heightCode}</td>
                         <td className="px-3 py-2 text-center">
-                          <span className="px-1.5 py-0.5 rounded text-[10px] bg-neutral-800 text-neutral-300">
+                          <span className="px-1.5 py-0.5 rounded text-xs bg-neutral-800 text-neutral-300">
                             {v.formatCode}
                           </span>
                         </td>
@@ -4664,7 +4664,7 @@ export default function ConstructorWorkspacePage() {
                           )}
                         </td>
                         <td className="px-3 py-2 font-sans">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-950 text-red-300 border border-red-800">
+                          <span className="px-2 py-0.5 rounded text-xs font-bold bg-red-950 text-red-300 border border-red-800">
                             BLOCKED BY CONSTRUCTOR
                           </span>
                         </td>
@@ -4822,7 +4822,7 @@ export default function ConstructorWorkspacePage() {
                     onChange={(e) => setCalibForm({ ...calibForm, isApprovedByAdmin: e.target.checked })}
                     className="rounded border-neutral-700 text-amber-500 focus:ring-amber-400"
                   />
-                  <label htmlFor="adminApprovedCheck" className="text-[11px] text-neutral-300">
+                  <label htmlFor="adminApprovedCheck" className="text-xs text-neutral-300">
                     Подтверждено администратором
                   </label>
                 </div>
@@ -4842,7 +4842,7 @@ export default function ConstructorWorkspacePage() {
               {/* Calibration records history */}
               {intakeData?.calibrations && intakeData.calibrations.length > 0 && (
                 <div className="border-t border-neutral-800 pt-3">
-                  <p className="text-[11px] font-semibold text-neutral-300 uppercase tracking-wider mb-2">
+                  <p className="text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-2">
                     История актов поверки масштаба ({intakeData.calibrations.length}):
                   </p>
                   <div className="space-y-1.5 text-xs font-mono">
@@ -4859,12 +4859,12 @@ export default function ConstructorWorkspacePage() {
                           <span>
                             {rec.sizeCode} ({rec.heightCode}) • {rec.formatCode}: {rec.measuredWidthMm} × {rec.measuredHeightMm} мм
                           </span>
-                          <span className="text-[10px] text-neutral-400 ml-2">
+                          <span className="text-xs text-neutral-400 ml-2">
                             (отклонение {rec.maxDeviationMm} мм) • {rec.verifiedBy}
                           </span>
                         </div>
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded text-xs font-bold ${
                             rec.status === "CONFIRMED"
                               ? "bg-emerald-900/80 text-emerald-100"
                               : "bg-red-900/80 text-red-100"
@@ -5056,13 +5056,13 @@ export default function ConstructorWorkspacePage() {
                       type="button"
                       onClick={handleQuickSaveProfile}
                       disabled={savingQuickProfile}
-                      className="px-2 py-1 text-[11px] bg-neutral-800 hover:bg-neutral-700 text-amber-300 border border-neutral-700 rounded transition-colors"
+                      className="px-2 py-1 text-xs bg-neutral-800 hover:bg-neutral-700 text-amber-300 border border-neutral-700 rounded transition-colors"
                     >
                       {savingQuickProfile ? "Сохранение..." : "+ Сохранить текущие как профиль"}
                     </button>
                     <Link
                       href="/admin/measurements"
-                      className="text-[11px] text-neutral-400 hover:text-white underline"
+                      className="text-xs text-neutral-400 hover:text-white underline"
                     >
                       Управление профилями
                     </Link>
@@ -5086,7 +5086,7 @@ export default function ConstructorWorkspacePage() {
                   })}
                 </select>
                 {quickProfileMsg && (
-                  <p className="text-[11px] text-emerald-400">{quickProfileMsg}</p>
+                  <p className="text-xs text-emerald-400">{quickProfileMsg}</p>
                 )}
               </div>
 
@@ -5114,9 +5114,9 @@ export default function ConstructorWorkspacePage() {
                         className="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-white font-mono text-xs focus:border-amber-500 focus:outline-none"
                         required
                       />
-                      <span className="absolute right-2.5 top-2 text-neutral-500 text-[11px]">мм</span>
+                      <span className="absolute right-2.5 top-2 text-neutral-500 text-xs">мм</span>
                     </div>
-                    <span className="text-[10px] text-neutral-500">Норма разм. 44: 340 мм</span>
+                    <span className="text-xs text-neutral-500">Норма разм. 44: 340 мм</span>
                   </div>
 
                   <div>
@@ -5136,9 +5136,9 @@ export default function ConstructorWorkspacePage() {
                         className="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-white font-mono text-xs focus:border-amber-500 focus:outline-none"
                         required
                       />
-                      <span className="absolute right-2.5 top-2 text-neutral-500 text-[11px]">мм</span>
+                      <span className="absolute right-2.5 top-2 text-neutral-500 text-xs">мм</span>
                     </div>
-                    <span className="text-[10px] text-neutral-500">Норма разм. 44: 480 мм</span>
+                    <span className="text-xs text-neutral-500">Норма разм. 44: 480 мм</span>
                   </div>
 
                   <div>
@@ -5158,9 +5158,9 @@ export default function ConstructorWorkspacePage() {
                         className="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-white font-mono text-xs focus:border-amber-500 focus:outline-none"
                         required
                       />
-                      <span className="absolute right-2.5 top-2 text-neutral-500 text-[11px]">мм</span>
+                      <span className="absolute right-2.5 top-2 text-neutral-500 text-xs">мм</span>
                     </div>
-                    <span className="text-[10px] text-neutral-500">Норма: 400 мм</span>
+                    <span className="text-xs text-neutral-500">Норма: 400 мм</span>
                   </div>
 
                   <div>
@@ -5180,9 +5180,9 @@ export default function ConstructorWorkspacePage() {
                         className="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-white font-mono text-xs focus:border-amber-500 focus:outline-none"
                         required
                       />
-                      <span className="absolute right-2.5 top-2 text-neutral-500 text-[11px]">мм</span>
+                      <span className="absolute right-2.5 top-2 text-neutral-500 text-xs">мм</span>
                     </div>
-                    <span className="text-[10px] text-neutral-500">0.5·Дтс - 10 = 190 мм</span>
+                    <span className="text-xs text-neutral-500">0.5·Дтс - 10 = 190 мм</span>
                   </div>
 
                   <div>
@@ -5202,9 +5202,9 @@ export default function ConstructorWorkspacePage() {
                         className="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-white font-mono text-xs focus:border-amber-500 focus:outline-none"
                         required
                       />
-                      <span className="absolute right-2.5 top-2 text-neutral-500 text-[11px]">мм</span>
+                      <span className="absolute right-2.5 top-2 text-neutral-500 text-xs">мм</span>
                     </div>
-                    <span className="text-[10px] text-neutral-500">Базовая: 650 мм</span>
+                    <span className="text-xs text-neutral-500">Базовая: 650 мм</span>
                   </div>
                 </div>
               </div>
@@ -5233,9 +5233,9 @@ export default function ConstructorWorkspacePage() {
                         className="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-white font-mono text-xs focus:border-amber-500 focus:outline-none"
                         required
                       />
-                      <span className="absolute right-2.5 top-2 text-neutral-500 text-[11px]">мм</span>
+                      <span className="absolute right-2.5 top-2 text-neutral-500 text-xs">мм</span>
                     </div>
-                    <span className="text-[10px] text-neutral-500">Базовая: 10 мм</span>
+                    <span className="text-xs text-neutral-500">Базовая: 10 мм</span>
                   </div>
 
                   <div>
@@ -5255,9 +5255,9 @@ export default function ConstructorWorkspacePage() {
                         className="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-white font-mono text-xs focus:border-amber-500 focus:outline-none"
                         required
                       />
-                      <span className="absolute right-2.5 top-2 text-neutral-500 text-[11px]">мм</span>
+                      <span className="absolute right-2.5 top-2 text-neutral-500 text-xs">мм</span>
                     </div>
-                    <span className="text-[10px] text-neutral-500">Базовая: 20 мм (прямой силуэт)</span>
+                    <span className="text-xs text-neutral-500">Базовая: 20 мм (прямой силуэт)</span>
                   </div>
 
                   <div>
@@ -5277,9 +5277,9 @@ export default function ConstructorWorkspacePage() {
                         className="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-white font-mono text-xs focus:border-amber-500 focus:outline-none"
                         required
                       />
-                      <span className="absolute right-2.5 top-2 text-neutral-500 text-[11px]">мм</span>
+                      <span className="absolute right-2.5 top-2 text-neutral-500 text-xs">мм</span>
                     </div>
-                    <span className="text-[10px] text-neutral-500">Проектное: 5.0 мм (1.5%)</span>
+                    <span className="text-xs text-neutral-500">Проектное: 5.0 мм (1.5%)</span>
                   </div>
                 </div>
               </div>
@@ -5376,7 +5376,7 @@ export default function ConstructorWorkspacePage() {
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Геометрия успешно рассчитана и синхронизирована с САПР!</span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 text-[11px] font-mono text-neutral-300 pt-1">
+                  <div className="grid grid-cols-2 gap-2 text-xs font-mono text-neutral-300 pt-1">
                     <div>
                       • Равенство боковых срезов:{" "}
                       <strong className="text-emerald-400">
