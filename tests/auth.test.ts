@@ -30,9 +30,12 @@ function createMockPrisma() {
     users,
     sessions,
     user: {
-      async findUnique(args: { where: { email?: string; id?: string } }) {
+      async findUnique(args: { where: { email?: string; phone?: string; id?: string } }) {
         if (args.where.email) {
           return users.find((u) => u.email.toLowerCase() === args.where.email?.toLowerCase()) || null;
+        }
+        if (args.where.phone) {
+          return users.find((u) => u.phone === args.where.phone) || null;
         }
         if (args.where.id) {
           return users.find((u) => u.id === args.where.id) || null;
@@ -330,6 +333,7 @@ test("AuthService: Register new user successfully", async () => {
 
   const result = await service.register({
     email: "customer@lekalo.kg",
+    phone: "+996700000001",
     password: "StrongPassword123!",
     firstName: "Нурбек",
     lastName: "Ибраимов",
@@ -356,6 +360,7 @@ test("AuthService: Register fails on duplicate email", async () => {
 
   await service.register({
     email: "duplicate@lekalo.kg",
+    phone: "+996700000002",
     password: "StrongPassword123!",
   });
 
@@ -363,10 +368,33 @@ test("AuthService: Register fails on duplicate email", async () => {
     async () => {
       await service.register({
         email: "DUPLICATE@lekalo.kg",
+        phone: "+996700000003",
         password: "AnotherPassword123!",
       });
     },
     (err: any) => err instanceof ConflictError && err.code === "EMAIL_ALREADY_EXISTS"
+  );
+});
+
+test("AuthService: Register fails on duplicate phone", async () => {
+  const mockPrisma = createMockPrisma();
+  const service = new AuthService(mockPrisma as any);
+
+  await service.register({
+    email: "phoneowner@lekalo.kg",
+    phone: "+996700000004",
+    password: "StrongPassword123!",
+  });
+
+  await assert.rejects(
+    async () => {
+      await service.register({
+        email: "otherphoneowner@lekalo.kg",
+        phone: "+996700000004",
+        password: "AnotherPassword123!",
+      });
+    },
+    (err: any) => err instanceof ConflictError && err.code === "PHONE_ALREADY_EXISTS"
   );
 });
 
@@ -376,17 +404,25 @@ test("AuthService: Login successfully with correct credentials", async () => {
 
   await service.register({
     email: "buyer@lekalo.kg",
+    phone: "+996700000005",
     password: "SecretPassword123!",
   });
 
   const loginResult = await service.login({
-    email: "buyer@lekalo.kg",
+    identifier: "+996700000005",
     password: "SecretPassword123!",
   });
 
   assert.strictEqual(loginResult.user.email, "buyer@lekalo.kg");
   assert.ok(loginResult.accessToken);
   assert.ok(loginResult.refreshToken);
+
+  // Вход также работает по email (нужно админам/контент-менеджерам без телефона)
+  const loginByEmail = await service.login({
+    identifier: "buyer@lekalo.kg",
+    password: "SecretPassword123!",
+  });
+  assert.strictEqual(loginByEmail.user.email, "buyer@lekalo.kg");
 });
 
 test("AuthService: Login fails on invalid password or non-existent user", async () => {
@@ -395,13 +431,14 @@ test("AuthService: Login fails on invalid password or non-existent user", async 
 
   await service.register({
     email: "buyer@lekalo.kg",
+    phone: "+996700000006",
     password: "CorrectPassword123!",
   });
 
   await assert.rejects(
     async () => {
       await service.login({
-        email: "buyer@lekalo.kg",
+        identifier: "+996700000006",
         password: "WrongPassword1!",
       });
     },
@@ -411,7 +448,7 @@ test("AuthService: Login fails on invalid password or non-existent user", async 
   await assert.rejects(
     async () => {
       await service.login({
-        email: "nobody@lekalo.kg",
+        identifier: "+996799999999",
         password: "SomePassword123!",
       });
     },
@@ -425,6 +462,7 @@ test("AuthService: Login fails when user account is inactive/suspended", async (
 
   await service.register({
     email: "blocked@lekalo.kg",
+    phone: "+996700000007",
     password: "Password123!",
   });
 
@@ -433,7 +471,7 @@ test("AuthService: Login fails when user account is inactive/suspended", async (
   await assert.rejects(
     async () => {
       await service.login({
-        email: "blocked@lekalo.kg",
+        identifier: "+996700000007",
         password: "Password123!",
       });
     },
@@ -450,6 +488,7 @@ test("AuthService: Single-use Refresh Token rotation", async () => {
 
   const reg = await service.register({
     email: "refresh_test@lekalo.kg",
+    phone: "+996700000008",
     password: "Password123!",
   });
 
@@ -467,6 +506,7 @@ test("AuthService: Refresh Token Reuse Detection immediately revokes session", a
 
   const reg = await service.register({
     email: "reuse_victim@lekalo.kg",
+    phone: "+996700000009",
     password: "Password123!",
   });
 
@@ -503,6 +543,7 @@ test("AuthService: Concurrent Refresh Token rotation prevents race condition", a
 
   const reg = await service.register({
     email: "concurrent_test@lekalo.kg",
+    phone: "+996700000010",
     password: "Password123!",
   });
 
@@ -529,6 +570,7 @@ test("AuthService: Refresh fails if session is expired", async () => {
 
   const reg = await service.register({
     email: "expired_session@lekalo.kg",
+    phone: "+996700000011",
     password: "Password123!",
   });
 
@@ -552,6 +594,7 @@ test("AuthService: Logout revokes specific session", async () => {
 
   const reg = await service.register({
     email: "session_user@lekalo.kg",
+    phone: "+996700000012",
     password: "Password123!",
   });
 
@@ -572,12 +615,13 @@ test("AuthService: LogoutAll revokes all user sessions", async () => {
 
   const reg = await service.register({
     email: "multi_session@lekalo.kg",
+    phone: "+996700000013",
     password: "Password123!",
   });
 
   // Вход со второго устройства
   const login2 = await service.login({
-    email: "multi_session@lekalo.kg",
+    identifier: "+996700000013",
     password: "Password123!",
   });
 
@@ -595,8 +639,8 @@ test("AuthService: User cannot revoke someone else's session", async () => {
   const mockPrisma = createMockPrisma();
   const service = new AuthService(mockPrisma as any);
 
-  const user1 = await service.register({ email: "user1@lekalo.kg", password: "Password123!" });
-  const user2 = await service.register({ email: "user2@lekalo.kg", password: "Password123!" });
+  const user1 = await service.register({ email: "user1@lekalo.kg", phone: "+996700000014", password: "Password123!" });
+  const user2 = await service.register({ email: "user2@lekalo.kg", phone: "+996700000015", password: "Password123!" });
 
   await assert.rejects(
     async () => {
@@ -671,6 +715,7 @@ test("AuthController: register endpoint returns 201 and Set-Cookie", async () =>
   const res = await controller.register({
     body: {
       email: "api_customer@lekalo.kg",
+      phone: "+996700000016",
       password: "StrongPassword123!",
       firstName: "Жылдыз",
     },
@@ -694,12 +739,12 @@ test("AuthController: login and logout flow with cookie clearing", async () => {
   const controller = new AuthController(service);
 
   await controller.register({
-    body: { email: "test_flow@lekalo.kg", password: "StrongPassword123!" },
+    body: { email: "test_flow@lekalo.kg", phone: "+996700000017", password: "StrongPassword123!" },
     headers: {},
   });
 
   const loginRes = await controller.login({
-    body: { email: "test_flow@lekalo.kg", password: "StrongPassword123!" },
+    body: { identifier: "+996700000017", password: "StrongPassword123!" },
     headers: {},
   });
 
@@ -736,12 +781,12 @@ test("AuthController: logoutAll flow clears cookies and revokes all sessions", a
   const controller = new AuthController(service);
 
   await controller.register({
-    body: { email: "logout_all_flow@lekalo.kg", password: "StrongPassword123!" },
+    body: { email: "logout_all_flow@lekalo.kg", phone: "+996700000018", password: "StrongPassword123!" },
     headers: {},
   });
 
   const loginRes = await controller.login({
-    body: { email: "logout_all_flow@lekalo.kg", password: "StrongPassword123!" },
+    body: { identifier: "+996700000018", password: "StrongPassword123!" },
     headers: {},
   });
 
@@ -796,7 +841,7 @@ test("AuthController: CSRF / Origin enforcement blocks unauthorized cross-site r
   const controller = new AuthController(service);
 
   const regRes = await controller.register({
-    body: { email: "csrf_victim@lekalo.kg", password: "StrongPassword123!" },
+    body: { email: "csrf_victim@lekalo.kg", phone: "+996700000019", password: "StrongPassword123!" },
     headers: {},
   });
   const refreshToken = regRes.cookies![0].value;
@@ -825,6 +870,7 @@ test("AuthService: Multi-client concurrent Refresh Token race condition (5 paral
 
   const reg = await service.register({
     email: "multi_concurrent@lekalo.kg",
+    phone: "+996700000020",
     password: "StrongPassword123!",
   });
 
@@ -853,6 +899,7 @@ test("AuthService: Pre-generation of Access Token ensures database consistency",
 
   const reg = await service.register({
     email: "resilience_test@lekalo.kg",
+    phone: "+996700000021",
     password: "StrongPassword123!",
   });
 

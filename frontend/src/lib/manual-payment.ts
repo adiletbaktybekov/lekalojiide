@@ -1,5 +1,5 @@
 export interface ManualMethodListItem {
-  id: "qr_kg" | "visa_intl";
+  id: string;
   name: string;
   audience: "KG" | "INTERNATIONAL";
   currency: string | null;

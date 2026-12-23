@@ -1,4 +1,4 @@
-import { Injectable, Optional } from "@nestjs/common";
+import { Injectable, Optional, Inject } from "@nestjs/common";
 import { PrismaClient, OrderStatus, Role, Prisma } from "@prisma/client";
 import { randomBytes } from "node:crypto";
 import { PrismaService } from "../../lib/prisma.service";
@@ -15,6 +15,8 @@ import {
 import { assertPatternAvailable, checkFullBundleAvailability } from "../../utils/pattern-availability";
 import { isManualTransferGateway } from "../manual-payments/manual-payment.policy";
 import { IMailService, createMailService } from "../auth/mail.service";
+import { IStorageService, STORAGE_SERVICE } from "../storage/storage.interface";
+import { createFallbackStorageService } from "../storage/storage.module";
 
 export interface OrderPaymentSummary {
   id: string;
@@ -25,7 +27,15 @@ export interface OrderPaymentSummary {
   externalId: string | null;
   idempotencyKey: string;
   /** Что именно администратор должен найти в банке (только для ручных переводов). */
-  manualTransfer?: { payableAmount: number; payableCurrency: string; senderName: string | null } | null;
+  manualTransfer?: {
+    payableAmount: number;
+    payableCurrency: string;
+    senderName: string | null;
+    /** Чек/скриншот, который прикрепил покупатель. Не доказательство оплаты — только подсказка. */
+    receiptImageData: string | null;
+    /** Номер операции в банке, который администратор ввёл при подтверждении. */
+    bankReference: string | null;
+  } | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -66,6 +76,8 @@ function manualTransferView(gateway: string, payload: unknown): OrderPaymentSumm
     payableAmount: Number(data.payableAmount),
     payableCurrency: String(data.payableCurrency || "KGS"),
     senderName: typeof data.senderName === "string" ? data.senderName : null,
+    receiptImageData: typeof data.receiptImageData === "string" ? data.receiptImageData : null,
+    bankReference: typeof data.bankReference === "string" ? data.bankReference : null,
   };
 }
 
@@ -73,11 +85,13 @@ function manualTransferView(gateway: string, payload: unknown): OrderPaymentSumm
 export class OrdersService {
   private prisma: PrismaClient;
   private mailService: IMailService;
+  private storageService: IStorageService | null;
 
   constructor(
     @Optional() prismaService?: PrismaService,
     @Optional() customPrisma?: PrismaClient,
-    @Optional() mailService?: IMailService
+    @Optional() mailService?: IMailService,
+    @Optional() @Inject(STORAGE_SERVICE) storageService?: IStorageService
   ) {
     if (customPrisma) {
       this.prisma = customPrisma;
@@ -87,6 +101,18 @@ export class OrdersService {
       this.prisma = defaultPrisma;
     }
     this.mailService = mailService || createMailService();
+    // Вне полного Nest-контейнера (юнит-тесты, создающие сервис напрямую) токен
+    // STORAGE_SERVICE не резолвится — создаём отдельный экземпляр по тем же
+    // переменным окружения. Не критично: без него просто не будет вложений в письмах.
+    if (storageService) {
+      this.storageService = storageService;
+    } else {
+      try {
+        this.storageService = createFallbackStorageService();
+      } catch {
+        this.storageService = null;
+      }
+    }
   }
 
   /**
@@ -325,15 +351,14 @@ export class OrdersService {
 
       const roundedTotal = Math.round(total * 100) / 100;
 
-      // 5. Генерация уникального номера заказа
-      const year = new Date().getFullYear();
-      const hex = randomBytes(4).toString("hex").toUpperCase();
-      const orderNumber = `LZ-${year}-${hex}`;
-
-      // 6. Создание заказа и его позиций
+      // 5. Номер заказа — простой сквозной счётчик (LZ-000001, LZ-000002, ...).
+      // Реальный порядковый номер назначает Postgres (autoincrement) только
+      // при вставке строки, поэтому сначала создаём заказ с временным
+      // плейсхолдером, затем сразу обновляем orderNumber по своему же
+      // sequenceNumber — остаётся в той же транзакции, поэтому атомарно.
       const order = await tx.order.create({
         data: {
-          orderNumber,
+          orderNumber: randomBytes(8).toString("hex"),
           userId: user.sub,
           customerEmail,
           customerName,
@@ -349,6 +374,10 @@ export class OrdersService {
           items: true,
         },
       });
+
+      const orderNumber = `LZ-${String(order.sequenceNumber).padStart(6, "0")}`;
+      await tx.order.update({ where: { id: order.id }, data: { orderNumber } });
+      order.orderNumber = orderNumber;
 
       // 7. Очистка корзины покупателя только после успешного создания заказа
       await tx.cartItem.deleteMany({
@@ -609,5 +638,139 @@ export class OrdersService {
       createdAt: order.createdAt.toISOString(),
       updatedAt: order.updatedAt.toISOString(),
     };
+  }
+
+  /**
+   * Для каждой позиции заказа находит загруженный PATTERN-PDF варианта(ов) и
+   * его расположение в хранилище. Общий внутренний шаг для getOrderPatternFiles
+   * (метаданные для админки) и getOrderPatternFileAttachments (байты для письма).
+   */
+  private async resolveOrderPatternFiles(orderId: string) {
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      select: {
+        id: true,
+        customerName: true,
+        customerPhone: true,
+        items: { select: { id: true, productVariantId: true, productId: true, isFullBundle: true } },
+      },
+    });
+    if (!order) {
+      throw new NotFoundError("ORDER_NOT_FOUND", "Заказ не найден");
+    }
+
+    const variantInclude = {
+      product: { select: { title: true } },
+      size: { select: { code: true } },
+      height: { select: { code: true } },
+      format: { select: { code: true, label: true } },
+      digitalFiles: {
+        where: { isActive: true, fileType: "PATTERN" as const },
+        include: { currentVersion: true },
+      },
+    };
+
+    const files: Array<{
+      orderItemId: string;
+      productTitle: string;
+      sizeCode: string;
+      heightCode: string;
+      formatLabel: string;
+      variantId: string;
+      versionId: string | null;
+      fileName: string | null;
+      fileSizeBytes: number | null;
+      isVerified: boolean;
+      s3Bucket: string | null;
+      s3Key: string | null;
+    }> = [];
+
+    for (const item of order.items) {
+      let variantsToResolve: Array<Prisma.ProductVariantGetPayload<{ include: typeof variantInclude }>> = [];
+
+      if (item.productVariantId) {
+        const v = await this.prisma.productVariant.findUnique({
+          where: { id: item.productVariantId },
+          include: variantInclude,
+        });
+        if (v) variantsToResolve = [v];
+      } else if (item.productId) {
+        variantsToResolve = await this.prisma.productVariant.findMany({
+          where: { productId: item.productId, isActive: true, size: { code: { not: "ALL" } } },
+          include: variantInclude,
+        });
+      }
+
+      for (const v of variantsToResolve) {
+        const patternFile = v.digitalFiles[0];
+        const currentVersion = patternFile?.currentVersion || null;
+        files.push({
+          orderItemId: item.id,
+          productTitle: v.product.title,
+          sizeCode: v.size.code,
+          heightCode: v.height.code,
+          formatLabel: v.format.label,
+          variantId: v.id,
+          versionId: currentVersion?.id || null,
+          fileName: currentVersion?.originalFileName || null,
+          fileSizeBytes: currentVersion ? Number(currentVersion.fileSizeBytes) : null,
+          isVerified: currentVersion?.isVerified || false,
+          s3Bucket: currentVersion?.s3Bucket || null,
+          s3Key: currentVersion?.s3Key || null,
+        });
+      }
+    }
+
+    return {
+      customerName: order.customerName,
+      customerPhone: order.customerPhone,
+      files,
+    };
+  }
+
+  /**
+   * Для каждой позиции заказа находит загруженный PATTERN-PDF варианта(ов),
+   * чтобы администратор мог скачать файл и вручную отправить его покупателю
+   * в WhatsApp/Telegram после подтверждения оплаты. Не требует наличия
+   * PurchaseEntitlement — файл привязан к товару/варианту, а не к покупке.
+   */
+  async getOrderPatternFiles(orderId: string) {
+    const resolved = await this.resolveOrderPatternFiles(orderId);
+    return {
+      customerName: resolved.customerName,
+      customerPhone: resolved.customerPhone,
+      files: resolved.files.map(({ s3Bucket, s3Key, ...rest }) => rest),
+    };
+  }
+
+  /**
+   * Готовит файлы выкройки как вложения письма (base64) — чтобы покупатель
+   * получил PDF сразу в письме о подтверждении оплаты, без перехода по ссылке.
+   * Файлы, суммарно превышающие maxTotalBytes (лимит почтового провайдера),
+   * пропускаются — письмо всё равно уйдёт, просто без вложения.
+   */
+  async getOrderPatternFileAttachments(
+    orderId: string,
+    maxTotalBytes = 20 * 1024 * 1024
+  ): Promise<Array<{ filename: string; content: string }>> {
+    if (!this.storageService) return [];
+    const { files } = await this.resolveOrderPatternFiles(orderId);
+    const attachments: Array<{ filename: string; content: string }> = [];
+    let total = 0;
+
+    for (const f of files) {
+      if (!f.versionId || !f.s3Bucket || !f.s3Key || !f.fileSizeBytes) continue;
+      if (total + f.fileSizeBytes > maxTotalBytes) continue;
+      try {
+        const object = await this.storageService.getObject(f.s3Bucket, f.s3Key);
+        const safeName = (f.fileName || `${f.productTitle}.pdf`).replace(/[\\/:*?"<>|]/g, "_");
+        attachments.push({ filename: safeName, content: object.body.toString("base64") });
+        total += f.fileSizeBytes;
+      } catch {
+        // Не срываем отправку письма из-за одного повреждённого/недоступного файла.
+      }
+    }
+
+    return attachments;
   }
 }

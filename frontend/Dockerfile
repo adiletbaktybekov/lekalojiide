@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1
 # ==============================================================================
 # LEKALO ZHIIDE FRONTEND — PRODUCTION DOCKERFILE
-# Next.js 13.5 (Standalone Mode)
+# Next.js 16 (Standalone Mode)
 # ==============================================================================
 
 # --- Stage 1: Base Alpine Image ---
-FROM node:18-alpine AS base
+FROM node:22-alpine AS base
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 

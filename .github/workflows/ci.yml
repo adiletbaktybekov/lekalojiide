@@ -33,10 +33,10 @@ jobs:
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20 LTS
+      - name: Setup Node.js 22 LTS
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: "npm"
 
       - name: Install Root & Backend Dependencies
@@ -51,8 +51,8 @@ jobs:
       - name: Backend Type Check & Production Build
         run: npx tsc --noEmit && npm run build
 
-      - name: Core Geometry, CAD, Grading & Payment Unit Tests
-        run: npx ts-node tests/payment.test.ts && npx ts-node tests/stage-22-trousers.test.ts && npx ts-node tests/stage-22-bodice-sleeve.test.ts
+      - name: Payment & Manual-Transfer Unit Tests
+        run: npx ts-node tests/payment.test.ts && npx ts-node tests/manual-payment-policy.test.ts
 
       - name: Install Frontend Dependencies
         working-directory: frontend

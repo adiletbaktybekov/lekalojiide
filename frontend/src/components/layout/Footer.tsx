@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { Instagram, MessageCircle, Send } from "lucide-react";
 import { LEGAL_CONFIG } from "../../config/legal";
 import { CATALOG_CATEGORIES } from "../../config/catalog-structure";
 import { Logo } from "../ui/Logo";
@@ -15,11 +16,40 @@ export function Footer() {
           <div className="lg:col-span-4">
             <Logo variant="inverted" size="md" withSlogan />
             <p className="mt-5 max-w-xs text-sm text-white/80">
-              Цифровые выкройки одежды в PDF. {LEGAL_CONFIG.city}, Кыргызстан. Цены в сомах.
+              Цифровые выкройки одежды в PDF. Цены в сомах.
             </p>
             <a href={`mailto:${LEGAL_CONFIG.support.email}`} className="mt-4 inline-block font-semibold underline underline-offset-4 hover:text-tape">
               {LEGAL_CONFIG.support.email}
             </a>
+            <div className="mt-5 flex items-center space-x-3">
+              <a
+                href={LEGAL_CONFIG.social.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="flex items-center justify-center w-10 h-10 rounded-full border border-white/30 text-white/85 hover:text-tape hover:border-tape transition-colors"
+              >
+                <Instagram className="w-4.5 h-4.5" />
+              </a>
+              <a
+                href={LEGAL_CONFIG.social.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp"
+                className="flex items-center justify-center w-10 h-10 rounded-full border border-white/30 text-white/85 hover:text-tape hover:border-tape transition-colors"
+              >
+                <MessageCircle className="w-4.5 h-4.5" />
+              </a>
+              <a
+                href={LEGAL_CONFIG.social.telegram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Telegram"
+                className="flex items-center justify-center w-10 h-10 rounded-full border border-white/30 text-white/85 hover:text-tape hover:border-tape transition-colors"
+              >
+                <Send className="w-4.5 h-4.5" />
+              </a>
+            </div>
           </div>
 
           <nav className="lg:col-span-3" aria-label="Каталог">
@@ -47,7 +77,6 @@ export function Footer() {
               <li><Link href="/cabinet/library" className={linkClass}>Мои выкройки</Link></li>
               <li><Link href="/favorites" className={linkClass}>Избранное</Link></li>
               <li><Link href="/payment" className={linkClass}>Как оплатить</Link></li>
-              <li><Link href="/delivery" className={linkClass}>Получение файлов и печать</Link></li>
               <li><Link href="/returns" className={linkClass}>Возврат</Link></li>
             </ul>
           </nav>

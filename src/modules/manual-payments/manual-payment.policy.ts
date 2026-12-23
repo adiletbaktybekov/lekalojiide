@@ -1,6 +1,12 @@
 /**
  * Ручная оплата по банковским реквизитам.
  * Старый эквайринг (src/modules/payments) не заменяется: эти шлюзы только для перевода.
+ *
+ * Рельсов перевода ровно два — QR внутри Кыргызстана и карта для других стран — и это
+ * не меняется: именно эти две константы используются во всех транзакционных фильтрах
+ * (`isManualTransferGateway`, `MANUAL_GATEWAYS`). Внутри каждого рельса можно завести
+ * сколько угодно конкретных способов (разные банки QR, разные карты): они различаются
+ * только по `id`, который хранится в `gatewayPayload.methodId`, а не в самой колонке БД.
  */
 
 export const MANUAL_QR_GATEWAY = "MANUAL_QR";
@@ -10,7 +16,8 @@ export const MANUAL_GATEWAYS = [MANUAL_QR_GATEWAY, MANUAL_VISA_GATEWAY] as const
 
 export type ManualGateway = (typeof MANUAL_GATEWAYS)[number];
 
-export type ManualMethodId = "qr_kg" | "visa_intl";
+/** Вида "qr:<id>" или "card:<id>". Раньше было фиксировано "qr_kg" | "visa_intl". */
+export type ManualMethodId = string;
 
 export interface ManualMethodPublicView {
   id: ManualMethodId;
@@ -30,27 +37,33 @@ export interface ManualMethodPublicView {
   sortOrder: number;
 }
 
+export interface QrMethodEntry {
+  id: string;
+  enabled?: boolean;
+  bankName?: string;
+  recipientName?: string;
+  accountNumber?: string;
+  qrImageUrl?: string;
+  /** QR, загруженный через админку (data:image/...;base64). Хранится в БД и отдаётся только владельцу заказа. */
+  qrImageData?: string;
+  paymentPurposeSupported?: boolean;
+}
+
+export interface CardMethodEntry {
+  id: string;
+  enabled?: boolean;
+  bankName?: string;
+  currency?: string;
+  /** Сколько KGS стоит единица валюты карты. Задаёт владелец; обязателен, если валюта не KGS. */
+  kgsPerUnit?: number;
+  publicDetails?: string;
+  /** Владелец явно подтвердил, что выбранный банк принимает международный перевод. */
+  internationalTransferConfirmed?: boolean;
+}
+
 export interface StoredManualMethods {
-  qr?: {
-    enabled?: boolean;
-    bankName?: string;
-    recipientName?: string;
-    accountNumber?: string;
-    qrImageUrl?: string;
-    /** QR, загруженный через админку (data:image/...;base64). Хранится в БД и отдаётся только владельцу заказа. */
-    qrImageData?: string;
-    paymentPurposeSupported?: boolean;
-  };
-  visa?: {
-    enabled?: boolean;
-    bankName?: string;
-    currency?: string;
-    /** Сколько KGS стоит единица валюты карты. Задаёт владелец; обязателен, если валюта не KGS. */
-    kgsPerUnit?: number;
-    publicDetails?: string;
-    /** Владелец явно подтвердил, что выбранный банк принимает международный перевод. */
-    internationalTransferConfirmed?: boolean;
-  };
+  qrMethods?: QrMethodEntry[];
+  cardMethods?: CardMethodEntry[];
 }
 
 const QR_INSTRUCTIONS = [
@@ -68,7 +81,7 @@ const VISA_INSTRUCTIONS = [
 ];
 
 const VISA_LIMITATIONS = [
-  "Перевод с Visa на Visa работает не для каждой карты и не из каждой страны. Уточните это в своём банке до отправки.",
+  "Перевод с карты на карту работает не для каждой карты и не из каждой страны. Уточните это в своём банке до отправки.",
 ];
 
 function clean(value: unknown): string {
@@ -86,12 +99,9 @@ function httpsUrl(value: string): string | null {
   }
 }
 
+/** Рельс ручного перевода (не конкретный способ): используется во всех транзакционных фильтрах. Не менять без ревизии всех мест, где вызывается. */
 export function isManualTransferGateway(gateway: string | null | undefined): boolean {
   return gateway === MANUAL_QR_GATEWAY || gateway === MANUAL_VISA_GATEWAY;
-}
-
-export function gatewayForMethod(id: ManualMethodId): ManualGateway {
-  return id === "qr_kg" ? MANUAL_QR_GATEWAY : MANUAL_VISA_GATEWAY;
 }
 
 const QR_DATA_PREFIX = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -115,100 +125,110 @@ export function calculatePayable(
   return { amount: Math.ceil(raw) / 100, currency, kgsPerUnit: method.kgsPerUnit };
 }
 
-export function buildManualMethods(stored: StoredManualMethods | null | undefined): ManualMethodPublicView[] {
-  const qr = stored?.qr || {};
-  const visa = stored?.visa || {};
+function buildQrMethodView(entry: QrMethodEntry, sortOrder: number): ManualMethodPublicView {
+  const bankName = clean(entry.bankName);
+  const recipient = clean(entry.recipientName);
+  const account = clean(entry.accountNumber);
+  const image = qrDataUrl(clean(entry.qrImageData)) || httpsUrl(clean(entry.qrImageUrl));
+  const enabled = entry.enabled === true;
+  const ready = Boolean(bankName && recipient && (account || image));
+  const available = enabled && ready;
 
-  const qrBank = clean(qr.bankName);
-  const qrRecipient = clean(qr.recipientName);
-  const qrAccount = clean(qr.accountNumber);
-  const qrImage = qrDataUrl(clean(qr.qrImageData)) || httpsUrl(clean(qr.qrImageUrl));
-  const qrEnabled = qr.enabled === true;
-  const qrReady = Boolean(qrBank && qrRecipient && (qrAccount || qrImage));
-  const qrAvailable = qrEnabled && qrReady;
-
-  const visaBank = clean(visa.bankName);
-  const visaCurrency = clean(visa.currency).toUpperCase();
-  const visaDetails = clean(visa.publicDetails);
-  const visaEnabled = visa.enabled === true;
-  const visaConfirmed = visa.internationalTransferConfirmed === true;
-  const visaRate = typeof visa.kgsPerUnit === "number" && visa.kgsPerUnit > 0 ? visa.kgsPerUnit : null;
-  const visaRateReady = visaCurrency === "KGS" || visaRate !== null;
-  const visaReady = Boolean(visaBank && visaCurrency && visaRateReady && visaDetails && visaConfirmed);
-  const visaAvailable = visaEnabled && visaReady;
-
-  const qrReason = !qrEnabled
+  const reason = !enabled
     ? "Способ ещё не включён владельцем магазина."
-    : !qrReady
+    : !ready
       ? "Нет подтверждённых реквизитов: банк, получатель и счёт или QR."
       : null;
 
-  const visaReason = !visaEnabled
-    ? "Международный способ ещё не включён владельцем магазина."
-    : !visaConfirmed
-      ? "Банк ещё не подтвердил приём международного перевода. Реквизиты не публикуются."
-      : !visaReady
-        ? "Нет банка, валюты, курса к сому или реквизитов."
-        : null;
-
-  const qrDetails: Record<string, string> = {};
-  if (qrAvailable) {
-    qrDetails.recipientName = qrRecipient;
-    if (qrAccount) qrDetails.accountNumber = qrAccount;
-    qrDetails.paymentPurpose = qr.paymentPurposeSupported
+  const publicDetails: Record<string, string> = {};
+  if (available) {
+    publicDetails.recipientName = recipient;
+    if (account) publicDetails.accountNumber = account;
+    publicDetails.paymentPurpose = entry.paymentPurposeSupported
       ? "Укажите номер заказа в назначении платежа."
       : "Банк может не поддерживать назначение платежа. Сохраните номер заказа и сообщите его магазину после перевода.";
   }
 
-  const visaPublic: Record<string, string> = {};
-  if (visaAvailable) {
-    visaPublic.details = visaDetails;
-  }
+  return {
+    id: `qr:${entry.id}`,
+    gateway: MANUAL_QR_GATEWAY,
+    name: available ? bankName : "QR-перевод в Кыргызстане",
+    audience: "KG",
+    bankName: available ? bankName : null,
+    currency: "KGS",
+    kgsPerUnit: null,
+    publicDetails,
+    qrImageUrl: available ? image : null,
+    instructions: QR_INSTRUCTIONS,
+    limitations: ["Только для переводов внутри Кыргызстана."],
+    active: enabled,
+    available,
+    unavailableReason: available ? null : reason,
+    sortOrder,
+  };
+}
 
-  return [
-    {
-      id: "qr_kg",
-      gateway: MANUAL_QR_GATEWAY,
-      name: "QR-перевод в Кыргызстане",
-      audience: "KG",
-      bankName: qrAvailable ? qrBank : null,
-      currency: "KGS",
-      kgsPerUnit: null,
-      publicDetails: qrDetails,
-      qrImageUrl: qrAvailable ? qrImage : null,
-      instructions: QR_INSTRUCTIONS,
-      limitations: [
-        "Только для переводов внутри Кыргызстана.",
-      ],
-      active: qrEnabled,
-      available: qrAvailable,
-      unavailableReason: qrAvailable ? null : qrReason,
-      sortOrder: 1,
-    },
-    {
-      id: "visa_intl",
-      gateway: MANUAL_VISA_GATEWAY,
-      name: "Перевод на карту Visa",
-      audience: "INTERNATIONAL",
-      bankName: visaAvailable ? visaBank : null,
-      currency: visaAvailable ? visaCurrency : null,
-      kgsPerUnit: visaAvailable && visaCurrency !== "KGS" ? visaRate : null,
-      publicDetails: visaPublic,
-      qrImageUrl: null,
-      instructions: VISA_INSTRUCTIONS,
-      limitations: VISA_LIMITATIONS,
-      active: visaEnabled,
-      available: visaAvailable,
-      unavailableReason: visaAvailable ? null : visaReason,
-      sortOrder: 2,
-    },
-  ];
+function buildCardMethodView(entry: CardMethodEntry, sortOrder: number): ManualMethodPublicView {
+  const bankName = clean(entry.bankName);
+  const currency = clean(entry.currency).toUpperCase();
+  const details = clean(entry.publicDetails);
+  const enabled = entry.enabled === true;
+  const confirmed = entry.internationalTransferConfirmed === true;
+  const rate = typeof entry.kgsPerUnit === "number" && entry.kgsPerUnit > 0 ? entry.kgsPerUnit : null;
+  const rateReady = currency === "KGS" || rate !== null;
+  const ready = Boolean(bankName && currency && rateReady && details && confirmed);
+  const available = enabled && ready;
+
+  const reason = !enabled
+    ? "Способ ещё не включён владельцем магазина."
+    : !confirmed
+      ? "Банк ещё не подтвердил приём международного перевода. Реквизиты не публикуются."
+      : !ready
+        ? "Нет банка, валюты, курса к сому или реквизитов."
+        : null;
+
+  return {
+    id: `card:${entry.id}`,
+    gateway: MANUAL_VISA_GATEWAY,
+    name: available ? `Перевод на карту — ${bankName}` : "Перевод на карту",
+    audience: "INTERNATIONAL",
+    bankName: available ? bankName : null,
+    currency: available ? currency : null,
+    kgsPerUnit: available && currency !== "KGS" ? rate : null,
+    publicDetails: available ? { details } : {},
+    qrImageUrl: null,
+    instructions: VISA_INSTRUCTIONS,
+    limitations: VISA_LIMITATIONS,
+    active: enabled,
+    available,
+    unavailableReason: available ? null : reason,
+    sortOrder,
+  };
+}
+
+export function buildManualMethods(stored: StoredManualMethods | null | undefined): ManualMethodPublicView[] {
+  const qrMethods = (stored?.qrMethods || []).map((entry, i) => buildQrMethodView(entry, i + 1));
+  const cardMethods = (stored?.cardMethods || []).map((entry, i) => buildCardMethodView(entry, qrMethods.length + i + 1));
+  return [...qrMethods, ...cardMethods];
+}
+
+function sanitizeId(value: unknown, fallback: string): string {
+  const s = typeof value === "string" ? value.trim() : "";
+  return /^[A-Za-z0-9_-]{1,40}$/.test(s) ? s : fallback;
 }
 
 export function parseStoredManualMethods(raw: unknown): StoredManualMethods {
   if (!raw || typeof raw !== "object") return {};
-  const data = raw as { qr?: unknown; visa?: unknown };
-  const qr = data.qr && typeof data.qr === "object" ? (data.qr as StoredManualMethods["qr"]) : undefined;
-  const visa = data.visa && typeof data.visa === "object" ? (data.visa as StoredManualMethods["visa"]) : undefined;
-  return { qr, visa };
+  const data = raw as { qrMethods?: unknown; cardMethods?: unknown };
+  const qrMethods = Array.isArray(data.qrMethods)
+    ? data.qrMethods
+        .filter((v): v is Record<string, unknown> => Boolean(v) && typeof v === "object")
+        .map((v, i) => ({ ...v, id: sanitizeId(v.id, `qr${i}`) }) as QrMethodEntry)
+    : undefined;
+  const cardMethods = Array.isArray(data.cardMethods)
+    ? data.cardMethods
+        .filter((v): v is Record<string, unknown> => Boolean(v) && typeof v === "object")
+        .map((v, i) => ({ ...v, id: sanitizeId(v.id, `card${i}`) }) as CardMethodEntry)
+    : undefined;
+  return { qrMethods, cardMethods };
 }

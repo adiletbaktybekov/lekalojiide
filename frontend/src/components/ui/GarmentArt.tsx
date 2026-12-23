@@ -98,7 +98,7 @@ export function GradedPatternSheet({ className = "" }: { className?: string }) {
             key={size}
             d={gradedFront(i)}
             strokeWidth={i === 2 ? 4 : 1.6}
-            stroke={i === 2 ? "#FFD54A" : "#ffffff"}
+            stroke={i === 2 ? "#D9A14A" : "#ffffff"}
             strokeOpacity={i === 2 ? 1 : 0.75}
             strokeDasharray={i === 2 ? "" : DASHES[i]}
           />
@@ -107,11 +107,11 @@ export function GradedPatternSheet({ className = "" }: { className?: string }) {
         <path d="M150 250 V500 M143 262 L150 248 L157 262 M143 488 L150 502 L157 488" strokeWidth="2" />
         <path d="M196 306 L204 236 L212 306 L204 372 Z" strokeWidth="1.6" strokeDasharray="6 4" />
         {/* Контрольный квадрат */}
-        <rect x="352" y="60" width="72" height="72" strokeWidth="2" stroke="#FFD54A" />
+        <rect x="352" y="60" width="72" height="72" strokeWidth="2" stroke="#D9A14A" />
       </g>
       <g fill="#ffffff" fontSize="15" fontWeight="600">
         {SIZES.map((size, i) => (
-          <text key={size} x={96 + i * 33} y={628} fill={i === 2 ? "#FFD54A" : "#ffffff"}>
+          <text key={size} x={96 + i * 33} y={628} fill={i === 2 ? "#D9A14A" : "#ffffff"}>
             {size}
           </text>
         ))}
@@ -121,7 +121,7 @@ export function GradedPatternSheet({ className = "" }: { className?: string }) {
         <text x="106" y="200" fontSize="14" fontWeight="500" transform="rotate(90 106 200)">
           сгиб
         </text>
-        <text x="352" y="154" fontSize="14" fill="#FFD54A">
+        <text x="352" y="154" fontSize="14" fill="#D9A14A">
           10 × 10 см
         </text>
       </g>

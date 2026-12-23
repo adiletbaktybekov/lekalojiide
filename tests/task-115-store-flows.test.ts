@@ -137,6 +137,7 @@ describe("TASK 115 — Full Store Flows (Registration, Cabinet, Admin, Orders, P
     // Register second user for ownership isolation check
     const other = await authService.register({
       email: `${runId}_other@test.local`,
+      phone: `+996${Date.now().toString().slice(-9)}`,
       password: "Password123",
       firstName: "Другой",
     });
@@ -359,7 +360,7 @@ describe("TASK 115 — Full Store Flows (Registration, Cabinet, Admin, Orders, P
     );
   });
 
-  it("6. Admin Orders search (by email & orderNumber), Order Detail (with payments & snapshots), and Webhook Events", async () => {
+  it("6. Admin Orders search (by email & orderNumber), Order Detail (with payments & snapshots)", async () => {
     const byEmail = await ordersService.getAdminOrders({
       page: 1,
       limit: 20,
@@ -385,10 +386,6 @@ describe("TASK 115 — Full Store Flows (Registration, Cabinet, Admin, Orders, P
     assert.ok(Array.isArray(detail.payments));
     assert.equal(detail.payments!.length, 1);
     assert.equal(detail.payments![0].status, PaymentStatus.SUCCEEDED);
-
-    const webhooks = await paymentsService.getAdminWebhookEvents({ page: 1, limit: 20, gateway: "mock" });
-    assert.ok(webhooks.items.length >= 1);
-    assert.ok(webhooks.meta.totalItems >= 1);
   });
 
   it("7. Password Reset flow creates token in DB, sends PASSWORD_RESET email, and resets password", async () => {
@@ -399,7 +396,7 @@ describe("TASK 115 — Full Store Flows (Registration, Cabinet, Admin, Orders, P
     const token = new URL(resetUrl).searchParams.get("token")!;
     await resetService.resetPassword({ token, newPassword: "NewPassword456" }, "127.0.0.1");
 
-    const loginRes = await authService.login({ email: buyerEmail, password: "NewPassword456" });
+    const loginRes = await authService.login({ identifier: buyerEmail, password: "NewPassword456" });
     assert.equal(loginRes.user.id, buyerId);
   });
 

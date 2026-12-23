@@ -67,13 +67,6 @@ test("Payment Module E2E: Full Online Payment, Webhooks & Admin Audit with Postg
     },
   });
 
-  const adminToken = signAccessToken({
-    sub: adminId,
-    email: "admin-pay@test-lekalo-zhiide.local",
-    role: Role.ADMIN,
-    sessionId: "sess-admin-pay-1",
-  });
-
   const customer1Token = signAccessToken({
     sub: customer1Id,
     email: "customer1-pay@test-lekalo-zhiide.local",
@@ -434,42 +427,6 @@ test("Payment Module E2E: Full Online Payment, Webhooks & Admin Audit with Postg
       assert.equal(res.statusCode, 400);
       const json = JSON.parse(res.payload);
       assert.equal(json.error?.code, "ORDER_ALREADY_PAID");
-    });
-
-    // =========================================================================
-    // ТЕСТ 12: Административный аудит входящих вебхуков (RBAC)
-    // =========================================================================
-    await t.test("12. GET /api/v1/admin/webhook-events enforces RBAC (401 unauth, 403 cust, 200 admin)", async () => {
-      // 12.1. Без токена -> 401 Unauthorized
-      const noAuth = await app.inject({
-        method: "GET",
-        url: "/api/v1/admin/webhook-events",
-      });
-      assert.equal(noAuth.statusCode, 401);
-
-      // 12.2. С токеном покупателя -> 403 Forbidden
-      const custAuth = await app.inject({
-        method: "GET",
-        url: "/api/v1/admin/webhook-events",
-        headers: { authorization: `Bearer ${customer1Token}` },
-      });
-      assert.equal(custAuth.statusCode, 403);
-
-      // 12.3. С токеном администратора -> 200 OK
-      const adminList = await app.inject({
-        method: "GET",
-        url: "/api/v1/admin/webhook-events",
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-      assert.equal(adminList.statusCode, 200);
-      const json = JSON.parse(adminList.payload);
-      assert.ok(Array.isArray(json.data.items));
-      assert.ok(json.data.meta.totalItems >= 4);
-
-      // Проверяем, что в выдаче нет утечки чувствительных секретов или подписей
-      const itemStr = JSON.stringify(json.data.items[0]);
-      assert.equal(itemStr.includes("secret"), false);
-      assert.equal(itemStr.includes("signature"), false);
     });
 
   } finally {

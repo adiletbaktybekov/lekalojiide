@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Delete,
   Body,
   Param,
   Req,
@@ -94,6 +95,23 @@ export class OrdersAdminController {
     };
   }
 
+  /**
+   * GET /api/v1/admin/orders/:id/pattern-files
+   * Файлы PDF-выкройки, купленные в этом заказе — для ручной отправки
+   * покупателю в WhatsApp/Telegram после подтверждения оплаты.
+   */
+  @Get(":id/pattern-files")
+  @HttpCode(HttpStatus.OK)
+  async getOrderPatternFiles(@Param("id") orderId: string, @Req() req: FastifyRequest) {
+    this.authenticateAdmin(req);
+    const data = await this.ordersService.getOrderPatternFiles(orderId);
+    return {
+      success: true,
+      data,
+      meta: { timestamp: new Date().toISOString() },
+    };
+  }
+
   /** GET /api/v1/admin/orders/:id/history — журнал действий и состояние доступа к файлам */
   @Get(":id/history")
   @HttpCode(HttpStatus.OK)
@@ -118,6 +136,14 @@ export class OrdersAdminController {
     const user = this.authenticateAdmin(req);
     const { action, reason } = this.parse(OrderAccessSchema, body);
     return this.ok(await this.actions.setAccess(user, orderId, action, reason));
+  }
+
+  /** DELETE /api/v1/admin/orders/:id — удалить брошенный/неоплаченный заказ (только ADMIN) */
+  @Delete(":id")
+  @HttpCode(HttpStatus.OK)
+  async remove(@Param("id", ORDER_ID) orderId: string, @Req() req: FastifyRequest) {
+    const user = this.authenticateAdmin(req);
+    return this.ok(await this.actions.deleteOrder(user, orderId));
   }
 
   /** POST /api/v1/admin/orders/:id/resend-notification — повторить письмо по текущему статусу (только ADMIN) */

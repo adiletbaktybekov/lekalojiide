@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1
 # ==============================================================================
 # LEKALO ZHIIDE BACKEND — PRODUCTION DOCKERFILE
-# NestJS 10 + Fastify Engine + Prisma ORM
+# NestJS 11 + Fastify 5 Engine + Prisma ORM
 # ==============================================================================
 
 # --- Stage 1: Base Alpine Image ---
-FROM node:18-alpine AS base
+FROM node:22-alpine AS base
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 

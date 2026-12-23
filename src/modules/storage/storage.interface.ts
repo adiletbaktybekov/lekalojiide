@@ -3,6 +3,8 @@ export interface GeneratePresignedUrlParams {
   s3Key: string;
   fileName: string;
   expiresInSeconds?: number;
+  /** "inline" открывает файл в браузере (просмотр), "attachment" (по умолчанию) — принудительно скачивает. */
+  disposition?: "inline" | "attachment";
 }
 
 export interface PresignedUrlResult {

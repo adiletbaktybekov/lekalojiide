@@ -10,11 +10,8 @@ import {
   X,
   Search,
   BookOpen,
-  Download,
   LogOut,
   ShieldCheck,
-  Scissors,
-  Ruler,
   ChevronDown,
   Heart,
 } from "lucide-react";
@@ -111,7 +108,6 @@ export function Navbar() {
     { href: "/catalog?categorySlug=plate", label: "Платья", testId: "nav-dresses" },
     { href: "/catalog?isNew=true", label: "Новинки", testId: "nav-new" },
     { href: "/payment", label: "Как оплатить", testId: "nav-payment" },
-    { href: "/delivery", label: "Печать", testId: "nav-delivery" },
     { href: "/contacts", label: "Контакты", testId: "nav-contacts" },
   ];
 
@@ -279,22 +275,6 @@ export function Navbar() {
                           <ShieldCheck className="w-3.5 h-3.5 text-brand-rose" />
                           <span>Панель администратора</span>
                         </Link>
-                        <Link
-                          href="/admin/constructor"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center space-x-2.5 px-4 py-2.5 text-brand-graphite hover:bg-brand-ivory transition-colors"
-                        >
-                          <Scissors className="w-3.5 h-3.5 text-brand-taupe" />
-                          <span>Конструктор лекал</span>
-                        </Link>
-                        <Link
-                          href="/admin/measurements"
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center space-x-2.5 px-4 py-2.5 text-brand-graphite hover:bg-brand-ivory transition-colors"
-                        >
-                          <Ruler className="w-3.5 h-3.5 text-brand-taupe" />
-                          <span>Индивидуальные мерки</span>
-                        </Link>
                       </div>
                     )}
 
@@ -313,22 +293,6 @@ export function Navbar() {
                     >
                       <BookOpen className="w-3.5 h-3.5 text-brand-taupe" />
                       <span>Библиотека выкроек</span>
-                    </Link>
-                    <Link
-                      href="/cabinet/downloads"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center space-x-2.5 px-4 py-2.5 text-brand-graphite hover:bg-brand-ivory hover:text-brand-chocolate transition-colors"
-                    >
-                      <Download className="w-3.5 h-3.5 text-brand-taupe" />
-                      <span>Центр скачивания PDF</span>
-                    </Link>
-                    <Link
-                      href="/cabinet/measurements"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center space-x-2.5 px-4 py-2.5 text-brand-graphite hover:bg-brand-ivory hover:text-brand-chocolate transition-colors"
-                    >
-                      <Ruler className="w-3.5 h-3.5 text-brand-taupe" />
-                      <span>Мои мерки</span>
                     </Link>
 
                     <div className="mt-1 pt-1 border-t border-brand-100">
@@ -487,24 +451,6 @@ export function Navbar() {
                     <ShieldCheck className="w-4 h-4 text-brand-rose" />
                     <span>Панель администратора</span>
                   </Link>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Link
-                      href="/admin/constructor"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center justify-center space-x-1.5 text-xs text-brand-chocolate bg-white px-3 py-2 rounded-md border border-brand-beige"
-                    >
-                      <Scissors className="w-3.5 h-3.5 text-brand-rose" />
-                      <span>Конструктор</span>
-                    </Link>
-                    <Link
-                      href="/admin/measurements"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center justify-center space-x-1.5 text-xs text-brand-chocolate bg-white px-3 py-2 rounded-md border border-brand-beige"
-                    >
-                      <Ruler className="w-3.5 h-3.5 text-brand-rose" />
-                      <span>Мерки</span>
-                    </Link>
-                  </div>
                 </div>
               )}
               <Link
@@ -520,20 +466,6 @@ export function Navbar() {
                 className="block text-sm text-brand-graphite py-2 px-2 rounded-md hover:bg-brand-ivory"
               >
                 Библиотека выкроек
-              </Link>
-              <Link
-                href="/cabinet/downloads"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm text-brand-graphite py-2 px-2 rounded-md hover:bg-brand-ivory"
-              >
-                Центр скачивания PDF
-              </Link>
-              <Link
-                href="/cabinet/measurements"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm text-brand-graphite py-2 px-2 rounded-md hover:bg-brand-ivory"
-              >
-                Мои мерки
               </Link>
               <button
                 type="button"

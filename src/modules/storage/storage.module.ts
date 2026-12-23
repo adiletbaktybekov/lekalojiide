@@ -4,6 +4,7 @@ import { S3StorageService } from "./s3-storage.service";
 import { R2StorageService } from "./r2-storage.service";
 import { STORAGE_SERVICE, IStorageService } from "./storage.interface";
 import { StorageAdminController } from "./storage-admin.controller";
+import { MockDownloadController } from "./mock-download.controller";
 import { PrismaService } from "../../lib/prisma.service";
 
 const VALID_STORAGE_DRIVERS = ["r2", "s3", "mock"] as const;
@@ -87,6 +88,15 @@ export function resolveStorageService(
   return mockStorage;
 }
 
+/**
+ * Создаёт IStorageService вне контейнера Nest (юнит-тесты, вызывающие сервисы
+ * напрямую через `new`). Использует ту же логику выбора драйвера по переменным
+ * окружения, что и обычный DI-провайдер STORAGE_SERVICE.
+ */
+export function createFallbackStorageService(env: NodeJS.ProcessEnv = process.env): IStorageService {
+  return resolveStorageService(new MockStorageService(), new S3StorageService(), new R2StorageService(), env);
+}
+
 const storageServiceProvider: Provider = {
   provide: STORAGE_SERVICE,
   useFactory: (
@@ -98,7 +108,7 @@ const storageServiceProvider: Provider = {
 };
 
 @Module({
-  controllers: [StorageAdminController],
+  controllers: [StorageAdminController, MockDownloadController],
   providers: [
     MockStorageService,
     S3StorageService,

@@ -24,6 +24,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Local mock storage uploads (dev-only, never used in production — see mock-storage.service.ts)
+frontend/public/images/mock-uploads/
+
 # Database dumps & temporary files
 scratch/
 *.sql.gz

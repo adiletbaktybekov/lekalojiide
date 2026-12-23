@@ -1,17 +1,14 @@
 import test from "node:test";
 import * as assert from "node:assert/strict";
 import { Role } from "@prisma/client";
-import { ForbiddenException } from "@nestjs/common";
 import { AppExceptionFilter } from "../src/common/filters/app-exception.filter";
 import { UsersAdminController } from "../src/modules/auth/users-admin.controller";
 import { StatsAdminController } from "../src/modules/auth/stats-admin.controller";
 import { OrdersAdminController } from "../src/modules/orders/orders-admin.controller";
 import { CatalogAdminController } from "../src/modules/catalog/catalog-admin.controller";
 import { StorageAdminController } from "../src/modules/storage/storage-admin.controller";
-import { ConstructorController } from "../src/modules/constructor/constructor.controller";
 import { OrdersService } from "../src/modules/orders/orders.service";
 import { CabinetService } from "../src/modules/cabinet/cabinet.service";
-import { MeasurementsService } from "../src/modules/measurements/measurements.service";
 import { CartService } from "../src/modules/cart/cart.service";
 import { AuthService } from "../src/modules/auth/auth.service";
 import { MockStorageService } from "../src/modules/storage/mock-storage.service";
@@ -86,14 +83,13 @@ test("1. AppExceptionFilter: masks raw 500 Prisma/SQL internal errors in product
   }
 });
 
-test("2. Admin & Constructor Controllers: reject unauthenticated (401) and CUSTOMER JWT (403)", async () => {
+test("2. Admin Controllers: reject unauthenticated (401) and CUSTOMER JWT (403)", async () => {
   const dummyPrismaSvc: any = { client: {} };
   const usersAdmin = new UsersAdminController(dummyPrismaSvc);
   const statsAdmin = new StatsAdminController(dummyPrismaSvc);
   const ordersAdmin = new OrdersAdminController({} as any);
   const catalogAdmin = new CatalogAdminController({} as any);
   const storageAdmin = new StorageAdminController(new MockStorageService(), dummyPrismaSvc);
-  const constructorCtrl = new ConstructorController({} as any);
 
   const checks: Array<{ name: string; fn: (req: any) => Promise<any> }> = [
     { name: "UsersAdmin.getUsers", fn: (r) => usersAdmin.getUsers(r) },
@@ -104,7 +100,6 @@ test("2. Admin & Constructor Controllers: reject unauthenticated (401) and CUSTO
     { name: "StorageAdmin.uploadImage", fn: (r) => storageAdmin.uploadImage({}, r) },
     { name: "StorageAdmin.getTestDownloadUrl", fn: (r) => storageAdmin.getTestDownloadUrl("v1", "f1", r) },
     { name: "StorageAdmin.getInstructionTestDownloadUrl", fn: (r) => storageAdmin.getInstructionTestDownloadUrl("i1", r) },
-    { name: "Constructor.listProjects", fn: (r) => constructorCtrl.listProjects(r) },
   ];
 
   for (const c of checks) {
@@ -121,7 +116,7 @@ test("2. Admin & Constructor Controllers: reject unauthenticated (401) and CUSTO
   }
 });
 
-test("3. Buyer Data Isolation (IDOR): Customer B cannot access Customer A orders, PDFs, instructions, measurements, cart, or sessions", async () => {
+test("3. Buyer Data Isolation (IDOR): Customer B cannot access Customer A orders, PDFs, instructions, cart, or sessions", async () => {
   // 3a. Order IDOR
   const ordersPrisma: any = {
     order: {
@@ -171,28 +166,6 @@ test("3. Buyer Data Isolation (IDOR): Customer B cannot access Customer A orders
   await assert.rejects(
     () => cabinetService.getInstructionDownloadUrl(CUSTOMER_B, "00000000-0000-4000-8000-000000000602"),
     (err: any) => err instanceof ForbiddenError && err.statusCode === 403
-  );
-
-  // 3c. MeasurementProfile IDOR
-  const measurementsPrisma: any = {
-    measurementProfile: {
-      findUnique: async () => ({
-        id: "00000000-0000-4000-8000-000000000701",
-        userId: CUSTOMER_A.sub,
-        name: "Private A",
-        measurementsJson: { bust: 880 },
-        unit: "MM",
-      }),
-    },
-  };
-  const measurementsService = new MeasurementsService({ client: measurementsPrisma } as any);
-  await assert.rejects(
-    () => measurementsService.getProfile("00000000-0000-4000-8000-000000000701", CUSTOMER_B),
-    (err: any) => err instanceof ForbiddenException
-  );
-  await assert.rejects(
-    () => measurementsService.archiveProfile("00000000-0000-4000-8000-000000000701", CUSTOMER_B),
-    (err: any) => err instanceof ForbiddenException
   );
 
   // 3d. Cart item & Session IDOR

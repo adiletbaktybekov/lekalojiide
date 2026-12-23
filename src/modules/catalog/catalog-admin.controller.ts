@@ -25,6 +25,7 @@ import {
   UpdateVariantPriceSchema,
   UpdateFormatPricesSchema,
   AddProductImageSchema,
+  UpdateProductImageSchema,
   CreateSizeSchema,
   UpdateSizeSchema,
   SizeIdParamSchema,
@@ -305,6 +306,26 @@ export class CatalogAdminController {
   }
 
   /**
+   * DELETE /api/v1/admin/products/:id
+   * Полное удаление выкройки (только для ADMIN — необратимое действие).
+   * Запрещено, если по товару уже были заказы: тогда используйте снятие с публикации.
+   */
+  @Delete("products/:id")
+  @HttpCode(HttpStatus.OK)
+  async deleteProduct(@Param("id") id: string, @Req() req: FastifyRequest) {
+    this.checkOrigin(req);
+    const user = extractAuthUser(req.headers.authorization);
+    checkRolePermissions(user.role, [Role.ADMIN]);
+
+    const data = await this.catalogService.deleteProduct(id);
+    return {
+      success: true,
+      data,
+      meta: { timestamp: new Date().toISOString() },
+    };
+  }
+
+  /**
    * PATCH /api/v1/admin/products/:id/status
    * Публикация / снятие с публикации выкройки
    */
@@ -458,6 +479,37 @@ export class CatalogAdminController {
     }
 
     const data = await this.catalogService.addProductImage(id, parseRes.data);
+    return {
+      success: true,
+      data,
+      meta: { timestamp: new Date().toISOString() },
+    };
+  }
+
+  /**
+   * PATCH /api/v1/admin/products/:id/images/:imageId
+   * Сделать фото обложкой и/или изменить порядок показа
+   */
+  @Patch("products/:id/images/:imageId")
+  @HttpCode(HttpStatus.OK)
+  async updateProductImage(
+    @Param("id") id: string,
+    @Param("imageId") imageId: string,
+    @Body() body: unknown,
+    @Req() req: FastifyRequest
+  ) {
+    this.authenticateAdmin(req);
+
+    const parseRes = UpdateProductImageSchema.safeParse(body);
+    if (!parseRes.success) {
+      throw new UnprocessableEntityError(
+        "VALIDATION_ERROR",
+        "Ошибка валидации данных изображения",
+        parseRes.error.format()
+      );
+    }
+
+    const data = await this.catalogService.updateProductImage(id, imageId, parseRes.data);
     return {
       success: true,
       data,

@@ -77,8 +77,8 @@ export class ManualPaymentsController {
   @HttpCode(HttpStatus.OK)
   async notify(@Param("orderId") orderId: string, @Body() body: unknown, @Req() req: FastifyRequest) {
     const user = this.mutate(req);
-    const { senderName } = parse(NotifyTransferSchema, body);
-    return ok(await this.manualPayments.notifyTransfer(user, orderIdOf(orderId), senderName));
+    const { senderName, receiptImageData } = parse(NotifyTransferSchema, body);
+    return ok(await this.manualPayments.notifyTransfer(user, orderIdOf(orderId), senderName, receiptImageData));
   }
 
   @Get("admin/manual-payments")

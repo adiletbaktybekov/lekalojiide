@@ -8,6 +8,7 @@ import { PurchaseEntitlement, DownloadUrlResponse } from "../../../types";
 import { api } from "../../../lib/api";
 import { Button } from "../../../components/ui/Button";
 import { CabinetNav } from "../../../components/cabinet/CabinetNav";
+import { isDeprecatedStorageUrl } from "../../../lib/image-url";
 import {
   Download,
   FileText,
@@ -59,6 +60,20 @@ export default function CabinetLibraryPage() {
     }
   }, [user]);
 
+  // window.open() вызванный ПОСЛЕ await сетевого запроса часто блокируется
+  // поп-ап блокерами браузера (особенно Safari/iOS) — к моменту ответа сервера
+  // браузер уже не считает это прямым следствием клика пользователя. Вместо
+  // этого кликаем скрытую ссылку: файл отдаётся с Content-Disposition:
+  // attachment, поэтому страница не покидается, просто начинается скачивание.
+  const triggerDownload = (url: string) => {
+    const a = document.createElement("a");
+    a.href = url;
+    a.rel = "noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
   const handleDownloadFile = async (
     entitlementId: string,
     versionNumber?: number
@@ -75,8 +90,7 @@ export default function CabinetLibraryPage() {
 
       if (res.success && res.data) {
         setDownloadResult(res.data);
-        // Automatically open or trigger link
-        window.open(res.data.downloadUrl, "_blank");
+        triggerDownload(res.data.downloadUrl);
       }
     } catch (err: any) {
       setDownloadError(
@@ -96,7 +110,7 @@ export default function CabinetLibraryPage() {
       }>(`/api/v1/cabinet/instructions/${instructionId}/download-url`);
 
       if (res.success && res.data) {
-        window.open(res.data.downloadUrl, "_blank");
+        triggerDownload(res.data.downloadUrl);
       }
     } catch (err: any) {
       setDownloadError(err.message || "Не удалось скачать инструкцию.");
@@ -130,13 +144,6 @@ export default function CabinetLibraryPage() {
               Бессрочный доступ ко всем приобретенным электронным лекалам и обновлениям версий
             </p>
           </div>
-
-          <Link href="/cabinet/downloads">
-            <Button variant="outline" size="sm">
-              <Download className="w-4 h-4 mr-1.5" />
-              Центр прямой загрузки
-            </Button>
-          </Link>
         </div>
 
         {/* Global Download Error Notice */}
@@ -220,7 +227,7 @@ export default function CabinetLibraryPage() {
                     <div className="flex items-start justify-between gap-4 mb-4">
                       <div className="flex items-center space-x-3">
                         <div className="w-12 h-14 bg-brand-50 border border-atelier-border rounded-sm overflow-hidden flex items-center justify-center shrink-0">
-                          {coverUrl ? (
+                          {coverUrl && !isDeprecatedStorageUrl(coverUrl) ? (
                             <img
                               src={coverUrl}
                               alt=""

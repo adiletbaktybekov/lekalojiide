@@ -5,9 +5,15 @@ export const LEGAL_CONFIG = {
   jurisdiction: "Кыргызская Республика",
   city: "г. Бишкек",
   support: {
-    email: "admin@lekalojiide.com",
-    phone: LEGAL_PENDING_STATUS,
+    email: "mataikizijide1990@gmail.com",
+    phone: "+996 707 900 627",
     hours: "Пн–Пт, 10:00 – 19:00 (KGT / UTC+6)",
+  },
+  social: {
+    instagram: "https://www.instagram.com/lekalo_zhiide/",
+    // wa.me/t.me принимают номер без ведущего "+" и пробелов.
+    whatsapp: "https://wa.me/996707900627",
+    telegram: "https://t.me/+996707900627",
   },
   seller: {
     isVerifiedForLaunch: false,
@@ -23,7 +29,6 @@ export const LEGAL_CONFIG = {
     terms: "/terms",
     privacy: "/privacy",
     returns: "/returns",
-    delivery: "/delivery",
     contacts: "/contacts",
   },
 } as const;

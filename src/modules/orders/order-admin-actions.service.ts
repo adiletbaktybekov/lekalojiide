@@ -81,6 +81,64 @@ export class OrderAdminActionsService {
     }, TX_OPTIONS);
   }
 
+  /**
+   * Полное удаление заказа. Разрешено только для брошенных/неоплаченных
+   * заказов (PENDING, PENDING_PAYMENT, CANCELLED) — они не являются
+   * реальными сделками. Оплаченные/возвращённые заказы (PAID,
+   * PARTIALLY_REFUNDED, REFUNDED) и заказы с действующими правами на
+   * скачивание удалить нельзя — это стёрло бы историю покупок и доступ
+   * покупателя к уже оплаченным файлам.
+   */
+  async deleteOrder(actor: AccessTokenPayload, orderId: string) {
+    this.assertAdmin(actor);
+    return this.prisma.$transaction(async (tx) => {
+      const order = await this.lockAndLoad(tx, orderId);
+
+      const REAL_TRANSACTION: OrderStatus[] = [
+        OrderStatus.PAID,
+        OrderStatus.PARTIALLY_REFUNDED,
+        OrderStatus.REFUNDED,
+      ];
+      if (REAL_TRANSACTION.includes(order.status)) {
+        throw new BadRequestError(
+          "ORDER_HAS_PAYMENT",
+          "Нельзя удалить оплаченный заказ — по нему есть история оплаты и доступ покупателя к файлам. Отмените доступ вместо удаления."
+        );
+      }
+
+      const entitlementCount = await tx.purchaseEntitlement.count({
+        where: { orderItem: { orderId } },
+      });
+      if (entitlementCount > 0) {
+        throw new BadRequestError(
+          "ORDER_HAS_ENTITLEMENTS",
+          "Нельзя удалить заказ — по нему уже выданы права на скачивание файлов."
+        );
+      }
+
+      const orderItems = await tx.orderItem.findMany({ where: { orderId }, select: { id: true } });
+      const orderItemIds = orderItems.map((i) => i.id);
+      const payments = await tx.payment.findMany({ where: { orderId }, select: { id: true } });
+      const paymentIds = payments.map((p) => p.id);
+
+      await tx.paymentWebhookEvent.deleteMany({ where: { paymentId: { in: paymentIds } } });
+      await tx.refundItem.deleteMany({ where: { orderItemId: { in: orderItemIds } } });
+      await tx.refund.deleteMany({ where: { orderId } });
+      await tx.payment.deleteMany({ where: { orderId } });
+      await tx.orderItem.deleteMany({ where: { orderId } });
+
+      await this.audit(tx, actor, orderId, {
+        event: "ORDER_DELETED",
+        orderNumber: order.orderNumber,
+        status: order.status,
+      });
+
+      await tx.order.delete({ where: { id: orderId } });
+
+      return { orderId, orderNumber: order.orderNumber };
+    }, TX_OPTIONS);
+  }
+
   async resendNotification(actor: AccessTokenPayload, orderId: string) {
     this.assertAdmin(actor);
     const order = await this.prisma.order.findUnique({

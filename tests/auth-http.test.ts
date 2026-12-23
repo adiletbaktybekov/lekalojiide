@@ -24,9 +24,12 @@ function createMockPrisma() {
     users,
     sessions,
     user: {
-      async findUnique(args: { where: { email?: string; id?: string } }) {
+      async findUnique(args: { where: { email?: string; phone?: string; id?: string } }) {
         if (args.where.email) {
           return users.find((u) => u.email.toLowerCase() === args.where.email?.toLowerCase()) || null;
+        }
+        if (args.where.phone) {
+          return users.find((u) => u.phone === args.where.phone) || null;
         }
         if (args.where.id) {
           return users.find((u) => u.id === args.where.id) || null;
@@ -173,6 +176,7 @@ test("HTTP Auth: POST /api/v1/auth/register creates user and returns 201 with Se
     url: "/api/v1/auth/register",
     payload: {
       email: "new_buyer@lekalo.kg",
+      phone: "+996701000001",
       password: "StrongPassword123!",
       firstName: "Айсулуу",
       lastName: "Иманалиева",
@@ -220,14 +224,14 @@ test("HTTP Auth: POST /api/v1/auth/login succeeds with 200 and fails with 401 on
   await app.inject({
     method: "POST",
     url: "/api/v1/auth/register",
-    payload: { email: "user@lekalo.kg", password: "Password123!" },
+    payload: { email: "user@lekalo.kg", phone: "+996701000002", password: "Password123!" },
   });
 
-  // Успешный вход
+  // Успешный вход по телефону
   const loginRes = await app.inject({
     method: "POST",
     url: "/api/v1/auth/login",
-    payload: { email: "user@lekalo.kg", password: "Password123!" },
+    payload: { identifier: "+996701000002", password: "Password123!" },
   });
 
   assert.strictEqual(loginRes.statusCode, 200);
@@ -239,7 +243,7 @@ test("HTTP Auth: POST /api/v1/auth/login succeeds with 200 and fails with 401 on
   const failRes = await app.inject({
     method: "POST",
     url: "/api/v1/auth/login",
-    payload: { email: "user@lekalo.kg", password: "WrongPassword1!" },
+    payload: { identifier: "+996701000002", password: "WrongPassword1!" },
   });
 
   assert.strictEqual(failRes.statusCode, 401);
@@ -256,7 +260,7 @@ test("HTTP Auth: Refresh token rotation via cookies and logout flow", async () =
   const regRes = await app.inject({
     method: "POST",
     url: "/api/v1/auth/register",
-    payload: { email: "cookie_user@lekalo.kg", password: "Password123!" },
+    payload: { email: "cookie_user@lekalo.kg", phone: "+996701000003", password: "Password123!" },
   });
 
   const regJson = JSON.parse(regRes.body);
@@ -324,6 +328,7 @@ test("HTTP Auth: CSRF / Origin violation returns 403 Forbidden", async () => {
     headers: { origin: "https://evil-unauthorized-site.com" },
     payload: {
       email: "csrf_test@lekalo.kg",
+      phone: "+996701000004",
       password: "Password123!",
     },
   });
@@ -359,6 +364,7 @@ test("HTTP Auth: Allowed Production Origin (https://lekalojiide.vercel.app) pass
     headers: { origin: "https://lekalojiide.vercel.app" },
     payload: {
       email: "production_allowed@lekalo.kg",
+      phone: "+996701000005",
       password: "Password123!",
       fullName: "Production User",
     },

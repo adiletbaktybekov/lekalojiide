@@ -293,7 +293,7 @@ export default function CabinetPage() {
         </div>
 
         {/* Quick Nav Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
           <Link
             href="/cabinet/library"
             className="p-6 bg-white border border-atelier-border rounded-sm hover:shadow-md transition-all group"
@@ -304,19 +304,6 @@ export default function CabinetPage() {
             </h3>
             <p className="text-xs text-atelier-muted mt-1 leading-relaxed">
               Все купленные цифровые выкройки, доступные для скачивания.
-            </p>
-          </Link>
-
-          <Link
-            href="/cabinet/downloads"
-            className="p-6 bg-white border border-atelier-border rounded-sm hover:shadow-md transition-all group"
-          >
-            <Download className="w-8 h-8 text-brand-800 mb-3 group-hover:scale-110 transition-transform" />
-            <h3 className="font-serif font-bold text-lg text-brand-950">
-              Центр скачивания
-            </h3>
-            <p className="text-xs text-atelier-muted mt-1 leading-relaxed">
-              Генерация защищенных ссылок на PDF-лекала и инструкции по сборке.
             </p>
           </Link>
 

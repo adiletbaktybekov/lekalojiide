@@ -66,9 +66,6 @@ export function TrustGuaranteeStrip({ variant = "full" }: TrustGuaranteeStripPro
           })}
         </div>
         <div className="pt-2.5 border-t border-brand-beige flex flex-wrap gap-x-4 gap-y-1 text-xs text-brand-taupe">
-          <Link href={LEGAL_CONFIG.routes.delivery} className="hover:text-brand-chocolate underline">
-            Цифровая доставка и печать
-          </Link>
           <Link href={LEGAL_CONFIG.routes.returns} className="hover:text-brand-chocolate underline">
             Правила возврата
           </Link>
@@ -100,12 +97,6 @@ export function TrustGuaranteeStrip({ variant = "full" }: TrustGuaranteeStripPro
               className="text-brand-chocolate hover:text-brand-rose underline underline-offset-4 transition-colors"
             >
               Оплата и безопасность
-            </Link>
-            <Link
-              href={LEGAL_CONFIG.routes.delivery}
-              className="text-brand-chocolate hover:text-brand-rose underline underline-offset-4 transition-colors"
-            >
-              Доставка файлов
             </Link>
             <Link
               href={LEGAL_CONFIG.routes.returns}

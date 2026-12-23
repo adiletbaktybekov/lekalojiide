@@ -7,6 +7,7 @@ import {
   Req,
   HttpCode,
   HttpStatus,
+  Optional,
 } from "@nestjs/common";
 import { FastifyRequest } from "fastify";
 import { OrdersService } from "./orders.service";
@@ -15,13 +16,27 @@ import { CheckoutDtoSchema, assertCheckoutLegalConsent } from "./orders.dto";
 import { extractAuthUser } from "../auth/auth.guard";
 import { UnprocessableEntityError, ForbiddenError } from "../../utils/errors";
 import { isAllowedOrigin } from "../../config/http.config";
+import { InMemoryRateLimiter } from "../../utils/rate-limiter";
 
 @Controller("orders")
 export class OrdersController {
+  private readonly checkoutRateLimiter: InMemoryRateLimiter;
+
   constructor(
     private readonly ordersService: OrdersService,
-    private readonly paymentsService: PaymentsService
-  ) {}
+    private readonly paymentsService: PaymentsService,
+    @Optional() checkoutRateLimiter?: InMemoryRateLimiter
+  ) {
+    this.checkoutRateLimiter =
+      checkoutRateLimiter ||
+      new InMemoryRateLimiter(
+        15 * 60 * 1000, // 15 минут
+        10,             // максимум 10 попыток оформления заказа за 15 минут
+        10_000,
+        "CHECKOUT_RATE_LIMITED",
+        "Слишком много попыток оформления заказа за короткое время. Повторите попытку через несколько минут."
+      );
+  }
 
   /**
    * Проверка Origin для защиты от CSRF при оформлении заказов
@@ -55,6 +70,14 @@ export class OrdersController {
   async checkout(@Body() body: unknown, @Req() req: FastifyRequest) {
     this.checkOrigin(req);
     const user = extractAuthUser(req.headers.authorization);
+
+    const clientIp =
+      (req.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() ||
+      req.ip ||
+      "unknown";
+    const rateKey = `checkout:${clientIp}:${user.sub}`;
+    this.checkoutRateLimiter.check(rateKey);
+    this.checkoutRateLimiter.increment(rateKey);
 
     const parseRes = CheckoutDtoSchema.safeParse(body || {});
     if (!parseRes.success) {

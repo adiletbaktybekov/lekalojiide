@@ -27,7 +27,12 @@ const PNG = `data:image/png;base64,${Buffer.concat([
   Buffer.alloc(120, 1),
 ]).toString("base64")}`;
 
+const QR_ID = "testqr1";
+const CARD_ID = "testcard1";
+const QR_METHOD_ID = `qr:${QR_ID}`;
+const CARD_METHOD_ID = `card:${CARD_ID}`;
 const QR_READY = {
+  id: QR_ID,
   enabled: true,
   bankName: "Тест-Банк",
   recipientName: "Тестовый Получатель",
@@ -35,6 +40,7 @@ const QR_READY = {
   qrImageData: PNG,
 };
 const VISA_READY = {
+  id: CARD_ID,
   enabled: true,
   bankName: "Тест-Банк 2",
   currency: "USD",
@@ -120,7 +126,8 @@ test("Ручная оплата QR/Visa: полный сценарий", async (
     const body = res.body ? JSON.parse(res.body) : null;
     return { status: res.statusCode, data: body?.data, code: body?.error?.code ?? body?.code, raw: res.body, headers: res.headers };
   };
-  const saveConfig = (qr: object, visa: object) => call("PUT", "/admin/manual-payments/config", "admin", { qr, visa });
+  const saveConfig = (qrMethods: object[], cardMethods: object[]) =>
+    call("PUT", "/admin/manual-payments/config", "admin", { qrMethods, cardMethods });
   const newOrder = async () => {
     const added = await call("POST", "/cart/items", "buyer", { variantId: variant.id });
     assert.ok(added.status < 300, `корзина: ${added.raw}`);
@@ -141,30 +148,34 @@ test("Ручная оплата QR/Visa: полный сценарий", async (
       assert.equal((await call("GET", "/admin/manual-payments/config")).status, 401);
       assert.equal((await call("GET", "/admin/manual-payments/config", "buyer")).status, 403);
       assert.equal((await call("GET", "/admin/manual-payments/config", "manager")).status, 403);
-      assert.equal((await call("PUT", "/admin/manual-payments/config", "manager", { qr: {}, visa: {} })).status, 403);
+      assert.equal((await call("PUT", "/admin/manual-payments/config", "manager", { qrMethods: [], cardMethods: [] })).status, 403);
       for (const publicDetails of ["4000 0000 CVV 123", "карта, пин 1234", "действует до 12/28"]) {
-        assert.equal((await saveConfig({}, { ...VISA_READY, publicDetails })).status, 422, publicDetails);
+        assert.equal((await saveConfig([], [{ ...VISA_READY, publicDetails }])).status, 422, publicDetails);
       }
-      assert.equal((await saveConfig({ ...QR_READY, qrImageData: "data:image/svg+xml;base64,PHN2Zz4=" }, {})).status, 422);
+      assert.equal((await saveConfig([{ ...QR_READY, qrImageData: "data:image/svg+xml;base64,PHN2Zz4=" }], [])).status, 422);
       assert.equal(
-        (await saveConfig({ ...QR_READY, qrImageData: `data:image/png;base64,${Buffer.alloc(200, 60).toString("base64")}` }, {})).status,
+        (await saveConfig([{ ...QR_READY, qrImageData: `data:image/png;base64,${Buffer.alloc(200, 60).toString("base64")}` }], [])).status,
         422,
         "подделанный PNG"
       );
     });
 
     await t.test("Публичный список: только активные способы и без реквизитов", async () => {
-      await saveConfig({ enabled: false }, { enabled: false });
+      await saveConfig([], []);
       assert.deepEqual((await call("GET", "/manual-payments/methods")).data, []);
-      assert.equal((await saveConfig(QR_READY, { ...VISA_READY, enabled: false })).status, 200);
+      assert.equal((await saveConfig([QR_READY], [{ ...VISA_READY, enabled: false }])).status, 200);
       const res = await call("GET", "/manual-payments/methods");
-      assert.deepEqual(res.data.map((m: any) => m.id), ["qr_kg"]);
+      assert.deepEqual(res.data.map((m: any) => m.id), [QR_METHOD_ID]);
       for (const secret of ["TEST-ACCOUNT-1", "Тестовый Получатель", "base64", "TEST-CARD"]) {
         assert.ok(!res.raw.includes(secret), `утечка: ${secret}`);
       }
       assert.ok(!(await call("GET", "/catalog/homepage")).raw.includes("TEST-ACCOUNT-1"), "утечка через главную");
-      assert.equal((await saveConfig(QR_READY, { ...VISA_READY, kgsPerUnit: undefined })).data.methods[1].available, false, "без курса");
-      assert.equal((await saveConfig(QR_READY, VISA_READY)).data.methods[1].available, true);
+      assert.equal(
+        (await saveConfig([QR_READY], [{ ...VISA_READY, kgsPerUnit: undefined }])).data.methods[1].available,
+        false,
+        "без курса"
+      );
+      assert.equal((await saveConfig([QR_READY], [VISA_READY])).data.methods[1].available, true);
     });
 
     let orderId = "";
@@ -174,15 +185,15 @@ test("Ручная оплата QR/Visa: полный сценарий", async (
       assert.equal((await call("POST", `/admin/manual-payments/${orderId}/confirm`, "admin", confirmBody)).status, 400);
       assert.equal((await call("GET", `/orders/${orderId}/manual-payment`)).status, 401);
       assert.equal((await call("GET", `/orders/${orderId}/manual-payment`, "stranger")).status, 404);
-      assert.equal((await call("POST", `/orders/${orderId}/manual-payment`, "stranger", { methodId: "qr_kg" })).status, 404);
-      assert.equal((await call("POST", `/orders/not-a-uuid/manual-payment`, "buyer", { methodId: "qr_kg" })).status, 404);
+      assert.equal((await call("POST", `/orders/${orderId}/manual-payment`, "stranger", { methodId: QR_METHOD_ID })).status, 404);
+      assert.equal((await call("POST", `/orders/not-a-uuid/manual-payment`, "buyer", { methodId: QR_METHOD_ID })).status, 404);
       assert.equal((await call("POST", `/orders/${orderId}/manual-payment`, "buyer", { methodId: "cash" })).status, 422);
       assert.equal(
-        (await call("POST", `/orders/${orderId}/manual-payment`, "buyer", { methodId: "qr_kg" }, { origin: "https://evil.example" })).status,
+        (await call("POST", `/orders/${orderId}/manual-payment`, "buyer", { methodId: QR_METHOD_ID }, { origin: "https://evil.example" })).status,
         403
       );
 
-      const res = await call("POST", `/orders/${orderId}/manual-payment`, "buyer", { methodId: "qr_kg", amount: 1 });
+      const res = await call("POST", `/orders/${orderId}/manual-payment`, "buyer", { methodId: QR_METHOD_ID, amount: 1 });
       assert.equal(res.status, 200, res.raw);
       assert.equal(res.data.status, "PENDING_PAYMENT");
       assert.deepEqual(res.data.payable, { amount: 450, currency: "KGS", kgsPerUnit: null });
@@ -190,22 +201,22 @@ test("Ручная оплата QR/Visa: полный сценарий", async (
       assert.equal(res.headers["cache-control"], "private, no-store");
       assert.equal((await entitlements(orderId)).length, 0);
 
-      await call("POST", `/orders/${orderId}/manual-payment`, "buyer", { methodId: "qr_kg" });
+      await call("POST", `/orders/${orderId}/manual-payment`, "buyer", { methodId: QR_METHOD_ID });
       assert.equal(await prisma.payment.count({ where: { orderId } }), 1, "повторный клик не плодит платежи");
     });
 
     await t.test("Visa: сумма по курсу владельца, смена способа закрывает старую попытку", async () => {
-      const res = await call("POST", `/orders/${orderId}/manual-payment`, "buyer", { methodId: "visa_intl" });
+      const res = await call("POST", `/orders/${orderId}/manual-payment`, "buyer", { methodId: CARD_METHOD_ID });
       assert.deepEqual(res.data.payable, { amount: 5, currency: "USD", kgsPerUnit: 90 });
       const rows = await prisma.payment.findMany({ where: { orderId }, orderBy: { createdAt: "asc" } });
       assert.deepEqual(rows.map((p) => p.status), ["CANCELED", "PENDING"]);
-      await saveConfig(QR_READY, { ...VISA_READY, kgsPerUnit: 45 });
+      await saveConfig([QR_READY], [{ ...VISA_READY, kgsPerUnit: 45 }]);
       assert.equal((await call("GET", `/orders/${orderId}/manual-payment`, "buyer")).data.payable.amount, 5, "курс зафиксирован");
-      await saveConfig(QR_READY, { ...VISA_READY, enabled: false });
+      await saveConfig([QR_READY], [{ ...VISA_READY, enabled: false }]);
       const off = (await call("GET", `/orders/${orderId}/manual-payment`, "buyer")).data;
       assert.equal(off.method, null);
       assert.equal(off.methodDisabled, true);
-      await saveConfig(QR_READY, VISA_READY);
+      await saveConfig([QR_READY], [VISA_READY]);
     });
 
     await t.test("«Я перевёл» — не подтверждение; покупатель и менеджер не могут подтвердить", async () => {
@@ -213,7 +224,7 @@ test("Ручная оплата QR/Visa: полный сценарий", async (
       assert.ok(res.data.customerNotifiedAt);
       assert.equal(await statusOf(orderId), "PENDING_PAYMENT");
       assert.equal((await entitlements(orderId)).length, 0);
-      assert.equal((await call("POST", `/orders/${orderId}/manual-payment`, "buyer", { methodId: "qr_kg" })).code, "TRANSFER_ALREADY_REPORTED");
+      assert.equal((await call("POST", `/orders/${orderId}/manual-payment`, "buyer", { methodId: QR_METHOD_ID })).code, "TRANSFER_ALREADY_REPORTED");
       assert.equal((await call("POST", `/admin/manual-payments/${orderId}/confirm`, "buyer", confirmBody)).status, 403);
       assert.equal((await call("POST", `/admin/manual-payments/${orderId}/confirm`, "manager", confirmBody)).status, 403);
       assert.equal((await call("POST", `/admin/manual-payments/${orderId}/confirm`, undefined, confirmBody)).status, 401);
@@ -222,7 +233,12 @@ test("Ручная оплата QR/Visa: полный сценарий", async (
       const list = (await call("GET", "/admin/manual-payments", "manager")).data;
       assert.equal(list.find((o: any) => o.orderId === orderId).senderName, "Айгуль");
       const adminView = (await call("GET", `/admin/orders/${orderId}`, "admin")).data;
-      assert.deepEqual(adminView.payments[0].manualTransfer, { payableAmount: 5, payableCurrency: "USD", senderName: "Айгуль" });
+      assert.deepEqual(adminView.payments[0].manualTransfer, {
+        payableAmount: 5,
+        payableCurrency: "USD",
+        senderName: "Айгуль",
+        receiptImageData: null,
+      });
     });
 
     await t.test("Старый эквайринг изолирован: ни webhook, ни новая попытка не трогают ручной заказ", async () => {
@@ -258,7 +274,7 @@ test("Ручная оплата QR/Visa: полный сценарий", async (
       assert.equal(state.rejectionReason, "Зачисления нет");
       assert.equal(state.availableMethods.length, 2);
       assert.equal((await call("POST", `/admin/manual-payments/${orderId}/confirm`, "admin", confirmBody)).code, "PAYMENT_NOT_AWAITING");
-      assert.equal((await call("POST", `/orders/${orderId}/manual-payment`, "buyer", { methodId: "qr_kg" })).status, 200);
+      assert.equal((await call("POST", `/orders/${orderId}/manual-payment`, "buyer", { methodId: QR_METHOD_ID })).status, 200);
     });
 
     await t.test("Подтверждение: два одновременных клика дают одну выдачу; файл скачивает только владелец", async () => {
@@ -280,7 +296,7 @@ test("Ручная оплата QR/Visa: полный сценарий", async (
       assert.ok(!ok.raw.includes("patterns/"), "внутренний путь файла не раскрывается");
       assert.equal((await call("POST", url, "stranger", {})).status, 403);
       assert.equal((await call("POST", url)).status, 401);
-      assert.equal((await call("POST", `/orders/${orderId}/manual-payment`, "buyer", { methodId: "qr_kg" })).code, "ORDER_ALREADY_PAID");
+      assert.equal((await call("POST", `/orders/${orderId}/manual-payment`, "buyer", { methodId: QR_METHOD_ID })).code, "ORDER_ALREADY_PAID");
       assert.equal((await call("POST", `/admin/orders/${orderId}/cancel`, "admin", { reason: "ошибка" })).code, "ORDER_NOT_CANCELLABLE");
     });
 
@@ -306,10 +322,10 @@ test("Ручная оплата QR/Visa: полный сценарий", async (
 
     await t.test("Отмена неоплаченного заказа закрывает оплату", async () => {
       const id = await newOrder();
-      await call("POST", `/orders/${id}/manual-payment`, "buyer", { methodId: "qr_kg" });
+      await call("POST", `/orders/${id}/manual-payment`, "buyer", { methodId: QR_METHOD_ID });
       assert.equal((await call("POST", `/admin/orders/${id}/cancel`, "admin", { reason: "Передумал" })).data.status, "CANCELLED");
       assert.equal((await call("POST", `/admin/manual-payments/${id}/confirm`, "admin", confirmBody)).code, "PAYMENT_NOT_AWAITING");
-      assert.equal((await call("POST", `/orders/${id}/manual-payment`, "buyer", { methodId: "qr_kg" })).code, "ORDER_CLOSED");
+      assert.equal((await call("POST", `/orders/${id}/manual-payment`, "buyer", { methodId: QR_METHOD_ID })).code, "ORDER_CLOSED");
       assert.equal((await entitlements(id)).length, 0);
     });
 

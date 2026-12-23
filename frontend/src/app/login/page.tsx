@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "../../lib/auth-context";
 import { Button } from "../../components/ui/Button";
-import { AlertCircle, Lock, Mail } from "lucide-react";
+import { AlertCircle, Lock, Phone } from "lucide-react";
 
 function getSafeRedirectUrl(param: string | null): string {
   if (!param) return "/cabinet";
@@ -29,7 +29,7 @@ function LoginForm() {
   const redirectParam = searchParams.get("redirect");
   const targetRedirect = getSafeRedirectUrl(redirectParam);
 
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +40,7 @@ function LoginForm() {
     setIsLoading(true);
 
     try {
-      const loggedUser = await login(email, password);
+      const loggedUser = await login(identifier, password);
       if (redirectParam) {
         router.push(targetRedirect);
       } else if (loggedUser?.role === "ADMIN") {
@@ -83,16 +83,17 @@ function LoginForm() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-xs font-medium text-brand-chocolate mb-1.5">
-            Email *
+            Телефон или email *
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-brand-taupe absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Phone className="w-4 h-4 text-brand-taupe absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
-              type="email"
+              type="text"
+              autoComplete="username"
               required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@example.com"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              placeholder="+996 700 123 456"
               className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-brand-300 rounded-md text-brand-chocolate placeholder-brand-taupe focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all"
             />
           </div>

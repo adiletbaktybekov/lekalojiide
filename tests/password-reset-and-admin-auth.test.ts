@@ -30,6 +30,11 @@ function createInMemoryAuthPrisma() {
             if (u.email === where.email) return u;
           }
         }
+        if (where.phone) {
+          for (const u of users.values()) {
+            if (u.phone === where.phone) return u;
+          }
+        }
         return null;
       },
       create: async ({ data }: any) => {
@@ -152,6 +157,7 @@ test("2. PasswordResetService: full E2E reset flow via Resend (hashed token, TTL
   const newPass = "NewUserPass2026!";
   const registered = await authService.register({
     email: "reset-e2e@example.com",
+    phone: "+996702000001",
     password: oldPass,
     firstName: "Aida",
   });
@@ -218,10 +224,10 @@ test("2. PasswordResetService: full E2E reset flow via Resend (hashed token, TTL
 
     // Old password must fail; new password must succeed
     await assert.rejects(
-      () => authService.login({ email: "reset-e2e@example.com", password: oldPass }),
+      () => authService.login({ identifier: "reset-e2e@example.com", password: oldPass }),
       (err: any) => err instanceof UnauthorizedError
     );
-    const loginRes = await authService.login({ email: "reset-e2e@example.com", password: newPass });
+    const loginRes = await authService.login({ identifier: "reset-e2e@example.com", password: newPass });
     assert.equal(loginRes.user.email, "reset-e2e@example.com");
     assert.ok(loginRes.accessToken);
   } finally {
@@ -289,13 +295,13 @@ test("4. Admin Auth: Argon2id verification, ADMIN role JWT claim, RBAC guard, an
 
   // Wrong password -> 401 INVALID_CREDENTIALS
   await assert.rejects(
-    () => authService.login({ email: "admin-synthetic@example.com", password: "WrongPassword1!" }),
+    () => authService.login({ identifier: "admin-synthetic@example.com", password: "WrongPassword1!" }),
     (err: any) => err instanceof UnauthorizedError && err.code === "INVALID_CREDENTIALS"
   );
 
-  // Valid password -> ADMIN role + valid JWT passing admin RBAC guard
+  // Valid password -> ADMIN role + valid JWT passing admin RBAC guard (вход по email, т.к. у админа нет телефона)
   const loginRes = await authService.login({
-    email: "admin-synthetic@example.com",
+    identifier: "admin-synthetic@example.com",
     password: syntheticAdminPass,
   });
   assert.equal(loginRes.user.role, Role.ADMIN);

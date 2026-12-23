@@ -5,7 +5,10 @@ import {
 } from "./pattern-availability";
 
 /**
- * Пересчитывает и синхронизирует статус производственной готовности товара (readiness_status).
+ * Вычисляет статус производственной готовности товара — только для матрицы
+ * полноты на GET /api/v1/admin/storage/products/:productId. Раньше также
+ * сохранял результат в Product.readinessStatus, но этот столбец был
+ * дублем Product.isActive без собственного UI-потребителя — удалён.
  * Жизненный цикл статусов:
  * - NO_FILES: ни один активный вариант не содержит проверенного PDF-лекала
  * - PARTIALLY_PREPARED: часть вариантов укомплектована или отсутствует валидная инструкция по пошиву
@@ -57,13 +60,6 @@ export async function recalculateProductReadiness(
     newStatus = "PARTIALLY_PREPARED";
   } else {
     newStatus = product.isActive ? "PUBLISHED" : "READY_FOR_PUBLICATION";
-  }
-
-  if (product.readinessStatus !== newStatus && typeof prisma.product?.update === "function") {
-    await prisma.product.update({
-      where: { id: productId },
-      data: { readinessStatus: newStatus },
-    });
   }
 
   return newStatus;

@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
-import { Ruler, Layers, Printer, ShieldCheck, ArrowRight, Building2 } from "lucide-react";
+import { Ruler, Layers, Printer, ShieldCheck, ArrowRight } from "lucide-react";
 import { LEGAL_CONFIG } from "../../config/legal";
 import { Button } from "../../components/ui/Button";
 
@@ -81,63 +81,17 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Seller Info (strictly from LEGAL_CONFIG, zero invented data) */}
-        <section className="bg-white border border-brand-beige rounded-xl p-7 sm:p-10 space-y-6">
-          <div className="flex items-center gap-2.5 text-brand-chocolate border-b border-brand-beige pb-4">
-            <Building2 className="w-5 h-5 text-brand-rose" />
-            <h2
-              className="text-xl sm:text-2xl font-bold"
-            >
-              Сведения о продавце
-            </h2>
-          </div>
-
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
-            <div className="p-4 bg-brand-ivory border border-brand-beige rounded-lg">
-              <dt className="text-xs text-brand-taupe font-semibold">
-                Наименование продавца (ИП / ОсОО)
-              </dt>
-              <dd className="text-brand-chocolate font-medium mt-1">{LEGAL_CONFIG.seller.legalName}</dd>
-            </div>
-            <div className="p-4 bg-brand-ivory border border-brand-beige rounded-lg">
-              <dt className="text-xs text-brand-taupe font-semibold">
-                Юрисдикция и город
-              </dt>
-              <dd className="text-brand-chocolate font-medium mt-1">
-                {LEGAL_CONFIG.city}, {LEGAL_CONFIG.jurisdiction}
-              </dd>
-            </div>
-            <div className="p-4 bg-brand-ivory border border-brand-beige rounded-lg">
-              <dt className="text-xs text-brand-taupe font-semibold">
-                ИНН / ОКПО
-              </dt>
-              <dd className="text-brand-chocolate font-medium mt-1">
-                ИНН: {LEGAL_CONFIG.seller.inn} • ОКПО: {LEGAL_CONFIG.seller.okpo}
-              </dd>
-            </div>
-            <div className="p-4 bg-brand-ivory border border-brand-beige rounded-lg">
-              <dt className="text-xs text-brand-taupe font-semibold">
-                Служба поддержки
-              </dt>
-              <dd className="text-brand-chocolate font-medium mt-1">
-                {LEGAL_CONFIG.support.email} ({LEGAL_CONFIG.support.hours})
-              </dd>
-            </div>
-          </dl>
-
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-brand-beige">
+        <section className="bg-white border border-brand-beige rounded-xl p-7 sm:p-10">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap gap-4 text-xs text-brand-500">
               <Link href={LEGAL_CONFIG.routes.payment} className="hover:text-brand-chocolate underline">
                 Оплата и безопасность
-              </Link>
-              <Link href={LEGAL_CONFIG.routes.delivery} className="hover:text-brand-chocolate underline">
-                Условия доставки
               </Link>
               <Link href={LEGAL_CONFIG.routes.returns} className="hover:text-brand-chocolate underline">
                 Правила возврата
               </Link>
               <Link href={LEGAL_CONFIG.routes.contacts} className="hover:text-brand-chocolate underline">
-                Контакты и реквизиты
+                Контакты
               </Link>
             </div>
             <Link href="/catalog">

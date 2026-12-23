@@ -86,11 +86,11 @@ export const CreateProductSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(5, { message: "Описание должно содержать не менее 5 символов" }),
+    .min(1, { message: "Укажите описание выкройки" }),
   shortDescription: z.string().trim().optional().nullable(),
   basePrice: z
     .number()
-    .nonnegative({ message: "Цена не может быть отрицательной" }),
+    .positive({ message: "Цена должна быть больше нуля" }),
   bundlePrice: z
     .number()
     .nonnegative({ message: "Цена комплекта не может быть отрицательной" })
@@ -148,7 +148,7 @@ export const UpdateProductSchema = z
     categoryId: z.string().uuid({ message: "Некорректный ID категории" }).optional(),
     title: z.string().trim().min(2, { message: "Название должно содержать не менее 2 символов" }).optional(),
     slug: z.string().trim().optional(),
-    description: z.string().trim().min(5, { message: "Описание должно содержать не менее 5 символов" }).optional(),
+    description: z.string().trim().min(1, { message: "Укажите описание выкройки" }).optional(),
     shortDescription: z.string().trim().optional().nullable(),
     basePrice: z.number().positive({ message: "Цена должна быть больше нуля" }).optional(),
     bundlePrice: z.number().positive({ message: "Цена комплекта должна быть больше нуля" }).optional().nullable(),
@@ -431,6 +431,13 @@ export const AddProductImageSchema = z.object({
 });
 
 export type AddProductImageDto = z.infer<typeof AddProductImageSchema>;
+
+export const UpdateProductImageSchema = z.object({
+  isCover: z.boolean().optional(),
+  displayOrder: z.number().int().optional(),
+});
+
+export type UpdateProductImageDto = z.infer<typeof UpdateProductImageSchema>;
 
 // =============================================================================
 // Справочник размеров (Admin CRUD)

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { api } from "../../../lib/api";
 import { GATEWAY_LABEL, money } from "../../../lib/manual-payment";
 import { Button } from "../../../components/ui/Button";
+import PaymentMethodsPage from "../payment-methods/page";
 
 interface PendingOrder {
   orderId: string;
@@ -18,13 +19,14 @@ interface PendingOrder {
   gateway: string | null;
   customerNotifiedAt: string | null;
   senderName: string | null;
+  hasReceipt?: boolean;
   createdAt: string;
 }
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-export default function ManualPaymentsQueuePage() {
+function PendingQueueTab() {
   const [orders, setOrders] = useState<PendingOrder[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -65,6 +67,7 @@ export default function ManualPaymentsQueuePage() {
               <p className="mt-2 text-sm font-semibold text-brand-rose">
                 Сообщил о переводе {when(o.customerNotifiedAt)}
                 {o.senderName ? `, отправитель: ${o.senderName}` : ""}
+                {o.hasReceipt ? " · 📎 чек приложен" : ""}
               </p>
             )}
           </div>
@@ -77,16 +80,15 @@ export default function ManualPaymentsQueuePage() {
   );
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl">Проверка оплат</h1>
+        <p className="max-w-2xl text-brand-500">
+          Сначала найдите зачисление в приложении банка. Скриншот или сообщение покупателя его не заменяют.
+        </p>
         <Button variant="outline" size="sm" onClick={load}>
           Обновить
         </Button>
       </div>
-      <p className="mt-3 max-w-2xl text-brand-500">
-        Сначала найдите зачисление в приложении банка. Скриншот или сообщение покупателя его не заменяют.
-      </p>
       {error && (
         <p role="alert" className="mt-5 rounded-md bg-red-50 text-red-900 p-4 text-sm">
           {error}
@@ -108,6 +110,46 @@ export default function ManualPaymentsQueuePage() {
           {renderList(waiting)}
         </section>
       )}
+    </div>
+  );
+}
+
+const TABS = [
+  { key: "queue", label: "Проверка оплат" },
+  { key: "methods", label: "Способы оплаты" },
+] as const;
+
+type TabKey = (typeof TABS)[number]["key"];
+
+export default function PaymentsHubPage() {
+  const [tab, setTab] = useState<TabKey>("queue");
+
+  return (
+    <div className="max-w-6xl">
+      <h1 className="text-3xl">Оплаты</h1>
+      <p className="mt-2 text-sm text-brand-taupe">
+        Проверка переводов и настройка способов оплаты — в одном месте.
+      </p>
+      <div className="mt-6 flex flex-wrap items-center gap-1 border-b border-brand-beige">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => setTab(t.key)}
+            className={`px-4 py-2.5 text-sm font-semibold rounded-t-md transition-colors ${
+              tab === t.key
+                ? "bg-white border border-b-0 border-brand-beige text-brand-chocolate"
+                : "text-brand-taupe hover:text-brand-chocolate"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div className="mt-6">
+        {tab === "queue" && <PendingQueueTab />}
+        {tab === "methods" && <PaymentMethodsPage />}
+      </div>
     </div>
   );
 }

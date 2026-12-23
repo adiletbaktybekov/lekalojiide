@@ -10,13 +10,13 @@ interface AuthContextType {
   token: string | null;
   isLoading: boolean;
   isLoggingOut: boolean;
-  login: (email: string, password: string) => Promise<User | undefined>;
+  login: (identifier: string, password: string) => Promise<User | undefined>;
   register: (data: {
     email: string;
+    phone: string;
     password: string;
     firstName?: string;
     lastName?: string;
-    phone?: string;
   }) => Promise<void>;
   logout: (redirectTo?: string) => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -121,12 +121,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [fetchCurrentUser]);
 
-  const login = async (email: string, password: string): Promise<User | undefined> => {
+  // Proactively rotate the access token well before its 15-minute expiry so
+  // it almost never actually expires mid-session. Without this, a user
+  // doing more than ~15 minutes of continuous work had to log in again on
+  // every page that doesn't go through the shared `api` helper's reactive
+  // 401-retry (many admin pages call fetch() directly).
+  useEffect(() => {
+    if (!user) return;
+    const interval = setInterval(async () => {
+      try {
+        const res = await api.post<{
+          success: boolean;
+          data: { accessToken: string; user?: User };
+        }>("/api/v1/auth/refresh", {});
+        if (res.success && res.data?.accessToken) {
+          localStorage.setItem("lekalo_token", res.data.accessToken);
+          setToken(res.data.accessToken);
+        }
+      } catch {
+        // Refresh cookie expired/invalid — the next request will surface
+        // the real 401 and the user will be asked to log in again.
+      }
+    }, 10 * 60 * 1000); // every 10 min, comfortably inside the 15-min window
+    return () => clearInterval(interval);
+  }, [user]);
+
+  const login = async (identifier: string, password: string): Promise<User | undefined> => {
     setIsLoggingOut(false);
     const res = await api.post<{
       success: boolean;
       data: { user: User; accessToken: string };
-    }>("/api/v1/auth/login", { email, password });
+    }>("/api/v1/auth/login", { identifier: identifier.trim(), password });
 
     if (res.success && res.data) {
       const { user: loggedInUser, accessToken } = res.data;
@@ -140,18 +165,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const register = async (data: {
     email: string;
+    phone: string;
     password: string;
     firstName?: string;
     lastName?: string;
-    phone?: string;
   }) => {
     setIsLoggingOut(false);
     const payload = {
       email: data.email.trim().toLowerCase(),
+      phone: data.phone.trim(),
       password: data.password,
       firstName: data.firstName?.trim() || undefined,
       lastName: data.lastName?.trim() || undefined,
-      phone: data.phone?.trim() || undefined,
     };
 
     const res = await api.post<{

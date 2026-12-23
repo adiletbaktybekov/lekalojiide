@@ -6,6 +6,7 @@ import { useCart } from "../../lib/cart-context";
 import { useAuth } from "../../lib/auth-context";
 import { GarmentArt, resolveGarmentKind } from "../../components/ui/GarmentArt";
 import { Button } from "../../components/ui/Button";
+import { isDeprecatedStorageUrl } from "../../lib/image-url";
 import {
   Trash2,
   ShoppingBag,
@@ -209,7 +210,7 @@ export default function CartPage() {
                   <div className="flex items-start sm:items-center space-x-4 w-full sm:w-auto">
                     {/* Thumbnail */}
                     <div className="w-16 h-20 bg-brand-ivory border border-brand-beige rounded-lg overflow-hidden flex items-center justify-center shrink-0">
-                      {coverImage ? (
+                      {coverImage && !isDeprecatedStorageUrl(coverImage) ? (
                         <img
                           src={coverImage}
                           alt={title}

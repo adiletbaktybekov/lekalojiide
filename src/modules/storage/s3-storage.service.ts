@@ -93,10 +93,11 @@ export class S3StorageService implements IStorageService {
 
     try {
       const safeFileName = encodeURIComponent(params.fileName).replace(/'/g, "%27");
+      const disposition = params.disposition ?? "attachment";
       const command = new GetObjectCommand({
         Bucket: params.s3Bucket,
         Key: params.s3Key,
-        ResponseContentDisposition: `attachment; filename="${params.fileName}"; filename*=UTF-8''${safeFileName}`,
+        ResponseContentDisposition: `${disposition}; filename="${params.fileName}"; filename*=UTF-8''${safeFileName}`,
         ResponseCacheControl: "private, no-store, max-age=0",
       });
 

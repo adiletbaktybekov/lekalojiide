@@ -10,7 +10,6 @@ import { LEGAL_CONFIG } from "../../../../config/legal";
 import { ManualPaymentState, money } from "../../../../lib/manual-payment";
 import { Button } from "../../../../components/ui/Button";
 import { OrderStatusBadge } from "../../../../components/orders/OrderStatusBadge";
-import { LEGACY_ACQUIRING_ENABLED, LegacyAcquiringPanel } from "../../../../components/payment/LegacyAcquiringPanel";
 
 const label = (v: any) => (v && typeof v === "object" ? v.label || v.code : v) || "";
 
@@ -55,6 +54,24 @@ export default function CustomerOrderPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [senderName, setSenderName] = useState("");
+  const [receiptImageData, setReceiptImageData] = useState("");
+  const [receiptFileName, setReceiptFileName] = useState("");
+  const [receiptError, setReceiptError] = useState<string | null>(null);
+
+  const pickReceipt = (file?: File) => {
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setReceiptError("Чек должен быть изображением PNG, JPG или WebP до 5 МБ.");
+      return;
+    }
+    setReceiptError(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      setReceiptImageData(String(reader.result || ""));
+      setReceiptFileName(file.name);
+    };
+    reader.readAsDataURL(file);
+  };
 
   useEffect(() => {
     if (!authLoading && !user && !isLoggingOut) {
@@ -209,12 +226,9 @@ export default function CustomerOrderPage() {
                   </div>
                 ) : (
                   <p className="mt-4 rounded-md bg-tape-soft p-4">
-                    {LEGACY_ACQUIRING_ENABLED
-                      ? "Оплата переводом сейчас недоступна."
-                      : "Оплата временно недоступна. Заказ сохранён: реквизиты появятся на этой странице."}
+                    Оплата временно недоступна. Заказ сохранён: реквизиты появятся на этой странице.
                   </p>
                 )}
-                {state.status === "PENDING" && <LegacyAcquiringPanel orderId={orderId} />}
                 {choosing && (
                   <button type="button" onClick={() => setChoosing(false)} className="mt-5 font-semibold underline underline-offset-4">
                     Вернуться к реквизитам
@@ -275,7 +289,7 @@ export default function CustomerOrderPage() {
                     className="mt-8 pt-7 border-t-2 border-brand-chocolate"
                     onSubmit={(e) => {
                       e.preventDefault();
-                      act("notify", "/notify", { senderName });
+                      act("notify", "/notify", { senderName, receiptImageData });
                     }}
                   >
                     <h3>Уже перевели?</h3>
@@ -291,6 +305,40 @@ export default function CustomerOrderPage() {
                       className="lz-input mt-1.5 min-h-[50px]"
                     />
                     <p className="mt-1.5 text-sm text-brand-taupe">Так мы быстрее найдём ваш перевод.</p>
+
+                    <label htmlFor="receipt-file" className="block mt-5 text-sm font-semibold">
+                      Чек или скриншот перевода, необязательно
+                    </label>
+                    {receiptImageData && (
+                      <div className="mt-2 flex items-end gap-4">
+                        <img src={receiptImageData} alt="Чек перевода" className="w-32 rounded-md border border-brand-beige" />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReceiptImageData("");
+                            setReceiptFileName("");
+                          }}
+                          className="text-sm font-semibold underline underline-offset-4"
+                        >
+                          Убрать
+                        </button>
+                      </div>
+                    )}
+                    <input
+                      id="receipt-file"
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={(e) => pickReceipt(e.target.files?.[0])}
+                      className="mt-2 block w-full text-sm"
+                    />
+                    {receiptFileName && !receiptError && (
+                      <p className="mt-1 text-sm text-brand-taupe">Прикреплён файл: {receiptFileName}</p>
+                    )}
+                    {receiptError && <p className="mt-1 text-sm text-red-700">{receiptError}</p>}
+                    <p className="mt-1 text-sm text-brand-taupe">
+                      PNG, JPG или WebP до 5 МБ. Чек ускоряет проверку, но не заменяет зачисление в банке.
+                    </p>
+
                     <div className="mt-5 flex flex-wrap items-center gap-4">
                       <Button type="submit" size="lg" isLoading={busy === "notify"}>
                         Сообщить о переводе

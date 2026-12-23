@@ -6,6 +6,7 @@ import { prisma as defaultPrisma } from "../../lib/prisma";
 import { AccessTokenPayload } from "../../utils/jwt";
 import { BadRequestError, ForbiddenError, NotFoundError } from "../../utils/errors";
 import { grantPurchaseEntitlements } from "../orders/grant-purchase-entitlements";
+import { OrdersService } from "../orders/orders.service";
 import { IMailService, createMailService } from "../auth/mail.service";
 import {
   MANUAL_GATEWAYS,
@@ -65,14 +66,17 @@ function payloadOf(value: unknown): Payload {
 export class ManualPaymentsService {
   private readonly prisma: PrismaClient;
   private readonly mailService: IMailService;
+  private readonly ordersService: OrdersService;
 
   constructor(
     @Optional() prismaService?: PrismaService,
     @Optional() customPrisma?: PrismaClient,
-    @Optional() mailService?: IMailService
+    @Optional() mailService?: IMailService,
+    @Optional() ordersService?: OrdersService
   ) {
     this.prisma = customPrisma || prismaService?.client || defaultPrisma;
     this.mailService = mailService || createMailService();
+    this.ordersService = ordersService || new OrdersService(prismaService, this.prisma, this.mailService);
   }
 
   // ---------------------------------------------------------------- настройки
@@ -93,13 +97,10 @@ export class ManualPaymentsService {
     this.assertAdmin(actor);
     const before = await this.readStored();
     const next = parseStoredManualMethods(input);
-    const changedFields = (["qr", "visa"] as const).flatMap((group) => {
-      const a = payloadOf(before[group]);
-      const b = payloadOf(next[group]);
-      return Array.from(new Set([...Object.keys(a), ...Object.keys(b)]))
-        .filter((key) => (a[key] ?? "") !== (b[key] ?? ""))
-        .map((key) => `${group}.${key}`);
-    });
+    // В журнал пишем только то, что способы вообще поменялись (и сколько их), а не сами реквизиты.
+    const changedFields = (["qrMethods", "cardMethods"] as const).filter(
+      (group) => JSON.stringify(before[group] || []) !== JSON.stringify(next[group] || [])
+    );
 
     await this.prisma.$transaction(async (tx) => {
       const data = JSON.parse(JSON.stringify(next)) as Prisma.InputJsonValue;
@@ -112,8 +113,10 @@ export class ManualPaymentsService {
       await this.audit(tx, actor, "ManualPaymentConfig", null, {
         event: "CONFIG_UPDATED",
         changedFields,
-        qrEnabled: next.qr?.enabled === true,
-        visaEnabled: next.visa?.enabled === true,
+        qrMethodsCount: next.qrMethods?.length ?? 0,
+        qrMethodsEnabled: (next.qrMethods || []).filter((m) => m.enabled).length,
+        cardMethodsCount: next.cardMethods?.length ?? 0,
+        cardMethodsEnabled: (next.cardMethods || []).filter((m) => m.enabled).length,
       });
     }, TX_OPTIONS);
 
@@ -158,7 +161,13 @@ export class ManualPaymentsService {
       const active = order.payments.find(
         (p) => isManualTransferGateway(p.paymentGateway) && p.status === PaymentStatus.PENDING
       );
-      if (active?.paymentGateway === method.gateway && order.status === OrderStatus.PENDING_PAYMENT) {
+      // Сравниваем по methodId (конкретный банк/карта), а не по рельсу: на одном рельсе
+      // может быть несколько разных способов, и переключение между ними — не повторный клик.
+      if (
+        active &&
+        payloadOf(active.gatewayPayload).methodId === method.id &&
+        order.status === OrderStatus.PENDING_PAYMENT
+      ) {
         return false; // повторный клик: ничего не создаём
       }
       if (active && payloadOf(active.gatewayPayload).customerNotifiedAt) {
@@ -226,7 +235,12 @@ export class ManualPaymentsService {
   }
 
   /** Покупатель сообщает, что отправил перевод. Это подсказка администратору, а не подтверждение оплаты. */
-  async notifyTransfer(user: AccessTokenPayload, orderId: string, senderName: string): Promise<ManualPaymentState> {
+  async notifyTransfer(
+    user: AccessTokenPayload,
+    orderId: string,
+    senderName: string,
+    receiptImageData?: string
+  ): Promise<ManualPaymentState> {
     await this.loadOwnOrder(user, orderId);
     const first = await this.prisma.$transaction(async (tx) => {
       await this.lockOrder(tx, orderId);
@@ -251,12 +265,14 @@ export class ManualPaymentsService {
             ...payload,
             customerNotifiedAt: new Date().toISOString(),
             senderName: senderName || null,
+            receiptImageData: receiptImageData || null,
           } as Prisma.InputJsonValue,
         },
       });
       await this.audit(tx, user, "ManualPayment", orderId, {
         event: "CUSTOMER_REPORTED_TRANSFER",
         paymentId: payment.id,
+        hasReceipt: Boolean(receiptImageData),
       });
       return true;
     }, TX_OPTIONS);
@@ -309,6 +325,7 @@ export class ManualPaymentsService {
         gateway: payment?.paymentGateway || null,
         customerNotifiedAt: (payload.customerNotifiedAt as string) || null,
         senderName: (payload.senderName as string) || null,
+        hasReceipt: Boolean(payload.receiptImageData),
         createdAt: order.createdAt.toISOString(),
       };
     });
@@ -463,6 +480,7 @@ export class ManualPaymentsService {
   // ---------------------------------------------------------------- внутреннее
 
   private async sendPaidEmails(order: {
+    id: string;
     customerEmail: string;
     orderNumber: string;
     items: Array<{ productSnapshot: unknown }>;
@@ -471,6 +489,16 @@ export class ManualPaymentsService {
     const paid = await this.tryMail("PAYMENT_SUCCESS", () =>
       this.mailService.sendPaymentSuccessEmail(order.customerEmail, order.orderNumber, libraryUrl)
     );
+
+    // PDF вкладываем прямо в письмо — покупателю не нужно заходить в кабинет,
+    // чтобы увидеть файл сразу после подтверждения оплаты.
+    let attachments: Array<{ filename: string; content: string }> = [];
+    try {
+      attachments = await this.ordersService.getOrderPatternFileAttachments(order.id);
+    } catch {
+      // Письмо всё равно уйдёт со ссылкой на кабинет, просто без вложения.
+    }
+
     const delivery = await this.tryMail("DIGITAL_DELIVERY", () =>
       this.mailService.sendDigitalDeliveryEmail(
         order.customerEmail,
@@ -483,7 +511,8 @@ export class ManualPaymentsService {
             size: String(size.label || size.code || "—"),
             downloadUrl: libraryUrl,
           };
-        })
+        }),
+        attachments
       )
     );
     return paid && delivery;
@@ -550,7 +579,8 @@ export class ManualPaymentsService {
         ? manual.find((p) => p.status === PaymentStatus.PENDING)
         : undefined;
     const payload = payloadOf(active?.gatewayPayload);
-    const configured = active ? methods.find((m) => m.gateway === active.paymentGateway) : undefined;
+    // По methodId, а не по рельсу: на одном рельсе может быть несколько способов (разные банки/карты).
+    const configured = active ? methods.find((m) => m.id === String(payload.methodId || "")) : undefined;
     const method = configured?.available ? configured : null;
     const lastFailed = order.status === OrderStatus.PENDING && manual[0]?.status === PaymentStatus.FAILED ? manual[0] : null;
     const open = order.status === OrderStatus.PENDING || order.status === OrderStatus.PENDING_PAYMENT;

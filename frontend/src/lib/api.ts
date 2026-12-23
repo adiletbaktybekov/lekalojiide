@@ -29,23 +29,56 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiRequest<T = any>(
-  endpoint: string,
-  options: RequestOptions = {}
-): Promise<T> {
-  const { token, headers = {}, ...rest } = options;
+// The access token is intentionally short-lived (15 min). Without this, any
+// 401 from an expired token surfaced immediately to the caller, and most
+// pages reacted by bouncing straight to /login — forcing a fresh sign-in
+// every ~15 min of active use even though the HttpOnly refresh cookie is
+// valid for 30 days. We now transparently refresh once and retry instead.
+// Endpoints that must never trigger a refresh attempt (the refresh call
+// itself, and the credential endpoints where a 401 is an expected "wrong
+// password"/"not logged in" outcome, not an expired-token signal).
+const NO_REFRESH_ENDPOINTS = ["/api/v1/auth/refresh", "/api/v1/auth/login", "/api/v1/auth/register"];
 
-  let authToken = token;
-  if (!authToken && typeof window !== "undefined") {
-    authToken = localStorage.getItem("lekalo_token");
+let refreshInFlight: Promise<string | null> | null = null;
+
+async function refreshAccessToken(): Promise<string | null> {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+        });
+        if (!res.ok) return null;
+        const json = await res.json().catch(() => null);
+        const newToken = json?.data?.accessToken;
+        if (!newToken) return null;
+        if (typeof window !== "undefined") {
+          localStorage.setItem("lekalo_token", newToken);
+        }
+        return newToken;
+      } catch {
+        return null;
+      } finally {
+        refreshInFlight = null;
+      }
+    })();
   }
+  return refreshInFlight;
+}
 
-  const normalizedEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+async function performRequest(
+  normalizedEndpoint: string,
+  authToken: string | null | undefined,
+  rest: RequestInit,
+  headers: Record<string, string>
+): Promise<{ response: Response; json: any }> {
   const url = `${API_BASE_URL}${normalizedEndpoint}`;
 
   const requestHeaders: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...(headers as Record<string, string>),
+    ...(rest.body ? { "Content-Type": "application/json" } : {}),
+    ...headers,
   };
 
   if (authToken) {
@@ -67,6 +100,45 @@ export async function apiRequest<T = any>(
       `Некорректный ответ сервера (${response.status})`,
       response.status
     );
+  }
+
+  return { response, json };
+}
+
+export async function apiRequest<T = any>(
+  endpoint: string,
+  options: RequestOptions = {}
+): Promise<T> {
+  const { token, headers = {}, ...rest } = options;
+
+  let authToken = token;
+  if (!authToken && typeof window !== "undefined") {
+    authToken = localStorage.getItem("lekalo_token");
+  }
+
+  const normalizedEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+
+  let { response, json } = await performRequest(
+    normalizedEndpoint,
+    authToken,
+    rest,
+    headers as Record<string, string>
+  );
+
+  if (
+    response.status === 401 &&
+    typeof window !== "undefined" &&
+    !NO_REFRESH_ENDPOINTS.some((p) => normalizedEndpoint.startsWith(p))
+  ) {
+    const newToken = await refreshAccessToken();
+    if (newToken) {
+      ({ response, json } = await performRequest(
+        normalizedEndpoint,
+        newToken,
+        rest,
+        headers as Record<string, string>
+      ));
+    }
   }
 
   if (!response.ok) {

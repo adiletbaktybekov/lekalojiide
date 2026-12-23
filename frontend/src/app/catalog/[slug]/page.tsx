@@ -8,7 +8,7 @@ import { resolvePublicSiteUrl } from "../../../lib/site-url";
 export const dynamic = "force-dynamic";
 
 interface PageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 function resolveServerApiBaseUrl(): string | null {
@@ -72,7 +72,8 @@ async function getProduct(slug: string): Promise<ProductFetchResult> {
   }
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
+  const params = await props.params;
   const siteUrl = resolvePublicSiteUrl();
 
   const result = await getProduct(params.slug);
@@ -127,7 +128,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function ProductPage({ params }: PageProps) {
+export default async function ProductPage(props: PageProps) {
+  const params = await props.params;
   const result = await getProduct(params.slug);
 
   if (result.kind === "not_found") {

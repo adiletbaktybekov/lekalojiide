@@ -7,7 +7,6 @@ import { OptimaBankGateway } from "./gateways/optima-bank.gateway";
 import { DisabledPaymentGateway } from "./gateways/disabled-payment.gateway";
 import { PAYMENT_GATEWAY, IPaymentGateway } from "./interfaces/payment-gateway.interface";
 import { PaymentWebhooksController } from "./payment-webhooks.controller";
-import { PaymentAdminController } from "./payment-admin.controller";
 
 export function resolvePaymentGateway(
   mockGw: MockPaymentGateway,
@@ -75,7 +74,7 @@ const gatewayProvider: Provider = {
 
 @Module({
   imports: [PrismaModule],
-  controllers: [PaymentWebhooksController, PaymentAdminController],
+  controllers: [PaymentWebhooksController],
   providers: [
     PaymentsService,
     MockPaymentGateway,

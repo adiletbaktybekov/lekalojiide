@@ -2,11 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { MockPaymentGateway } from "../src/modules/payments/gateways/mock-payment.gateway";
-import {
-  OrderIdParamSchema,
-  AdminWebhookEventsQuerySchema,
-} from "../src/modules/payments/payments.dto";
-import { PaymentStatus, WebhookStatus } from "@prisma/client";
+import { OrderIdParamSchema } from "../src/modules/payments/payments.dto";
+import { PaymentStatus } from "@prisma/client";
 
 test("MockPaymentGateway: Signature generation and verification with HMAC-SHA256", () => {
   const gateway = new MockPaymentGateway();
@@ -103,21 +100,4 @@ test("Payments DTO: OrderIdParamSchema validates UUID format", () => {
 
   const invalid = OrderIdParamSchema.safeParse({ id: "not-a-valid-uuid" });
   assert.equal(invalid.success, false);
-});
-
-test("Payments DTO: AdminWebhookEventsQuerySchema coerces numbers and validates enum", () => {
-  const parsed = AdminWebhookEventsQuerySchema.parse({
-    page: "2",
-    limit: "10",
-    status: WebhookStatus.PROCESSED,
-    gateway: "mock",
-  });
-  assert.equal(parsed.page, 2);
-  assert.equal(parsed.limit, 10);
-  assert.equal(parsed.status, WebhookStatus.PROCESSED);
-  assert.equal(parsed.gateway, "mock");
-
-  // Превышение лимита пагинации (> 50)
-  const overLimit = AdminWebhookEventsQuerySchema.safeParse({ limit: "100" });
-  assert.equal(overLimit.success, false);
 });

@@ -8,6 +8,7 @@ import {
   UpdateProfileDtoSchema,
   sanitizeUser,
   SafeUser,
+  normalizePhone,
 } from "./auth.dto";
 import { IMailService } from "./mail.service";
 import { hashPassword, verifyPassword, generateSecureToken, hashToken } from "../../utils/crypto";
@@ -81,6 +82,15 @@ export class AuthService {
       throw new ConflictError("EMAIL_ALREADY_EXISTS", "Пользователь с таким email уже зарегистрирован");
     }
 
+    // Проверка уникальности телефона (основной идентификатор для входа покупателей)
+    const existingPhone = await this.prisma.user.findUnique({
+      where: { phone: dto.phone },
+    });
+
+    if (existingPhone) {
+      throw new ConflictError("PHONE_ALREADY_EXISTS", "Пользователь с таким номером телефона уже зарегистрирован");
+    }
+
     // Хэширование пароля с помощью Argon2id
     const passwordHash = await hashPassword(dto.password);
 
@@ -137,7 +147,7 @@ export class AuthService {
   }
 
   /**
-   * Вход по email и паролю
+   * Вход по телефону (покупатели) или email (админы/контент-менеджеры) + паролю
    */
   async login(rawDto: unknown, metadata: SessionMetadata = {}): Promise<AuthResult> {
     const parseResult = LoginDtoSchema.safeParse(rawDto);
@@ -146,18 +156,30 @@ export class AuthService {
     }
 
     const dto = parseResult.data;
-    const rateLimitKey = `${metadata.ipAddress || "ip"}:${dto.email}`;
+    const isEmailIdentifier = dto.identifier.includes("@");
+    const normalizedIdentifier = isEmailIdentifier
+      ? dto.identifier.trim().toLowerCase()
+      : normalizePhone(dto.identifier);
+    const rateLimitKey = `${metadata.ipAddress || "ip"}:${normalizedIdentifier}`;
 
     // Защита от brute-force перебора паролей
     this.rateLimiter.check(rateLimitKey);
 
-    const user = await this.prisma.user.findUnique({
-      where: { email: dto.email },
+    let user = await this.prisma.user.findUnique({
+      where: isEmailIdentifier ? { email: normalizedIdentifier } : { phone: normalizedIdentifier },
     });
+
+    // Телефон мог быть введён без ведущего "+" (например, "996707900627") —
+    // пробуем ещё раз с "+", прежде чем признать учётные данные неверными.
+    if (!user && !isEmailIdentifier && !normalizedIdentifier.startsWith("+")) {
+      user = await this.prisma.user.findUnique({
+        where: { phone: `+${normalizedIdentifier}` },
+      });
+    }
 
     if (!user || !user.passwordHash) {
       this.rateLimiter.increment(rateLimitKey);
-      throw new UnauthorizedError("INVALID_CREDENTIALS", "Неверный email или пароль");
+      throw new UnauthorizedError("INVALID_CREDENTIALS", "Неверный телефон/email или пароль");
     }
 
     if (!user.isActive) {
@@ -168,7 +190,7 @@ export class AuthService {
     const isPasswordValid = await verifyPassword(user.passwordHash, dto.password);
     if (!isPasswordValid) {
       this.rateLimiter.increment(rateLimitKey);
-      throw new UnauthorizedError("INVALID_CREDENTIALS", "Неверный email или пароль");
+      throw new UnauthorizedError("INVALID_CREDENTIALS", "Неверный телефон/email или пароль");
     }
 
     // Сброс счетчика неудачных попыток при успешной аутентификации

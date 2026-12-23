@@ -743,9 +743,10 @@ export default function ProductDetailView({
     };
   }, [product]);
 
-  const hasFabricInfo = Boolean(
-    fabricData.recommendation || fabricData.consumption || fabricData.notions || fabricData.measurements
-  );
+  // Не включаем measurements — у него отдельная вкладка "Параметры" (см. ниже),
+  // иначе вкладка "Ткани и материалы" показывалась бы пустой при заполненных
+  // только мерках изделия.
+  const hasFabricInfo = Boolean(fabricData.recommendation || fabricData.consumption || fabricData.notions);
 
   const videoEmbedUrl = useMemo(() => getYouTubeEmbedUrl(product?.videoUrl), [product?.videoUrl]);
 
@@ -1021,6 +1022,10 @@ export default function ProductDetailView({
               <h1 className="text-3xl sm:text-5xl">
                 {product.title}
               </h1>
+
+              {product.shortDescription && (
+                <p className="mt-1.5 text-sm text-atelier-charcoal">{product.shortDescription}</p>
+              )}
 
               {/* Price Block */}
               <div className="mt-3 flex flex-col space-y-1.5">
@@ -1435,7 +1440,9 @@ export default function ProductDetailView({
                     <p className="font-semibold text-atelier-charcoal">В комплект входит:</p>
                     <ul className="list-disc pl-4 space-y-0.5">
                       <li>Выкройка в выбранном формате печати (PDF с припусками на швы).</li>
-                      <li>Пошаговая иллюстрированная инструкция с рекомендациями по сборке.</li>
+                      {product.hasInstruction && (
+                        <li>Пошаговая иллюстрированная инструкция с рекомендациями по сборке.</li>
+                      )}
                       <li>Тестовый квадрат 10×10 см для калибровки масштаба печати принтера.</li>
                     </ul>
                   </div>
@@ -2009,9 +2016,17 @@ export default function ProductDetailView({
               </button>
             </div>
 
-            <p className="text-xs text-atelier-muted mt-3 mb-4 leading-relaxed">
+            <p className="text-xs text-atelier-muted mt-3 mb-3 leading-relaxed">
               Мерки указаны в сантиметрах для типовой женской фигуры. Для выбора размера ориентируйтесь на обхват груди и бёдер.
             </p>
+
+            <div className="bg-atelier-subtle/60 border border-atelier-border rounded-lg p-3 mb-4 text-xs text-atelier-charcoal leading-relaxed space-y-1">
+              <p className="font-semibold text-brand-chocolate">Как снять мерки:</p>
+              <p>• <strong>Обхват груди</strong> — сантиметровая лента горизонтально по самым выступающим точкам груди.</p>
+              <p>• <strong>Обхват талии</strong> — по самой узкой части туловища, не затягивая ленту.</p>
+              <p>• <strong>Обхват бёдер</strong> — по самым выступающим точкам ягодиц, лента строго горизонтально.</p>
+              <p className="text-atelier-muted">Если мерки между размерами — выбирайте размер больше и уточняйте посадку по описанию модели.</p>
+            </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left border-collapse">
@@ -2037,14 +2052,13 @@ export default function ProductDetailView({
               </table>
             </div>
 
-            <div className="mt-5 flex items-center justify-between gap-3">
-              <Link
-                href="/cabinet/measurements"
-                onClick={() => setSizeGuideOpen(false)}
-                className="text-xs font-medium text-brand-rose hover:text-brand-chocolate underline"
-              >
-                Сохранить мои мерки →
-              </Link>
+            {availableHeights.length > 0 && (
+              <p className="text-xs text-atelier-muted mt-3">
+                Для этой модели доступны ростовки: <strong>{availableHeights.map((h) => h.label).join(", ")}</strong>.
+              </p>
+            )}
+
+            <div className="mt-5 flex items-center justify-end gap-3">
               <Button size="sm" onClick={() => setSizeGuideOpen(false)}>
                 Понятно
               </Button>

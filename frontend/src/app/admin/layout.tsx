@@ -10,34 +10,34 @@ import {
   FolderTree,
   ShoppingCart,
   Users,
-  CreditCard,
   ArrowLeft,
   ShieldAlert,
   Lock,
-  Ruler,
-  SlidersHorizontal,
   Sparkles,
-  Scissors,
-  BadgeCheck,
-  QrCode,
 } from "lucide-react";
 import { Button } from "../../components/ui/Button";
 
-const ADMIN_NAV_ITEMS = [
-  { href: "/admin", label: "Обзор", icon: LayoutDashboard },
-  { href: "/admin/constructor", label: "2D/3D-Конструктор", icon: Scissors },
-  { href: "/admin/measurements", label: "Профили мерок", icon: Ruler },
-  { href: "/admin/homepage", label: "Главная страница", icon: Sparkles },
-  { href: "/admin/products", label: "Выкройки", icon: Package },
-  { href: "/admin/categories", label: "Категории", icon: FolderTree },
-  { href: "/admin/sizes", label: "Размеры", icon: Ruler },
-  { href: "/admin/dictionaries", label: "Справочники", icon: SlidersHorizontal },
-  { href: "/admin/orders", label: "Заказы", icon: ShoppingCart },
-  { href: "/admin/manual-payments", label: "Проверка оплат", icon: BadgeCheck },
-  { href: "/admin/payment-methods", label: "Способы оплаты", icon: QrCode },
-  { href: "/admin/users", label: "Пользователи", icon: Users },
-  { href: "/admin/payments", label: "Журнал эквайринга", icon: CreditCard },
+// Сгруппировано по смыслу и объединено в более крупные разделы со своими
+// вкладками (было 13 отдельных страниц — часть из них объединена внутри
+// одной страницы, чтобы навигация оставалась короткой и прокручивалась
+// одной строкой вместо переноса на новые строки).
+const ADMIN_NAV_ITEMS_FLAT = [
+  { href: "/admin", label: "Обзор", icon: LayoutDashboard, group: "" },
+  { href: "/admin/products", label: "Выкройки", icon: Package, group: "Каталог" },
+  { href: "/admin/catalog-structure", label: "Структура каталога", icon: FolderTree, group: "Каталог" },
+  { href: "/admin/orders", label: "Заказы", icon: ShoppingCart, group: "Продажи" },
+  { href: "/admin/users", label: "Пользователи", icon: Users, group: "Продажи" },
+  { href: "/admin/homepage", label: "Главная страница", icon: Sparkles, group: "Витрина" },
 ];
+const ADMIN_NAV_GROUPS: Array<{ label: string; items: typeof ADMIN_NAV_ITEMS_FLAT }> = [];
+for (const item of ADMIN_NAV_ITEMS_FLAT) {
+  let g = ADMIN_NAV_GROUPS.find((x) => x.label === item.group);
+  if (!g) {
+    g = { label: item.group, items: [] };
+    ADMIN_NAV_GROUPS.push(g);
+  }
+  g.items.push(item);
+}
 
 export default function AdminLayout({
   children,
@@ -126,32 +126,39 @@ export default function AdminLayout({
           </div>
         </div>
 
-        {/* Admin Navigation Tabs */}
+        {/* Admin Navigation Tabs — сгруппировано, одна прокручиваемая строка (не переносится на мобильных) */}
         <div className="bg-brand-900/60 border-t border-brand-900/80">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <nav className="flex flex-wrap gap-1 sm:gap-1.5 py-1.5">
-              {ADMIN_NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
-                const isActive =
-                  item.href === "/admin"
-                    ? pathname === "/admin"
-                    : pathname.startsWith(item.href);
+            <nav className="flex items-center gap-1 sm:gap-1.5 py-1.5 overflow-x-auto scrollbar-none">
+              {ADMIN_NAV_GROUPS.map((group, gi) => (
+                <React.Fragment key={group.label || "root"}>
+                  {gi > 0 && (
+                    <span className="w-px h-5 bg-brand-700/60 mx-1 shrink-0" aria-hidden="true" />
+                  )}
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const isActive =
+                      item.href === "/admin"
+                        ? pathname === "/admin"
+                        : pathname.startsWith(item.href);
 
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`inline-flex items-center min-h-[38px] sm:min-h-0 space-x-1.5 px-2.5 py-1.5 text-xs uppercase tracking-wider rounded-sm transition-colors whitespace-nowrap ${
-                      isActive
-                        ? "bg-white text-brand-950 font-semibold shadow-sm"
-                        : "text-brand-200 hover:text-white hover:bg-brand-800/60"
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={`inline-flex items-center min-h-[38px] sm:min-h-0 space-x-1.5 px-2.5 py-1.5 text-xs uppercase tracking-wider rounded-sm transition-colors whitespace-nowrap shrink-0 ${
+                          isActive
+                            ? "bg-white text-brand-950 font-semibold shadow-sm"
+                            : "text-brand-200 hover:text-white hover:bg-brand-800/60"
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
+                        <span>{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </React.Fragment>
+              ))}
             </nav>
           </div>
         </div>

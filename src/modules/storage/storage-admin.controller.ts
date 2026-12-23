@@ -5,6 +5,7 @@ import {
   Delete,
   Patch,
   Param,
+  Query,
   Body,
   Req,
   HttpCode,
@@ -31,7 +32,7 @@ import { STORAGE_SERVICE, IStorageService } from "./storage.interface";
 import { MockStorageService } from "./mock-storage.service";
 import { validateProductImageUrl } from "../catalog/catalog.dto";
 import { fetchFileFromSafeUrl } from "../../utils/url-fetcher";
-import { validatePdfBuffer, validatePatternFormatMatch } from "../../utils/pdf-validator";
+import { validatePdfBuffer } from "../../utils/pdf-validator";
 import { validateGlbBuffer, MAX_3D_SIZE_BYTES } from "../../utils/glb-validator";
 import { recalculateProductReadiness } from "../../utils/product-readiness";
 import {
@@ -510,17 +511,11 @@ export class StorageAdminController {
       );
     }
 
-    // 1. Валидация подлинности и структуры PDF-документа (P0-1)
+    // 1. Валидация подлинности и структуры PDF-документа (P0-1). Проверку
+    // соответствия габаритов файла формату (A4 vs PLOTTER_900) сознательно не
+    // делаем блокирующей: админ загружает готовый PDF и ожидает, что он просто
+    // прикрепится — без дополнительных проверок размеров/параметров.
     const pdfValidation = validatePdfBuffer(fileBuffer);
-
-    // Проверка соответствия формата файла слоту (A4 vs PLOTTER_900)
-    const formatCheck = validatePatternFormatMatch(variant.format.code, pdfValidation);
-    if (!formatCheck.matches) {
-      throw new BadRequestError(
-        "PATTERN_FORMAT_MISMATCH",
-        formatCheck.reason || "Несоответствие формата лекала выбранному варианту"
-      );
-    }
 
     // 2. Проверка соответствия принадлежности варианта указанному товару
     if (dto.productId && variant.productId !== dto.productId) {
@@ -530,17 +525,12 @@ export class StorageAdminController {
       );
     }
 
-    // 3. Валидация соответствия имени файла выбранному SKU (P0-2)
-    // Канонический стандарт: {slug}-{size}-{height}-{format}.pdf
+    // Внутреннее каноническое имя файла для хранения — файлы из Grafis/CLO3D
+    // и т.п. приходят с произвольными именами, поэтому исходное имя файла не
+    // обязано совпадать с ним: variantId уже однозначно определяет товар,
+    // размер, рост и формат, так что сверка по имени файла была лишь
+    // источником отказов без какой-либо дополнительной защиты.
     const expectedFileName = `${variant.product.slug}-${variant.size.code}-${variant.height.code}-${variant.format.code}.pdf`;
-    const cleanOriginalName = path.basename(originalName).trim();
-
-    if (cleanOriginalName.toLowerCase() !== expectedFileName.toLowerCase()) {
-      throw new BadRequestError(
-        "FILENAME_VARIANT_MISMATCH",
-        `Имя загружаемого файла "${cleanOriginalName}" не соответствует выбранному варианту SKU (${variant.sku}). Ожидалось каноническое имя: "${expectedFileName}"`
-      );
-    }
 
     // Формируем приватный ключ S3
     const bucket = this.getPatternBucket();
@@ -600,8 +590,6 @@ export class StorageAdminController {
       data: { currentVersionId: fileVersion.id },
     });
 
-    const readinessStatus = await recalculateProductReadiness(this.prisma, variant.productId);
-
     return {
       success: true,
       data: {
@@ -614,7 +602,6 @@ export class StorageAdminController {
         originalFileName: originalName,
         fileSizeBytes: Number(fileVersion.fileSizeBytes),
         checksumSha256: fileVersion.checksumSha256,
-        readinessStatus,
       },
       meta: { timestamp: new Date().toISOString() },
     };
@@ -802,33 +789,10 @@ export class StorageAdminController {
       }
       seenVariantIds.add(matchedVariant.id);
 
-      // Проверка канонического имени файла (P0-2, регистронезависимо)
+      // Каноническое имя для хранения — только для storage, не для входной
+      // валидации: когда variantId передан явно, исходное имя файла из
+      // Grafis/CLO3D не обязано совпадать с ним (см. uploadPattern выше).
       const expectedFileName = `${product.slug}-${matchedVariant.size.code}-${matchedVariant.height.code}-${matchedVariant.format.code}.pdf`;
-      if (cleanName.toLowerCase() !== expectedFileName.toLowerCase()) {
-        results.push({
-          fileName: cleanName,
-          variantId: matchedVariant.id,
-          sku: matchedVariant.sku,
-          status: "REJECTED",
-          errorCode: "FILENAME_VARIANT_MISMATCH",
-          errorMessage: `Имя файла "${cleanName}" не соответствует варианту SKU (${matchedVariant.sku}). Ожидалось: "${expectedFileName}"`,
-        });
-        continue;
-      }
-
-      // Проверка соответствия формата файла слоту (A4 vs PLOTTER_900)
-      const formatCheck = validatePatternFormatMatch(matchedVariant.format.code, pdfValidation);
-      if (!formatCheck.matches) {
-        results.push({
-          fileName: cleanName,
-          variantId: matchedVariant.id,
-          sku: matchedVariant.sku,
-          status: "REJECTED",
-          errorCode: "PATTERN_FORMAT_MISMATCH",
-          errorMessage: formatCheck.reason || "Несоответствие формата лекала выбранному варианту",
-        });
-        continue;
-      }
 
       // Проверка существующей версии и подтверждения замены (ALREADY_EXISTS)
       let digitalFile =
@@ -938,18 +902,12 @@ export class StorageAdminController {
     const successful = results.filter((r) => r.status === "SUCCESS").length;
     const failed = results.filter((r) => r.status === "REJECTED").length;
 
-    let readinessStatus: string | undefined;
-    if (successful > 0) {
-      readinessStatus = await recalculateProductReadiness(this.prisma, product.id);
-    }
-
     return {
       success: true,
       data: {
         total: dto.items.length,
         successful,
         failed,
-        readinessStatus,
         results,
       },
       meta: { timestamp: new Date().toISOString() },
@@ -1211,7 +1169,6 @@ export class StorageAdminController {
       success: true,
       data: {
         ...product,
-        readinessStatus: calculatedStatus,
         readiness: {
           status: calculatedStatus,
           totalVariants: totalActiveVariants,
@@ -1315,6 +1272,7 @@ export class StorageAdminController {
   async getTestDownloadUrl(
     @Param("variantId") variantId: string,
     @Param("versionId") versionId: string,
+    @Query("disposition") disposition: string | undefined,
     @Req() req: FastifyRequest
   ) {
     this.authenticateAdmin(req);
@@ -1344,6 +1302,7 @@ export class StorageAdminController {
       s3Bucket: version.s3Bucket,
       s3Key: version.s3Key,
       fileName,
+      disposition: disposition === "inline" ? "inline" : "attachment",
       expiresInSeconds: 600,
     });
 
@@ -1513,15 +1472,9 @@ export class StorageAdminController {
       });
     }
 
-    const productId = version.digitalFile.variant?.productId;
-    let readinessStatus: string | undefined;
-    if (productId) {
-      readinessStatus = await recalculateProductReadiness(this.prisma, productId);
-    }
-
     return {
       success: true,
-      data: { message: "Версия файла успешно удалена", readinessStatus },
+      data: { message: "Версия файла успешно удалена" },
       meta: { timestamp: new Date().toISOString() },
     };
   }
@@ -1607,11 +1560,8 @@ export class StorageAdminController {
       },
     });
 
-    const productId = version.digitalFile.variant.productId;
-    const readinessStatus = await recalculateProductReadiness(this.prisma, productId);
-
     this.logger.log(
-      `File version ${versionId} for variant ${version.digitalFile.variant.sku} verified=${isVerified}. New product readiness: ${readinessStatus}`
+      `File version ${versionId} for variant ${version.digitalFile.variant.sku} verified=${isVerified}.`
     );
 
     return {
@@ -1622,7 +1572,6 @@ export class StorageAdminController {
         versionNumber: updated.versionNumber,
         originalFileName: updated.originalFileName,
         changelog: updated.changelog,
-        readinessStatus,
       },
       message: isVerified
         ? "Файл успешно верифицирован: масштаб печати и калибровка подтверждены"

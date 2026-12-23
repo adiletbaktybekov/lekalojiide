@@ -8,8 +8,6 @@ import { OrdersModule } from "./modules/orders/orders.module";
 import { PaymentsModule } from "./modules/payments/payments.module";
 import { StorageModule } from "./modules/storage/storage.module";
 import { CabinetModule } from "./modules/cabinet/cabinet.module";
-import { ConstructorModule } from "./modules/constructor/constructor.module";
-import { MeasurementsModule } from "./modules/measurements/measurements.module";
 import { ContactModule } from "./modules/contact/contact.module";
 import { ManualPaymentsModule } from "./modules/manual-payments/manual-payments.module";
 
@@ -24,8 +22,6 @@ import { ManualPaymentsModule } from "./modules/manual-payments/manual-payments.
     PaymentsModule,
     StorageModule,
     CabinetModule,
-    ConstructorModule,
-    MeasurementsModule,
     ContactModule,
     ManualPaymentsModule,
   ],

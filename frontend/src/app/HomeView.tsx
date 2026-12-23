@@ -7,83 +7,25 @@ import { Product } from "../types";
 import { api } from "../lib/api";
 import { ProductCard } from "../components/catalog/ProductCard";
 import { Button } from "../components/ui/Button";
-import { isDeprecatedStorageUrl } from "../lib/image-url";
 import { CATALOG_CATEGORIES } from "../config/catalog-structure";
 import { GarmentArt, GradedPatternSheet, resolveGarmentKind } from "../components/ui/GarmentArt";
 import { ArrowRight } from "lucide-react";
-
-function collectUniqueImageUrls(items: Array<unknown>): string[] {
-  const seen = new Set<string>();
-  const result: string[] = [];
-
-  const pushUrl = (val: unknown) => {
-    const raw =
-      typeof val === "string"
-        ? val
-        : val && typeof val === "object" && typeof (val as any).imageUrl === "string"
-        ? (val as any).imageUrl
-        : "";
-    const trimmed = raw.trim();
-    if (trimmed && !isDeprecatedStorageUrl(trimmed) && !seen.has(trimmed)) {
-      seen.add(trimmed);
-      result.push(trimmed);
-    }
-  };
-
-  for (const item of items) {
-    if (Array.isArray(item)) {
-      // Prioritize cover images inside arrays first, then preserve order
-      for (const entry of item) {
-        if (entry && typeof entry === "object" && (entry as any).isCover) {
-          pushUrl(entry);
-        }
-      }
-      for (const entry of item) {
-        pushUrl(entry);
-      }
-    } else {
-      pushUrl(item);
-    }
-  }
-
-  return result;
-}
 
 export interface HomepageConfigState {
   heroFeatured?: {
     isEnabled: boolean;
     isVisible: boolean;
-    productId?: string | null;
-    badge?: string;
-    title?: string;
-    subtitle?: string;
-    description?: string;
-    imageUrl?: string;
-    buttonText?: string;
-    buttonLink?: string;
-    basePrice?: number;
-    bundlePrice?: number | null;
-    product?: {
-      id?: string;
-      title?: string;
-      slug?: string;
-      basePrice?: number;
-      currentPrice?: number;
-      bundlePrice?: number | null;
-      coverImage?: string | null;
-      images?: string[];
-      categoryTitle?: string;
-    } | null;
-  };
-  newArrivals?: {
-    isEnabled: boolean;
-    title?: string;
-    subtitle?: string;
-  };
-  bestsellers?: {
-    isEnabled: boolean;
-    title?: string;
-    subtitle?: string;
+    products: Array<{
+      id: string;
+      title: string;
+      slug: string;
+      coverImage: string | null;
+      basePrice: number;
+      currentPrice: number;
+      isDiscountActive: boolean;
+      discountPercent: number | null;
+      badge: string | null;
+    }>;
   };
 }
 
@@ -125,10 +67,7 @@ export function HomeView({
   );
   const [isLoading, setIsLoading] = useState<boolean>(!hasInitialProducts);
   const [activeTab, setActiveTab] = useState<"all" | "dresses" | "bottoms" | "new">("all");
-  const [heroImgState, setHeroImgState] = useState<{ key: string; index: number }>({
-    key: "",
-    index: 0,
-  });
+  const [heroSlide, setHeroSlide] = useState(0);
 
   useEffect(() => {
     // Если SSR уже передал и каталог, и конфигурацию главной — не перезаписываем экран повторно
@@ -208,45 +147,24 @@ export function HomeView({
     return list;
   }, [products, activeTab]);
 
-  // Featured hero product: only use homepageConfig.heroFeatured if its linked product actually exists;
-  // otherwise pick the first real product with a cover image so the hero never links to a 404 or broken image.
+  // Витрина хитов: карусель из реальных товаров (хиты → новинки → последние
+  // опубликованные). Полностью автоматическая — никогда не ссылается на
+  // один закреплённый товар, так что не может "протухнуть", если он
+  // удалён или переименован.
   const heroFeatured = homepageConfig?.heroFeatured;
-  const hasValidHeroConfig = Boolean(heroFeatured?.isEnabled && heroFeatured?.product?.slug);
-  const firstProductWithCover =
-    products.find((p) => Boolean(p.coverImage)) || products[0] || null;
-  const featuredProduct = hasValidHeroConfig ? heroFeatured!.product! : firstProductWithCover;
+  const heroProducts = heroFeatured?.isEnabled ? heroFeatured.products || [] : [];
+  const showFeatured = heroProducts.length > 0;
 
-  // Блок «Выкройка недели» показываем, только если владелец включил его в админке и товар существует.
-  const showFeatured = hasValidHeroConfig;
+  useEffect(() => {
+    if (heroProducts.length < 2) return;
+    const timer = setInterval(() => {
+      setHeroSlide((i) => (i + 1) % heroProducts.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [heroProducts.length]);
 
-  const heroImageUrls = useMemo(() => {
-    if (hasValidHeroConfig) {
-      return collectUniqueImageUrls([
-        heroFeatured?.imageUrl,
-        featuredProduct?.coverImage,
-        featuredProduct?.images,
-      ]);
-    }
-    return collectUniqueImageUrls([
-      featuredProduct?.coverImage,
-      featuredProduct?.images,
-    ]);
-  }, [hasValidHeroConfig, heroFeatured?.imageUrl, featuredProduct]);
-
-  const heroImageStateKey = `${featuredProduct?.id || "hero"}::${heroImageUrls.join("|")}`;
-  const activeHeroImgIdx = heroImgState.key === heroImageStateKey ? heroImgState.index : 0;
-  const currentHeroImageUrl = heroImageUrls[activeHeroImgIdx] || "";
-  const heroProductLink = hasValidHeroConfig
-    ? heroFeatured?.buttonLink || `/catalog/${featuredProduct!.slug}`
-    : featuredProduct?.slug
-    ? `/catalog/${featuredProduct.slug}`
-    : "/catalog";
-  const heroProductTitle = hasValidHeroConfig
-    ? heroFeatured?.title || featuredProduct?.title || "Выбор редакции"
-    : featuredProduct?.title || "Каталог выкроек";
-  const heroProductPrice = hasValidHeroConfig
-    ? heroFeatured?.basePrice ?? featuredProduct?.currentPrice ?? featuredProduct?.basePrice ?? 0
-    : featuredProduct?.currentPrice ?? featuredProduct?.basePrice ?? 0;
+  const activeHeroIdx = heroProducts.length > 0 ? heroSlide % heroProducts.length : 0;
+  const activeHero = heroProducts[activeHeroIdx] || null;
 
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -318,41 +236,58 @@ export function HomeView({
         </div>
       </section>
 
-      {showFeatured && (
+      {showFeatured && activeHero && (
         <section className="pb-14 sm:pb-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Link
-              href={heroProductLink}
-              className="group grid md:grid-cols-2 rounded-xl overflow-hidden bg-tape-soft text-brand-chocolate"
+              key={activeHero.id}
+              href={`/catalog/${activeHero.slug}`}
+              className="group grid md:grid-cols-2 rounded-xl overflow-hidden bg-tape-soft text-brand-chocolate animate-in fade-in duration-500"
             >
-              <div className="aspect-[4/3] md:aspect-auto md:min-h-[420px] bg-mat-soft text-mat flex items-center justify-center overflow-hidden">
-                {currentHeroImageUrl ? (
+              <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[420px] bg-mat-soft text-mat flex items-center justify-center overflow-hidden">
+                {activeHero.coverImage ? (
                   <img
-                    key={currentHeroImageUrl}
-                    src={currentHeroImageUrl}
-                    alt={heroProductTitle}
-                    onError={() =>
-                      setHeroImgState((prev) => ({
-                        key: heroImageStateKey,
-                        index: (prev.key === heroImageStateKey ? prev.index : 0) + 1,
-                      }))
-                    }
+                    key={activeHero.coverImage}
+                    src={activeHero.coverImage}
+                    alt={activeHero.title}
                     className="w-full h-full object-cover object-top"
                   />
                 ) : (
-                  <GarmentArt
-                    kind={resolveGarmentKind((featuredProduct as any)?.categoryTitle, heroProductTitle)}
-                    className="h-3/5 max-h-72"
-                  />
+                  <GarmentArt kind={resolveGarmentKind(undefined, activeHero.title)} className="h-3/5 max-h-72" />
+                )}
+                {heroProducts.length > 1 && (
+                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2">
+                    {heroProducts.map((p, i) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        aria-label={`Показать товар ${i + 1}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setHeroSlide(i);
+                        }}
+                        className={`h-2 rounded-full transition-all ${
+                          i === activeHeroIdx ? "w-6 bg-white" : "w-2 bg-white/50 hover:bg-white/80"
+                        }`}
+                      />
+                    ))}
+                  </div>
                 )}
               </div>
               <div className="p-7 sm:p-12 flex flex-col justify-center">
-                <p className="text-sm font-semibold text-brand-500">{heroFeatured?.badge || "Выкройка недели"}</p>
-                <h2 className="mt-3 text-3xl sm:text-4xl">{heroProductTitle}</h2>
-                {heroFeatured?.description && <p className="mt-4 text-base">{heroFeatured.description}</p>}
-                {Number(heroProductPrice) > 0 && (
-                  <p className="mt-6 text-2xl font-bold">{Number(heroProductPrice).toLocaleString("ru-RU")} сом</p>
-                )}
+                <p className="text-sm font-semibold text-brand-500">{activeHero.badge || "Витрина хитов"}</p>
+                <h2 className="mt-3 text-3xl sm:text-4xl">{activeHero.title}</h2>
+                <div className="mt-6 flex items-baseline gap-3">
+                  <p className="text-2xl font-bold">
+                    {Number(activeHero.currentPrice).toLocaleString("ru-RU")} сом
+                  </p>
+                  {activeHero.isDiscountActive && (
+                    <p className="text-base line-through opacity-60">
+                      {Number(activeHero.basePrice).toLocaleString("ru-RU")} сом
+                    </p>
+                  )}
+                </div>
                 <span className="mt-7 inline-flex self-start items-center min-h-[54px] px-7 rounded-md bg-brand-chocolate text-white text-base font-semibold group-hover:bg-mat transition-colors">
                   Открыть выкройку
                 </span>
@@ -440,9 +375,6 @@ export function HomeView({
             <p className="mt-4 text-brand-taupe">
               Файлы хранятся в вашем кабинете: если лист испортился, распечатайте его ещё раз.
             </p>
-            <Link href="/delivery" className="mt-6 inline-block font-semibold underline underline-offset-4 decoration-2">
-              Как правильно распечатать
-            </Link>
           </div>
           <ol className="lg:col-span-8 divide-y-2 divide-brand-300 border-y-2 border-brand-300">
             {STEPS.map((step, index) => (
@@ -469,7 +401,7 @@ export function HomeView({
             </p>
             <svg viewBox="0 0 320 150" className="mt-8 w-full max-w-sm text-mat" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               {[0, 1, 2, 3].map((c) => [0, 1].map((r) => <rect key={`${c}-${r}`} x={4 + c * 78} y={4 + r * 72} width="74" height="68" />))}
-              <path d="M40 130 C70 60 120 120 160 60 C200 10 250 40 285 24 L296 120 Z" stroke="#F2C01F" strokeWidth="4" strokeLinejoin="round" />
+              <path d="M40 130 C70 60 120 120 160 60 C200 10 250 40 285 24 L296 120 Z" stroke="#B9842E" strokeWidth="4" strokeLinejoin="round" />
             </svg>
           </div>
           <div className="rounded-xl bg-brand-ivory p-7 sm:p-10">
@@ -481,7 +413,7 @@ export function HomeView({
               <path d="M28 6 H316 V146 H28" />
               <ellipse cx="28" cy="76" rx="16" ry="70" />
               <ellipse cx="28" cy="76" rx="5" ry="22" />
-              <path d="M70 130 C100 60 140 120 176 60 C210 10 256 40 288 24 L300 120 Z" stroke="#F2C01F" strokeWidth="4" strokeLinejoin="round" />
+              <path d="M70 130 C100 60 140 120 176 60 C210 10 256 40 288 24 L300 120 Z" stroke="#B9842E" strokeWidth="4" strokeLinejoin="round" />
             </svg>
           </div>
         </div>

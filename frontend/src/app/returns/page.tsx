@@ -62,9 +62,8 @@ export default function ReturnsPage() {
                   момента обращения.
                 </li>
                 <li className="p-3.5 bg-brand-ivory border border-brand-beige rounded-lg">
-                  <strong className="text-brand-chocolate">Ошибочное двойное списание:</strong> при
-                  техническом сбое платёжного канала за один и тот же заказ произошло повторное
-                  списание.
+                  <strong className="text-brand-chocolate">Ошибочный повторный перевод:</strong> один и
+                  тот же заказ был оплачен дважды.
                 </li>
                 <li className="p-3.5 bg-brand-ivory border border-brand-beige rounded-lg">
                   <strong className="text-brand-chocolate">Несоответствие комплектации:</strong>{" "}
@@ -98,9 +97,8 @@ export default function ReturnsPage() {
                 <p>
                   Заявки рассматриваются в течение <strong>2 рабочих дней</strong>. При
                   подтверждении возврата доступ к файлу в личном кабинете отзывается, а средства
-                  возвращаются исключительно на ту же банковскую карту, с которой была выполнена
-                  оплата. Фактический срок зачисления зависит от банка-эмитента карты (обычно от 1
-                  до 5 банковских дней).
+                  возвращаются тем же способом, которым была выполнена оплата: на счёт или карту,
+                  с которых пришёл перевод. Срок зачисления зависит от банка.
                 </p>
               </div>
             </section>
@@ -112,9 +110,6 @@ export default function ReturnsPage() {
               ← Оплата и безопасность
             </Link>
             <div className="flex gap-4">
-              <Link href={LEGAL_CONFIG.routes.delivery} className="text-brand-rose hover:text-brand-chocolate transition-colors font-medium">
-                Цифровая доставка
-              </Link>
               <Link href={LEGAL_CONFIG.routes.contacts} className="text-brand-rose hover:text-brand-chocolate transition-colors font-medium">
                 Контакты и поддержка →
               </Link>

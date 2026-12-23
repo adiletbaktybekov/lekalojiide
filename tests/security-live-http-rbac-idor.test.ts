@@ -22,15 +22,11 @@ import { OrdersService } from "../src/modules/orders/orders.service";
 import { PaymentsService } from "../src/modules/payments/payments.service";
 import { CabinetController } from "../src/modules/cabinet/cabinet.controller";
 import { CabinetService } from "../src/modules/cabinet/cabinet.service";
-import { MeasurementsController } from "../src/modules/measurements/measurements.controller";
-import { MeasurementsService } from "../src/modules/measurements/measurements.service";
 import { CartController } from "../src/modules/cart/cart.controller";
 import { CartService } from "../src/modules/cart/cart.service";
 import { StorageAdminController } from "../src/modules/storage/storage-admin.controller";
 import { STORAGE_SERVICE } from "../src/modules/storage/storage.interface";
 import { MockStorageService } from "../src/modules/storage/mock-storage.service";
-import { ConstructorController } from "../src/modules/constructor/constructor.controller";
-import { ConstructorService } from "../src/modules/constructor/constructor.service";
 import { signAccessToken, AccessTokenPayload } from "../src/utils/jwt";
 
 const IDS = {
@@ -282,21 +278,6 @@ function createIsolatedHttpPrisma(options?: { throwOnStats?: boolean }) {
         return null;
       },
     },
-    measurementProfile: {
-      findUnique: async ({ where }: any) => {
-        if (where.id === IDS.profileA) {
-          return {
-            id: IDS.profileA,
-            userId: IDS.userA,
-            name: "Личные мерки А",
-            measurementsJson: { bust: 880, waist: 660, hips: 940 },
-            unit: "MM",
-            isArchived: false,
-          };
-        }
-        return null;
-      },
-    },
     productVariant: {
       findUnique: async ({ where }: any) => {
         if (where.id === IDS.variantA) return variantRecord;
@@ -404,10 +385,8 @@ async function createSecurityHttpApp(options?: { throwOnStats?: boolean }) {
       OrdersAdminController,
       OrdersController,
       CabinetController,
-      MeasurementsController,
       CartController,
       StorageAdminController,
-      ConstructorController,
     ],
     providers: [
       { provide: PrismaService, useValue: mockPrismaService },
@@ -425,12 +404,7 @@ async function createSecurityHttpApp(options?: { throwOnStats?: boolean }) {
         provide: CabinetService,
         useFactory: () => new CabinetService(mockStorage, undefined, mockPrisma as any),
       },
-      {
-        provide: MeasurementsService,
-        useFactory: () => new MeasurementsService(mockPrismaService as any),
-      },
       { provide: CartService, useFactory: () => new CartService(undefined, mockPrisma as any) },
-      { provide: ConstructorService, useValue: {} },
     ],
   })
   class SecurityTestAppModule {}
@@ -449,7 +423,7 @@ async function createSecurityHttpApp(options?: { throwOnStats?: boolean }) {
   return { app };
 }
 
-test("HTTP RBAC: ALL Admin & Constructor endpoints reject unauthenticated (401) and CUSTOMER JWT (403)", async () => {
+test("HTTP RBAC: ALL Admin endpoints reject unauthenticated (401) and CUSTOMER JWT (403)", async () => {
   const { app } = await createSecurityHttpApp();
   try {
     const adminEndpoints: Array<{ method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; url: string; payload?: any }> = [
@@ -478,8 +452,6 @@ test("HTTP RBAC: ALL Admin & Constructor endpoints reject unauthenticated (401) 
       { method: "GET", url: `/api/v1/admin/storage/instructions/${IDS.instructionA}/download-test` },
       { method: "POST", url: "/api/v1/admin/storage/upload-model-3d", payload: {} },
       { method: "POST", url: "/api/v1/admin/storage/upload-technical-drawing", payload: {} },
-      { method: "GET", url: "/api/v1/constructor/projects" },
-      { method: "POST", url: "/api/v1/constructor/projects", payload: {} },
     ];
 
     for (const ep of adminEndpoints) {
@@ -522,7 +494,7 @@ test("HTTP RBAC: ALL Admin & Constructor endpoints reject unauthenticated (401) 
   }
 });
 
-test("HTTP IDOR & Cart Isolation: Customer B cannot access Customer A orders, PDFs, instructions, measurements, cart, or sessions", async () => {
+test("HTTP IDOR & Cart Isolation: Customer B cannot access Customer A orders, PDFs, instructions, cart, or sessions", async () => {
   const { app } = await createSecurityHttpApp();
   try {
     // 1. Order IDOR -> 403
@@ -551,21 +523,6 @@ test("HTTP IDOR & Cart Isolation: Customer B cannot access Customer A orders, PD
     });
     assert.strictEqual(instrRes.statusCode, 403);
     assert.strictEqual(instrRes.headers["cache-control"], "private, no-store, max-age=0");
-
-    // 4. Measurement profile IDOR (GET + DELETE) -> 403
-    const measGetRes = await app.inject({
-      method: "GET",
-      url: `/api/v1/measurements/profiles/${IDS.profileA}`,
-      headers: { authorization: `Bearer ${TOKEN_B}` },
-    });
-    assert.strictEqual(measGetRes.statusCode, 403);
-
-    const measDelRes = await app.inject({
-      method: "DELETE",
-      url: `/api/v1/measurements/profiles/${IDS.profileA}`,
-      headers: { authorization: `Bearer ${TOKEN_B}` },
-    });
-    assert.strictEqual(measDelRes.statusCode, 403);
 
     // 5. Session revocation IDOR -> 404
     const sessDelRes = await app.inject({

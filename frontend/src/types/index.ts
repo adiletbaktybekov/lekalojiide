@@ -1,4 +1,4 @@
-export type DifficultyLevel = "BEGINNER" | "EASY" | "MEDIUM" | "INTERMEDIATE" | "ADVANCED" | "EXPERT";
+export type DifficultyLevel = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
 export type FileFormat = "A4" | "PLOTTER_900" | "PLOTTER_600" | "LETTER";
 export type OrderStatus = "PENDING" | "PENDING_PAYMENT" | "PAID" | "PARTIALLY_REFUNDED" | "CANCELLED" | "REFUNDED";
 export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "EXPIRED" | "CANCELLED" | "REFUNDED";
@@ -163,7 +163,6 @@ export interface Product {
   technicalDrawingUrl?: string | null;
   videoUrl?: string | null;
   currency?: string;
-  readinessStatus?: string;
   availableSizes?: Array<{ code: string; label: string }>;
   isActive?: boolean;
   coverImage?: string;
@@ -173,6 +172,7 @@ export interface Product {
   fabricDetails?: any;
   fabricRequirements?: string | null;
   measurementsInfo?: string;
+  hasInstruction?: boolean;
   variants?: ProductVariant[];
   bundleAvailability?: {
     isAvailable: boolean;

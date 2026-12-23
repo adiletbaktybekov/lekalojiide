@@ -26,7 +26,7 @@ import { AppExceptionFilter } from "../src/common/filters/app-exception.filter";
 import { prisma } from "../src/lib/prisma";
 import { signAccessToken } from "../src/utils/jwt";
 import { Role, OrderStatus, EntitlementStatus } from "@prisma/client";
-import { PdfPatternGenerator } from "../src/modules/constructor/exporters/pdf-pattern-generator";
+import { generateMinimalValidPdf } from "./helpers/minimal-valid-pdf";
 
 async function createTestApp(): Promise<NestFastifyApplication> {
   const adapter = new FastifyAdapter({ logger: false });
@@ -55,27 +55,7 @@ async function ensureDbConnected(retries = 6, delayMs = 2500): Promise<string> {
 }
 
 function createValidInstructionPdf(title = "Инструкция по пошиву", sizeBytes = 2048): Buffer {
-  return PdfPatternGenerator.generateA4Pdf({
-    projectTitle: title,
-    sizeCode: "ALL",
-    heightCode: "164-170",
-    format: "A4",
-    pieces: [
-      {
-        name: "Instruction Sheet",
-        category: "SHELL",
-        quantity: 1,
-        geometry: {
-          points: [
-            { x: 0, y: 0 },
-            { x: 100, y: 0 },
-            { x: 100, y: 100 },
-            { x: 0, y: 100 },
-          ],
-        } as any,
-      },
-    ],
-  });
+  return generateMinimalValidPdf();
 }
 
 test("Stage 5.23: Sewing Instructions Upload & Management Verification", async (t) => {

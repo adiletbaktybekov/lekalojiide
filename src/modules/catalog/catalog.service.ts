@@ -1,6 +1,4 @@
 import { Injectable, Optional } from "@nestjs/common";
-import * as fs from "fs";
-import * as path from "path";
 import { PrismaClient, DifficultyLevel, Prisma } from "@prisma/client";
 import { PrismaService } from "../../lib/prisma.service";
 import { prisma as defaultPrisma } from "../../lib/prisma";
@@ -12,6 +10,7 @@ import {
   CatalogQueryDto,
   BatchVariantsDto,
   AddProductImageDto,
+  UpdateProductImageDto,
   CreateSizeDto,
   UpdateSizeDto,
   CreateHeightDto,
@@ -30,7 +29,6 @@ import {
   UnprocessableEntityError,
 } from "../../utils/errors";
 import { checkPatternAvailability, checkFullBundleAvailability } from "../../utils/pattern-availability";
-import { recalculateProductReadiness } from "../../utils/product-readiness";
 import {
   buildPublicCatalogTestExclusionWhere,
   E2E_FIXTURE_CATEGORY_SLUG_PREFIXES,
@@ -722,7 +720,6 @@ export class CatalogService {
       technicalDrawingUrl: product.technicalDrawingUrl,
       videoUrl: product.videoUrl,
       currency: "KGS",
-      readinessStatus: (product as any).readinessStatus || "NO_FILES",
       difficultyLevel: product.difficultyLevel,
       fabricDetails: product.fabricDetails,
       category: product.category,
@@ -903,7 +900,6 @@ export class CatalogService {
       technicalDrawingUrl: product.technicalDrawingUrl,
       videoUrl: product.videoUrl,
       currency: "KGS",
-      readinessStatus: (product as any).readinessStatus || "NO_FILES",
       difficultyLevel: product.difficultyLevel,
       fabricDetails: product.fabricDetails,
       isActive: product.isActive,
@@ -1356,10 +1352,6 @@ export class CatalogService {
       }
     }
 
-    if (dto.isActive !== undefined) {
-      await recalculateProductReadiness(this.prisma, id);
-    }
-
     return updated;
   }
 
@@ -1420,6 +1412,62 @@ export class CatalogService {
       where: { id },
       data: { isActive },
     });
+  }
+
+  /**
+   * Полное удаление выкройки без исключений — по явному запросу владельца.
+   * Удаляются и реальные оплаченные заказы по этому товару: права на
+   * скачивание (PurchaseEntitlement), журнал скачиваний (DownloadLog),
+   * позиции возвратов (RefundItem) и сами позиции заказа (OrderItem).
+   * Сам заказ (Order) и платёж (Payment) не трогаем — это нужно для
+   * бухгалтерии, просто теряют позицию удалённого товара. Покупатель
+   * после этого теряет доступ к файлу этой конкретной выкройки.
+   */
+  async deleteProduct(id: string) {
+    const product = await this.prisma.product.findUnique({ where: { id }, select: { id: true, title: true } });
+    if (!product) {
+      throw new NotFoundError("PRODUCT_NOT_FOUND", "Выкройка не найдена");
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      const variants = await tx.productVariant.findMany({ where: { productId: id }, select: { id: true } });
+      const variantIds = variants.map((v) => v.id);
+
+      const orderItems = await tx.orderItem.findMany({
+        where: { OR: [{ productId: id }, { productVariantId: { in: variantIds } }] },
+        select: { id: true },
+      });
+      const orderItemIds = orderItems.map((oi) => oi.id);
+
+      const entitlements = await tx.purchaseEntitlement.findMany({
+        where: { orderItemId: { in: orderItemIds } },
+        select: { id: true },
+      });
+      const entitlementIds = entitlements.map((e) => e.id);
+
+      await tx.downloadLog.deleteMany({ where: { entitlementId: { in: entitlementIds } } });
+      await tx.purchaseEntitlement.deleteMany({ where: { id: { in: entitlementIds } } });
+      await tx.refundItem.deleteMany({ where: { orderItemId: { in: orderItemIds } } });
+      await tx.orderItem.deleteMany({ where: { id: { in: orderItemIds } } });
+
+      const digitalFiles = await tx.digitalFile.findMany({
+        where: { variantId: { in: variantIds } },
+        select: { id: true },
+      });
+      const digitalFileIds = digitalFiles.map((d) => d.id);
+
+      // Разрываем циклическую ссылку DigitalFile.currentVersionId -> FileVersion
+      // перед удалением версий (иначе FK onDelete: Restrict заблокирует удаление).
+      await tx.digitalFile.updateMany({ where: { id: { in: digitalFileIds } }, data: { currentVersionId: null } });
+      await tx.fileVersion.deleteMany({ where: { digitalFileId: { in: digitalFileIds } } });
+      await tx.digitalFile.deleteMany({ where: { id: { in: digitalFileIds } } });
+      await tx.productVariant.deleteMany({ where: { id: { in: variantIds } } });
+      // Остальное (фото, инструкции, чертежи, 3D-модели, позиции корзины)
+      // удаляется каскадно через onDelete: Cascade при удалении самого товара.
+      await tx.product.delete({ where: { id } });
+    });
+
+    return { id, title: product.title };
   }
 
   // ===========================================================================
@@ -1606,8 +1654,6 @@ export class CatalogService {
       }
     }
 
-    await recalculateProductReadiness(this.prisma, productId);
-
     return {
       productId,
       createdOrUpdatedCount,
@@ -1789,6 +1835,33 @@ export class CatalogService {
         altText: safeAltText,
         displayOrder: dto.displayOrder ?? 0,
         isCover: dto.isCover ?? false,
+      },
+    });
+  }
+
+  /**
+   * Изменение фото в галерее: сделать обложкой и/или изменить порядок показа
+   */
+  async updateProductImage(productId: string, imageId: string, dto: UpdateProductImageDto) {
+    const image = await this.prisma.productImage.findFirst({
+      where: { id: imageId, productId },
+    });
+    if (!image) {
+      throw new NotFoundError("IMAGE_NOT_FOUND", "Изображение не найдено у данной выкройки");
+    }
+
+    if (dto.isCover) {
+      await this.prisma.productImage.updateMany({
+        where: { productId, isCover: true },
+        data: { isCover: false },
+      });
+    }
+
+    return this.prisma.productImage.update({
+      where: { id: imageId },
+      data: {
+        ...(dto.isCover !== undefined ? { isCover: dto.isCover } : {}),
+        ...(dto.displayOrder !== undefined ? { displayOrder: dto.displayOrder } : {}),
       },
     });
   }
@@ -2295,55 +2368,41 @@ export class CatalogService {
    * Получение конфигурации главной страницы
    * @param isPublic флаг публичного запроса (если true, фильтрует по датам и активности)
    */
+  /**
+   * Витрина на главной: карусель из реальных товаров (хиты, затем новинки,
+   * затем просто последние опубликованные) — никогда не закрепляется на
+   * ОДНОМ товаре вручную, поэтому не может "протухнуть" и показать
+   * несуществующий/чужой товар, если закреплённый товар удалят или
+   * переименуют. Админ может только включить/выключить блок целиком.
+   */
   async getHomepageConfig(isPublic = true) {
-    const records = await this.prisma.homepageConfig.findMany();
-    const configMap: Record<string, any> = {};
-    for (const r of records) {
-      configMap[r.id] = r.data;
-    }
+    const heroRaw = (await this.prisma.homepageConfig.findUnique({ where: { id: "hero_featured" } }))?.data as any;
+    const isEnabled = heroRaw?.isEnabled !== false;
 
-    // Базовые настройки блока "Хит сезона"
-    const heroRaw = configMap["hero_featured"] || {
-      isEnabled: true,
-      productId: null,
-      badge: "Хит сезона • Точная посадка",
-      title: "Платье миди «Аида» с запахом",
-      subtitle: "Флагманская выкройка",
-      description:
-        "Профессиональные электронные лекала с точной градацией размеров (40–60), заложенными припусками на швы и подробными инструкциями по пошиву.",
-      imageUrl:
-        "https://susoqzykfmwivajdkvtb.storage.supabase.co/storage/v1/object/public/product-images/products/1cfe5f94-564b-40dc-81ed-f953f5b2239b/1794847456360-bec05e1f-ru8PR-XHAiuIkXL3bVXX2oM_o-VanPASlCx6yM0FfWCP-Qp5x55eVRXgVWp9KqdSPFAg3POjmFb40Z2Ipu4epBkBnu4SeeHi58AJxjASU2zUQRUMjnWkduOmVnzCv11CKnPjKfW5d7dmq2mA5M4nesPNzUIIgrvC0Je_fc1DeOvlTpbxl-Wn6DHufavuRicm.jpg",
-      buttonText: "Смотреть выкройку →",
-      buttonLink: "/catalog/plate-midi-aida-s-zapakhom",
-      startDate: null,
-      endDate: null,
-    };
+    let heroProducts: Array<{
+      id: string;
+      title: string;
+      slug: string;
+      coverImage: string | null;
+      basePrice: number;
+      currentPrice: number;
+      isDiscountActive: boolean;
+      discountPercent: number | null;
+      badge: string | null;
+    }> = [];
 
-    // Расчет видимости с учетом дат публикации
-    let isVisible = heroRaw.isEnabled !== false;
-    const now = new Date();
-    if (heroRaw.startDate && new Date(heroRaw.startDate) > now) {
-      isVisible = false;
-    }
-    if (heroRaw.endDate && new Date(heroRaw.endDate) < now) {
-      isVisible = false;
-    }
+    if (isEnabled) {
+      const candidates = await this.prisma.product.findMany({
+        where: { isActive: true },
+        include: { images: { orderBy: { displayOrder: "asc" } } },
+        orderBy: [{ isBestseller: "desc" }, { isNew: "desc" }, { createdAt: "desc" }],
+        take: 12,
+      });
 
-    let resolvedProduct: any = null;
-    if (heroRaw.productId) {
-      try {
-        const prod = await this.prisma.product.findUnique({
-          where: { id: heroRaw.productId },
-          include: {
-            category: { select: { id: true, title: true, slug: true } },
-            images: { orderBy: { displayOrder: "asc" } },
-          },
-        });
-        if (prod && (!isPublic || isProductAllowedInPublicCatalog(prod))) {
-          const cover =
-            prod.images.find((i) => i.isCover)?.imageUrl ||
-            prod.images[0]?.imageUrl ||
-            null;
+      heroProducts = candidates
+        .filter((prod) => !isPublic || isProductAllowedInPublicCatalog(prod))
+        .map((prod) => {
+          const cover = prod.images.find((i) => i.isCover)?.imageUrl || prod.images[0]?.imageUrl || null;
           const pricing = calculateEffectivePrice({
             basePrice: prod.basePrice,
             discountPrice: prod.discountPrice,
@@ -2351,85 +2410,28 @@ export class CatalogService {
             discountUntil: prod.discountUntil,
             bundlePrice: prod.bundlePrice,
           });
-          resolvedProduct = {
+          return {
             id: prod.id,
             title: prod.title,
             slug: prod.slug,
+            coverImage: cover,
             basePrice: pricing.originalPrice,
             currentPrice: pricing.currentPrice,
             isDiscountActive: pricing.isDiscountActive,
             discountPercent: pricing.discountPercent,
-            bundlePrice: prod.bundlePrice ? Number(prod.bundlePrice) : null,
-            coverImage: cover,
-            images: prod.images.map((i) => i.imageUrl),
-            categoryTitle: prod.category?.title,
+            badge: prod.isBestseller ? "Хит сезона" : prod.isNew ? "Новинка" : null,
           };
-        }
-      } catch (e) {
-        console.error("Error resolving hero product:", e);
-      }
+        })
+        .filter((p) => Boolean(p.coverImage))
+        .slice(0, 3);
     }
 
-    const finalHero = {
-      isEnabled: heroRaw.isEnabled !== false,
-      isVisible,
-      productId: heroRaw.productId || null,
-      badge: heroRaw.badge || "Хит сезона • Точная посадка",
-      title: heroRaw.title || resolvedProduct?.title || "Платье миди «Аида» с запахом",
-      subtitle: heroRaw.subtitle || "Флагманская выкройка",
-      description:
-        heroRaw.description ||
-        "Профессиональные электронные лекала с точной градацией размеров (40–60), заложенными припусками на швы и подробными инструкциями по пошиву.",
-      imageUrl:
-        resolvedProduct?.coverImage ||
-        (heroRaw.imageUrl && !heroRaw.imageUrl.includes("princessdress.ru")
-          ? heroRaw.imageUrl
-          : null) ||
-        "https://susoqzykfmwivajdkvtb.storage.supabase.co/storage/v1/object/public/product-images/products/1cfe5f94-564b-40dc-81ed-f953f5b2239b/1794847456360-bec05e1f-ru8PR-XHAiuIkXL3bVXX2oM_o-VanPASlCx6yM0FfWCP-Qp5x55eVRXgVWp9KqdSPFAg3POjmFb40Z2Ipu4epBkBnu4SeeHi58AJxjASU2zUQRUMjnWkduOmVnzCv11CKnPjKfW5d7dmq2mA5M4nesPNzUIIgrvC0Je_fc1DeOvlTpbxl-Wn6DHufavuRicm.jpg",
-      buttonText: heroRaw.buttonText || "Смотреть выкройку →",
-      buttonLink:
-        (resolvedProduct?.slug
-          ? `/catalog/${resolvedProduct.slug}`
-          : null) ||
-        (heroRaw.buttonLink && !heroRaw.buttonLink.endsWith(".jpg") && !heroRaw.buttonLink.endsWith(".png")
-          ? heroRaw.buttonLink
-          : "/catalog/plate-midi-aida-s-zapakhom"),
-      startDate: heroRaw.startDate || null,
-      endDate: heroRaw.endDate || null,
-      basePrice: resolvedProduct?.currentPrice ?? 650,
-      bundlePrice: resolvedProduct?.bundlePrice ?? 1290,
-      product: resolvedProduct,
-    };
-
-    const newArrivalsRaw = configMap["new_arrivals"] || {
-      isEnabled: true,
-      title: "Новинки сезона",
-      subtitle: "Свежие выкройки с безупречной посадкой",
-    };
-
-    const bestsellersRaw = configMap["bestsellers"] || {
-      isEnabled: true,
-      title: "Популярные выкройки",
-      subtitle: "Выбор покупателей LEKALO ZHIIDE",
-    };
-
-    const promoBannerRaw = configMap["promo_banner"] || {
-      isEnabled: true,
-      title: "Создайте свой идеальный гардероб с LEKALO ZHIIDE",
-      subtitle: "Цифровые лекала ресторанного и подиумного уровня",
-      description:
-        "В каталоге собраны платья, юбки, брюки, жакеты и костюмы с точной европейской градацией. Выбирайте выкройку и скачивайте PDF за 2 минуты.",
-      badge: "Начните шить прямо сегодня",
-      buttonText: "Перейти в каталог выкроек",
-      buttonLink: "/catalog",
-      imageUrl: null,
-    };
-
     return {
-      heroFeatured: finalHero,
-      newArrivals: newArrivalsRaw,
-      bestsellers: bestsellersRaw,
-      promoBanner: promoBannerRaw,
+      heroFeatured: {
+        isEnabled,
+        isVisible: isEnabled && heroProducts.length > 0,
+        products: heroProducts,
+      },
     };
   }
 
@@ -2466,7 +2468,17 @@ export class CatalogService {
         },
         instructions: {
           where: { isActive: true },
-          select: { id: true, title: true, fileName: true },
+          select: {
+            id: true,
+            productId: true,
+            title: true,
+            fileName: true,
+            version: true,
+            fileSizeBytes: true,
+            s3Bucket: true,
+            s3Key: true,
+            isActive: true,
+          },
         },
         models3d: {
           select: { id: true, title: true, modelUrl: true, fileSizeBytes: true },
@@ -2566,7 +2578,7 @@ export class CatalogService {
             heightCode: v.height?.code || "",
             formatCode: v.format?.code || "",
             versionsCount: (df.versions || []).length,
-            latestFileName: latestVer?.fileName || df.fileName || null,
+            latestFileName: latestVer?.originalFileName || null,
           });
         }
       }
@@ -2710,125 +2722,8 @@ export class CatalogService {
    * Получение данных для панели администратора главной страницы
    */
   async getHomepageAdminData() {
-    const [config, products] = await Promise.all([
-      this.getHomepageConfig(false),
-      this.prisma.product.findMany({
-        where: { isActive: true },
-        select: {
-          id: true,
-          title: true,
-          slug: true,
-          basePrice: true,
-          bundlePrice: true,
-          discountPrice: true,
-          category: { select: { title: true } },
-          images: {
-            orderBy: { displayOrder: "asc" },
-            select: { imageUrl: true, isCover: true },
-          },
-        },
-        orderBy: { title: "asc" },
-      }),
-    ]);
-
-    const formattedProducts = products.map((p) => {
-      const cover =
-        p.images.find((i) => i.isCover)?.imageUrl || p.images[0]?.imageUrl || "";
-      return {
-        id: p.id,
-        title: p.title,
-        slug: p.slug,
-        basePrice: Number(p.basePrice),
-        bundlePrice: p.bundlePrice ? Number(p.bundlePrice) : null,
-        categoryTitle: p.category?.title || "",
-        coverImage: cover,
-        images: p.images.map((i) => i.imageUrl),
-      };
-    });
-
-    // Read-only Hero Featured validation (does NOT mutate published config)
-    const hero = config?.heroFeatured;
-    const warnings: string[] = [];
-    let linkedProduct: { id: string; title: string; slug: string; isActive: boolean } | null = null;
-
-    if (hero?.productId) {
-      linkedProduct = await this.prisma.product.findUnique({
-        where: { id: hero.productId },
-        select: { id: true, title: true, slug: true, isActive: true },
-      });
-    } else if (hero?.buttonLink && hero.buttonLink.startsWith("/catalog/")) {
-      const slugCandidate = hero.buttonLink.replace(/^\/catalog\//, "").split(/[?#]/)[0];
-      if (slugCandidate) {
-        linkedProduct = await this.prisma.product.findUnique({
-          where: { slug: slugCandidate },
-          select: { id: true, title: true, slug: true, isActive: true },
-        });
-      }
-    }
-
-    const productExists = Boolean(linkedProduct);
-    const productIsPublished = Boolean(linkedProduct?.isActive);
-    const imageUrl = (hero?.imageUrl || "").trim();
-    const imageSpecified = Boolean(imageUrl);
-    let imageAccessible = false;
-    let imageStatusCode: number | null = null;
-
-    if (!productExists) {
-      warnings.push(
-        `Связанный товар для Hero Featured не найден в базе данных (${hero?.buttonLink || hero?.productId || "не указан"}). Ссылка ведёт на 404.`
-      );
-    } else if (!productIsPublished) {
-      warnings.push(
-        `Товар «${linkedProduct!.title}» снят с публикации (isActive: false) и недоступен покупателям.`
-      );
-    }
-
-    if (!imageSpecified) {
-      warnings.push("Изображение Hero Featured не указано.");
-    } else if (imageUrl.startsWith("/")) {
-      const localPath = path.join(process.cwd(), "frontend", "public", imageUrl.replace(/^\/+/, ""));
-      imageAccessible = fs.existsSync(localPath);
-      imageStatusCode = imageAccessible ? 200 : 404;
-      if (!imageAccessible) {
-        warnings.push(`Локальное изображение Hero не найдено на диске: ${imageUrl}`);
-      }
-    } else if (/^https?:\/\//i.test(imageUrl)) {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3000);
-        const resp = await fetch(imageUrl, { method: "HEAD", signal: controller.signal });
-        clearTimeout(timeout);
-        imageStatusCode = resp.status;
-        imageAccessible = resp.ok;
-        if (!resp.ok) {
-          warnings.push(`Внешнее изображение Hero недоступно (HTTP ${resp.status}).`);
-        }
-      } catch {
-        imageStatusCode = 0;
-        imageAccessible = false;
-        warnings.push("Не удалось загрузить внешнее изображение Hero (ошибка сети или таймаут).");
-      }
-    } else {
-      warnings.push(`Некорректный формат URL изображения Hero: ${imageUrl}`);
-    }
-
-    const heroValidation = {
-      isValid: warnings.length === 0,
-      productExists,
-      productIsPublished,
-      linkedProductTitle: linkedProduct?.title || null,
-      linkedProductSlug: linkedProduct?.slug || null,
-      imageSpecified,
-      imageAccessible,
-      imageStatusCode,
-      warnings,
-    };
-
-    return {
-      config,
-      products: formattedProducts,
-      heroValidation,
-    };
+    const config = await this.getHomepageConfig(false);
+    return { config };
   }
 
   /**

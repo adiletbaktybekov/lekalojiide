@@ -69,7 +69,7 @@ export default function TermsPage() {
               <p>
                 Настоящие положения регулируются законодательством {LEGAL_CONFIG.jurisdiction}. Актуальные контактные данные и сведения о продавце публикуются на странице{" "}
                 <Link href={LEGAL_CONFIG.routes.contacts} className="text-brand-rose underline hover:text-brand-chocolate">
-                  Контакты и реквизиты
+                  Контакты
                 </Link>{" "}
                 ({LEGAL_CONFIG.seller.legalName}).
               </p>

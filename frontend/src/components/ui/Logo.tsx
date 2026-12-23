@@ -18,9 +18,9 @@ export function LogoMark({
   className?: string;
 }) {
   const isDark = variant === "inverted";
-  const strokeColor = isDark ? "#FFFFFF" : "#14201C";
-  const secondaryStroke = isDark ? "#9CC2B6" : "#5C6963";
-  const accentColor = isDark ? "#FFD54A" : "#0F6B57";
+  const strokeColor = isDark ? "#FFFFFF" : "#241A12";
+  const secondaryStroke = isDark ? "#D3C3AA" : "#8C7F6D";
+  const accentColor = isDark ? "#D9A14A" : "#BF5730";
 
   return (
     <svg
@@ -70,7 +70,7 @@ export function LogoMark({
         rx="1.2"
         ry="3.2"
         transform="rotate(-28 72.5 22.5)"
-        fill={isDark ? "#0C4A3E" : "#FFFFFF"}
+        fill={isDark ? "#241A12" : "#FFFFFF"}
         stroke={strokeColor}
         strokeWidth="1"
       />

@@ -1,5 +1,11 @@
 import { ServiceUnavailableError } from "../../utils/errors";
 
+/** Файл, вложенный в письмо (содержимое в base64, без префикса data:). */
+export interface MailAttachment {
+  filename: string;
+  content: string;
+}
+
 /**
  * Интерфейс сервиса отправки электронных писем и транзакционных уведомлений
  */
@@ -16,7 +22,8 @@ export interface IMailService {
   sendDigitalDeliveryEmail(
     to: string,
     orderNumber: string,
-    items: Array<{ title: string; size: string; downloadUrl?: string }>
+    items: Array<{ title: string; size: string; downloadUrl?: string }>,
+    attachments?: MailAttachment[]
   ): Promise<void>;
   sendPaymentFailedEmail(to: string, orderNumber: string, retryUrl: string): Promise<void>;
   sendRefundNotificationEmail(to: string, orderNumber: string, refundAmount: number): Promise<void>;
@@ -91,13 +98,19 @@ export class ConsoleMailService implements IMailService {
   async sendDigitalDeliveryEmail(
     to: string,
     orderNumber: string,
-    items: Array<{ title: string; size: string; downloadUrl?: string }>
+    items: Array<{ title: string; size: string; downloadUrl?: string }>,
+    attachments?: MailAttachment[]
   ): Promise<void> {
     this.record(to, `Ваши цифровые выкройки готовы к скачиванию (Заказ ${orderNumber})`, "DIGITAL_DELIVERY", {
       orderNumber,
       items,
+      attachments: (attachments || []).map((a) => a.filename),
     });
-    console.log(`[MAIL] Digital delivery email sent to ${this.maskEmail(to)}: ${orderNumber}`);
+    console.log(
+      `[MAIL] Digital delivery email sent to ${this.maskEmail(to)}: ${orderNumber}${
+        attachments?.length ? ` (вложений: ${attachments.length})` : ""
+      }`
+    );
   }
 
   async sendPaymentFailedEmail(to: string, orderNumber: string, retryUrl: string): Promise<void> {
@@ -240,7 +253,8 @@ export class ResendMailService implements IMailService {
     subject: string,
     html: string,
     text: string,
-    template: string
+    template: string,
+    attachments?: MailAttachment[]
   ): Promise<void> {
     if (!this.apiKey) {
       throw new ServiceUnavailableError(
@@ -266,6 +280,7 @@ export class ResendMailService implements IMailService {
             subject,
             html,
             text,
+            ...(attachments?.length ? { attachments: attachments.map((a) => ({ filename: a.filename, content: a.content })) } : {}),
           }),
           signal: controller.signal,
         });
@@ -347,16 +362,24 @@ export class ResendMailService implements IMailService {
   async sendDigitalDeliveryEmail(
     to: string,
     orderNumber: string,
-    items: Array<{ title: string; size: string; downloadUrl?: string }>
+    items: Array<{ title: string; size: string; downloadUrl?: string }>,
+    attachments?: MailAttachment[]
   ): Promise<void> {
     const listHtml = items.map((i) => `<li>${escapeHtml(i.title)} (${escapeHtml(i.size)})</li>`).join("");
     const listText = items.map((i) => `- ${i.title} (${i.size})`).join("\n");
+    const attachedNote = attachments?.length
+      ? `<p>PDF-файл выкройки приложен к этому письму.</p>`
+      : `<p>Скачать файлы можно в личном кабинете по ссылке выше.</p>`;
+    const attachedNoteText = attachments?.length
+      ? "PDF-файл выкройки приложен к этому письму."
+      : "Скачать файлы можно в личном кабинете.";
     await this.dispatch(
       to,
       `Ваши цифровые выкройки готовы (Заказ ${orderNumber})`,
-      `<p>Файлы по заказу <strong>${escapeHtml(orderNumber)}</strong> доступны в вашем личном кабинете:</p><ul>${listHtml}</ul>`,
-      `Файлы по заказу ${orderNumber} доступны в вашем личном кабинете:\n${listText}`,
-      "DIGITAL_DELIVERY"
+      `<p>Файлы по заказу <strong>${escapeHtml(orderNumber)}</strong> доступны в вашем личном кабинете:</p><ul>${listHtml}</ul>${attachedNote}`,
+      `Файлы по заказу ${orderNumber} доступны в вашем личном кабинете:\n${listText}\n${attachedNoteText}`,
+      "DIGITAL_DELIVERY",
+      attachments
     );
   }
 

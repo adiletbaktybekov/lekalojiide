@@ -14,7 +14,6 @@ import {
   PAYMENT_DISABLED_CODE,
   PAYMENT_DISABLED_MESSAGE,
 } from "./gateways/disabled-payment.gateway";
-import { AdminWebhookEventsQueryDto } from "./payments.dto";
 import {
   NotFoundError,
   BadRequestError,
@@ -631,59 +630,6 @@ export class PaymentsService {
     }
 
     return txResult;
-  }
-
-  /**
-   * Административный аудит входящих вебхуков (без утечки секретов и чувствительных данных)
-   */
-  async getAdminWebhookEvents(query: AdminWebhookEventsQueryDto) {
-    const page = Math.max(1, query.page || 1);
-    const limit = Math.min(50, Math.max(1, query.limit || 20));
-    const skip = (page - 1) * limit;
-
-    const where: any = {};
-    if (query.status) {
-      where.status = query.status;
-    }
-    if (query.gateway) {
-      where.paymentGateway = query.gateway.trim();
-    }
-
-    const [totalItems, events] = await Promise.all([
-      this.prisma.paymentWebhookEvent.count({ where }),
-      this.prisma.paymentWebhookEvent.findMany({
-        where,
-        skip,
-        take: limit,
-        orderBy: { createdAt: "desc" },
-        select: {
-          id: true,
-          paymentGateway: true,
-          eventType: true,
-          externalEventId: true,
-          paymentId: true,
-          status: true,
-          errorMessage: true,
-          retryCount: true,
-          createdAt: true,
-          processedAt: true,
-        },
-      }),
-    ]);
-
-    return {
-      items: events.map((ev) => ({
-        ...ev,
-        createdAt: ev.createdAt.toISOString(),
-        processedAt: ev.processedAt ? ev.processedAt.toISOString() : null,
-      })),
-      meta: {
-        page,
-        limit,
-        totalItems,
-        totalPages: Math.ceil(totalItems / limit),
-      },
-    };
   }
 
   /**

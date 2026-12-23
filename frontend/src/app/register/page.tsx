@@ -43,8 +43,17 @@ function RegisterForm() {
     setFieldErrors({});
 
     const trimmedEmail = email.trim().toLowerCase();
+    const trimmedPhone = phone.trim();
 
-    // 1. Клиентская валидация формата email
+    // 1. Клиентская валидация телефона (основной идентификатор для входа)
+    const phoneRegex = /^[+\d][\d\s()-]{5,}$/;
+    if (!phoneRegex.test(trimmedPhone)) {
+      setFieldErrors({ phone: "Укажите корректный номер телефона" });
+      setError("Пожалуйста, укажите корректный номер телефона (например, +996 700 123 456)");
+      return;
+    }
+
+    // 2. Клиентская валидация формата email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(trimmedEmail)) {
       setFieldErrors({ email: "Некорректный формат email" });
@@ -77,10 +86,10 @@ function RegisterForm() {
     try {
       await register({
         email: trimmedEmail,
+        phone: trimmedPhone,
         password,
         firstName: firstName.trim() || undefined,
         lastName: lastName.trim() || undefined,
-        phone: phone.trim() || undefined,
       });
       router.push(targetRedirect);
     } catch (err: any) {
@@ -101,15 +110,19 @@ function RegisterForm() {
         }
       }
 
-      // Обработка конфликта уникальности email (409 Conflict)
-      if (err?.code === "EMAIL_ALREADY_EXISTS" || err?.status === 409) {
+      // Обработка конфликта уникальности email/телефона (409 Conflict)
+      if (err?.code === "EMAIL_ALREADY_EXISTS") {
         newFieldErrors.email = "Пользователь с таким email уже зарегистрирован";
+      } else if (err?.code === "PHONE_ALREADY_EXISTS") {
+        newFieldErrors.phone = "Пользователь с таким номером телефона уже зарегистрирован";
       }
 
       setFieldErrors(newFieldErrors);
 
       // Формирование понятного сообщения пользователю
-      if (newFieldErrors.email) {
+      if (newFieldErrors.phone) {
+        setError(newFieldErrors.phone);
+      } else if (newFieldErrors.email) {
         setError(newFieldErrors.email);
       } else if (newFieldErrors.password) {
         setError(newFieldErrors.password);
@@ -190,10 +203,45 @@ function RegisterForm() {
 
           <div>
             <label
+              htmlFor="register-phone"
+              className="block text-xs font-medium text-brand-chocolate mb-1.5"
+            >
+              Телефон * <span className="font-normal text-brand-taupe">(для входа в аккаунт)</span>
+            </label>
+            <div className="relative">
+              <Phone className="w-4 h-4 text-[#7A6B63] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                id="register-phone"
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                required
+                aria-invalid={Boolean(fieldErrors.phone)}
+                value={phone}
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  if (fieldErrors.phone) setFieldErrors((prev) => ({ ...prev, phone: "" }));
+                }}
+                placeholder="+996 555 000 000"
+                className={`w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-base sm:text-sm border rounded-md text-brand-chocolate placeholder-[#8C7B70] focus:outline-none focus:ring-2 ${
+                  fieldErrors.phone
+                    ? "border-red-500 bg-red-50/20 focus:border-red-500 focus:ring-red-200"
+                    : "border-brand-300 focus:border-brand-chocolate focus:ring-brand-chocolate/15"
+                }`}
+              />
+            </div>
+            {fieldErrors.phone && (
+              <p className="text-xs text-red-600 mt-1 font-medium">{fieldErrors.phone}</p>
+            )}
+          </div>
+
+          <div>
+            <label
               htmlFor="register-email"
               className="block text-xs font-medium text-brand-chocolate mb-1.5"
             >
-              Email *
+              Email * <span className="font-normal text-brand-taupe">(для чеков и восстановления доступа)</span>
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-[#7A6B63] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -222,40 +270,6 @@ function RegisterForm() {
             </div>
             {fieldErrors.email && (
               <p className="text-xs text-red-600 mt-1 font-medium">{fieldErrors.email}</p>
-            )}
-          </div>
-
-          <div>
-            <label
-              htmlFor="register-phone"
-              className="block text-xs font-medium text-brand-chocolate mb-1.5"
-            >
-              Телефон
-            </label>
-            <div className="relative">
-              <Phone className="w-4 h-4 text-[#7A6B63] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                id="register-phone"
-                name="phone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                aria-invalid={Boolean(fieldErrors.phone)}
-                value={phone}
-                onChange={(e) => {
-                  setPhone(e.target.value);
-                  if (fieldErrors.phone) setFieldErrors((prev) => ({ ...prev, phone: "" }));
-                }}
-                placeholder="+996 555 000 000"
-                className={`w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-base sm:text-sm border rounded-md text-brand-chocolate placeholder-[#8C7B70] focus:outline-none focus:ring-2 ${
-                  fieldErrors.phone
-                    ? "border-red-500 bg-red-50/20 focus:border-red-500 focus:ring-red-200"
-                    : "border-brand-300 focus:border-brand-chocolate focus:ring-brand-chocolate/15"
-                }`}
-              />
-            </div>
-            {fieldErrors.phone && (
-              <p className="text-xs text-red-600 mt-1 font-medium">{fieldErrors.phone}</p>
             )}
           </div>
 

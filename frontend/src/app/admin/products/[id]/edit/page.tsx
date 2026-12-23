@@ -27,12 +27,13 @@ import {
   Eye,
   FileText,
   RefreshCw,
+  Trash2,
 } from "lucide-react";
 
 export default function AdminEditProductPage({
   params,
 }: {
-  params?: { id: string };
+  params?: Promise<{ id: string }>;
 }) {
   const routeParams = useParams();
   const productId = (routeParams?.id as string) || (params as any)?.id || "";
@@ -76,16 +77,47 @@ export default function AdminEditProductPage({
   const [consumption, setConsumption] = useState("");
   const [measurements, setMeasurements] = useState("");
 
-  // Form State - Медиа
-  const [coverImageUrl, setCoverImageUrl] = useState("");
-  const [initialCoverImageUrl, setInitialCoverImageUrl] = useState("");
+  // Form State - Медиа: галерея из нескольких фото (как минимум одна обложка)
+  const [productImages, setProductImages] = useState<Array<{ id: string; imageUrl: string; isCover: boolean }>>([]);
+  const [manualImageUrl, setManualImageUrl] = useState("");
   const [technicalDrawingUrl, setTechnicalDrawingUrl] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [photoUploadError, setPhotoUploadError] = useState<string | null>(null);
+  const [photoActionId, setPhotoActionId] = useState<string | null>(null);
 
-  // Existing variants count
-  const [variantsCount, setVariantsCount] = useState(0);
+  const coverImageUrl = productImages.find((img) => img.isCover)?.imageUrl || productImages[0]?.imageUrl || "";
+
+  // Instruction PDF (sewing guide) — product-level, not per-variant.
+  const [instructionFile, setInstructionFile] = useState<{ id: string; title: string; fileName: string; version: number } | null>(null);
+  const [isUploadingInstruction, setIsUploadingInstruction] = useState(false);
+  const [instructionUploadError, setInstructionUploadError] = useState<string | null>(null);
+  const [instructionUrlInput, setInstructionUrlInput] = useState("");
+
+  // PDF-выкройка — единственный формат (A4). Загружается прямо здесь,
+  // рядом с обложкой, и фанаутится на все A4-варианты товара (один файл
+  // покрывает все размеры этого формата).
+  const [pdfVariants, setPdfVariants] = useState<
+    Array<{ id: string; digitalFiles?: Array<{ fileType: string; currentVersion: { id: string; versionNumber: number; isVerified: boolean } | null }> }>
+  >([]);
+  const [isUploadingPattern, setIsUploadingPattern] = useState(false);
+  const [patternUploadError, setPatternUploadError] = useState<string | null>(null);
+  const [patternUrlInput, setPatternUrlInput] = useState("");
+  const [patternViewError, setPatternViewError] = useState<string | null>(null);
+
+  // Размеры/ростовки/форматы: существующая матрица вариантов + добавление новых
+  // (тот же POST .../variants/batch, что и при создании товара — upsert по
+  // уникальному сочетанию size+height+format, безопасно вызывать повторно).
+  const [existingVariants, setExistingVariants] = useState<
+    Array<{ size: { code: string; label: string }; height: { code: string; label: string }; format: { code: string; label: string } }>
+  >([]);
+  const [availableSizes, setAvailableSizes] = useState<Array<{ id: string; code: string; label: string }>>([]);
+  const [availableHeights, setAvailableHeights] = useState<Array<{ id: string; code: string; label: string; isActive?: boolean }>>([]);
+  const [addSizes, setAddSizes] = useState<string[]>([]);
+  const [addHeights, setAddHeights] = useState<string[]>([]);
+  const [isAddingVariants, setIsAddingVariants] = useState(false);
+  const [addVariantsError, setAddVariantsError] = useState<string | null>(null);
+  const [addVariantsSuccess, setAddVariantsSuccess] = useState<string | null>(null);
 
   // UI state
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -138,12 +170,21 @@ export default function AdminEditProductPage({
         // ignore
       }
 
-      const [prodRes, catRes] = await Promise.all([
+      const [prodRes, catRes, sizeRes, heightRes] = await Promise.all([
         api.get<{ success: boolean; data: any }>(`/api/v1/admin/products/${productId}`),
         catData.length === 0
           ? api.get<{ success: boolean; data: Category[] }>("/api/v1/catalog/categories")
           : Promise.resolve({ success: true, data: catData }),
+        api.get<{ success: boolean; data: any[] }>("/api/v1/admin/sizes"),
+        api.get<{ success: boolean; data: any[] }>("/api/v1/admin/heights"),
       ]);
+
+      if (sizeRes.success && sizeRes.data) {
+        setAvailableSizes(sizeRes.data.filter((s: any) => s.code !== "ALL"));
+      }
+      if (heightRes.success && heightRes.data) {
+        setAvailableHeights(heightRes.data.filter((h: any) => h.isActive !== false));
+      }
 
       const resolvedCats = catData.length > 0 ? catData : (catRes.data || []);
       if (resolvedCats.length > 0) {
@@ -225,13 +266,21 @@ export default function AdminEditProductPage({
         setTechnicalDrawingUrl(p.technicalDrawingUrl || "");
         setVideoUrl(p.videoUrl || "");
 
-        // Cover image
-        const coverImg = p.coverImage || p.images?.find((img: any) => img.isCover)?.imageUrl || p.images?.[0]?.imageUrl || "";
-        setCoverImageUrl(coverImg);
-        setInitialCoverImageUrl(coverImg);
+        // Галерея фото
+        setProductImages(
+          (p.images || []).map((img: any) => ({ id: img.id, imageUrl: img.imageUrl, isCover: Boolean(img.isCover) }))
+        );
+        setInstructionFile((p.instructions || []).find((i: any) => i.isActive) || null);
 
-        // Variants
-        setVariantsCount(p.variants?.length || 0);
+        setExistingVariants(
+          (p.variants || [])
+            .filter((v: any) => v.size?.code !== "ALL" && v.isActive !== false)
+            .map((v: any) => ({ size: v.size, height: v.height, format: v.format }))
+        );
+
+        setPdfVariants(
+          (p.variants || []).filter((v: any) => v.size?.code !== "ALL" && v.format?.code === "A4")
+        );
       }
     } catch (err: any) {
       setLoadError(err?.message || "Не удалось загрузить данные выкройки");
@@ -244,86 +293,285 @@ export default function AdminEditProductPage({
     fetchData();
   }, [productId]);
 
+  const toggleAddSize = (code: string) =>
+    setAddSizes((prev) => (prev.includes(code) ? prev.filter((s) => s !== code) : [...prev, code]));
+  const toggleAddHeight = (code: string) =>
+    setAddHeights((prev) => (prev.includes(code) ? prev.filter((h) => h !== code) : [...prev, code]));
+
+  const handleAddVariants = async () => {
+    if (addSizes.length === 0 || addHeights.length === 0) return;
+    setIsAddingVariants(true);
+    setAddVariantsError(null);
+    setAddVariantsSuccess(null);
+    try {
+      await api.post(`/api/v1/admin/products/${productId}/variants/batch`, {
+        sizes: addSizes,
+        heights: addHeights,
+        formats: ["A4"],
+      });
+      setAddVariantsSuccess(
+        `Добавлено/обновлено вариантов: ${addSizes.length * addHeights.length}. Загрузите для них PDF выше.`
+      );
+      setAddSizes([]);
+      setAddHeights([]);
+      await fetchData();
+    } catch (err: any) {
+      setAddVariantsError(err?.message || "Не удалось добавить варианты");
+    } finally {
+      setIsAddingVariants(false);
+    }
+  };
+
+  // PDF-выкройка (формат A4) — один файл сразу на все A4-варианты товара,
+  // загружается прямо тут, рядом с обложкой.
+  const uploadPattern = async (body: { fileBase64?: string; fileName?: string; contentType?: string; url?: string }) => {
+    const targetVariants = pdfVariants;
+    if (targetVariants.length === 0) return;
+
+    setPatternUploadError(null);
+    setIsUploadingPattern(true);
+    try {
+      const results = await Promise.allSettled(
+        targetVariants.map((v) => api.post("/api/v1/admin/storage/upload-pattern", { variantId: v.id, ...body }))
+      );
+      const firstFailure = results.find((r): r is PromiseRejectedResult => r.status === "rejected");
+      if (firstFailure) {
+        const err: any = firstFailure.reason;
+        setPatternUploadError(err?.message || "Ошибка загрузки PDF в хранилище");
+      }
+      await fetchData();
+    } finally {
+      setIsUploadingPattern(false);
+    }
+  };
+
+  const handleUploadPatternFile = async (file: File) => {
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      setPatternUploadError("Разрешены только файлы формата PDF");
+      return;
+    }
+    if (file.size > 30 * 1024 * 1024) {
+      setPatternUploadError("Размер PDF не должен превышать 30 МБ");
+      return;
+    }
+    const base64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    await uploadPattern({ fileBase64: base64, fileName: file.name, contentType: "application/pdf" });
+  };
+
+  const handleApplyPatternUrl = async () => {
+    const url = patternUrlInput.trim();
+    if (!url) return;
+    await uploadPattern({ url });
+    setPatternUrlInput("");
+  };
+
+  const handleViewPattern = async (variantId: string, versionId: string) => {
+    setPatternViewError(null);
+    try {
+      const res = await api.get<{ data: { downloadUrl: string } }>(
+        `/api/v1/admin/storage/variants/${variantId}/files/${versionId}/download-test?disposition=inline`
+      );
+      window.open(res.data.downloadUrl, "_blank", "noopener,noreferrer");
+    } catch (err: any) {
+      setPatternViewError(err?.message || "Не удалось открыть файл");
+    }
+  };
+
+  const handleVerifyPattern = async () => {
+    setIsUploadingPattern(true);
+    try {
+      await Promise.allSettled(
+        pdfVariants.map(async (v) => {
+          const currentVersion = v.digitalFiles?.find((f) => f.fileType === "PATTERN")?.currentVersion;
+          if (!currentVersion) return;
+          await api.patch(`/api/v1/admin/storage/variants/${v.id}/files/${currentVersion.id}/verify`, {
+            isVerified: true,
+          });
+        })
+      );
+      await fetchData();
+    } finally {
+      setIsUploadingPattern(false);
+    }
+  };
+
+  // Галерея фото: можно добавить сразу несколько файлов — первое добавленное
+  // фото автоматически становится обложкой, остальные идут следом.
   const handlePhotoFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const files = Array.from(e.target.files || []);
     e.target.value = "";
-    if (!file) return;
-
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setPhotoUploadError("Разрешены только изображения JPG, PNG или WebP");
-      return;
-    }
-
-    if (file.size > 10 * 1024 * 1024) {
-      setPhotoUploadError("Размер фото не должен превышать 10 МБ");
-      return;
-    }
+    if (files.length === 0) return;
 
     setPhotoUploadError(null);
     setIsUploadingPhoto(true);
 
-    const reader = new FileReader();
-    reader.onerror = () => {
-      setPhotoUploadError("Ошибка чтения файла изображения с устройства");
-      setIsUploadingPhoto(false);
-    };
-    reader.onload = async (event) => {
-      try {
-        const base64 = event.target?.result as string;
-        const res = await api.post<{ success: boolean; data: { publicUrl: string } }>(
+    try {
+      for (const file of files) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          setPhotoUploadError(`${file.name}: разрешены только JPG, PNG или WebP`);
+          continue;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          setPhotoUploadError(`${file.name}: размер превышает 10 МБ`);
+          continue;
+        }
+
+        const base64 = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+        const res = await api.post<{ success: boolean; data: { publicUrl: string; image: { id: string; imageUrl: string; isCover: boolean } } }>(
           "/api/v1/admin/storage/upload-image",
           {
             productId,
             fileBase64: base64,
             fileName: file.name,
             contentType: file.type,
-            isCover: true,
+            isCover: productImages.length === 0,
           }
         );
-        if (res.success && res.data?.publicUrl) {
-          setCoverImageUrl(res.data.publicUrl);
-          setInitialCoverImageUrl(res.data.publicUrl);
+        if (res.success && res.data?.image) {
+          const img = res.data.image;
+          setProductImages((prev) =>
+            img.isCover
+              ? [...prev.map((p) => ({ ...p, isCover: false })), { id: img.id, imageUrl: img.imageUrl, isCover: true }]
+              : [...prev, { id: img.id, imageUrl: img.imageUrl, isCover: false }]
+          );
         }
-      } catch (err: any) {
-        setPhotoUploadError(err?.message || "Ошибка загрузки фото в облако");
-      } finally {
-        setIsUploadingPhoto(false);
       }
-    };
-    reader.readAsDataURL(file);
+    } catch (err: any) {
+      setPhotoUploadError(err?.message || "Ошибка загрузки фото в облако");
+    } finally {
+      setIsUploadingPhoto(false);
+    }
   };
 
-  const handleApplyCoverUrl = async () => {
-    const trimmed = coverImageUrl.trim();
+  const handleAddImageUrl = async () => {
+    const trimmed = manualImageUrl.trim();
     if (!trimmed) return;
-    if (trimmed === initialCoverImageUrl.trim()) {
-      return;
-    }
     const urlCheck = validateClientImageUrl(trimmed);
     if (!urlCheck.valid || !urlCheck.normalizedUrl) {
-      setPhotoUploadError(urlCheck.reason || "Некорректный URL обложки");
+      setPhotoUploadError(urlCheck.reason || "Некорректный URL фото");
       return;
     }
 
     setIsUploadingPhoto(true);
     setPhotoUploadError(null);
     try {
-      const res = await api.post<{ success: boolean; data: { publicUrl: string } }>(
+      const res = await api.post<{ success: boolean; data: { publicUrl: string; image: { id: string; imageUrl: string; isCover: boolean } } }>(
         "/api/v1/admin/storage/upload-image",
         {
           productId,
           url: urlCheck.normalizedUrl,
-          isCover: true,
+          isCover: productImages.length === 0,
         }
       );
-      if (res.success && res.data?.publicUrl) {
-        setCoverImageUrl(res.data.publicUrl);
-        setInitialCoverImageUrl(res.data.publicUrl);
+      if (res.success && res.data?.image) {
+        const img = res.data.image;
+        setProductImages((prev) =>
+          img.isCover
+            ? [...prev.map((p) => ({ ...p, isCover: false })), { id: img.id, imageUrl: img.imageUrl, isCover: true }]
+            : [...prev, { id: img.id, imageUrl: img.imageUrl, isCover: false }]
+        );
+        setManualImageUrl("");
       }
     } catch (err: any) {
-      setPhotoUploadError(err?.message || "Ошибка применения URL обложки");
+      setPhotoUploadError(err?.message || "Ошибка добавления фото по ссылке");
     } finally {
       setIsUploadingPhoto(false);
+    }
+  };
+
+  const handleSetCoverImage = async (imageId: string) => {
+    setPhotoActionId(imageId);
+    setPhotoUploadError(null);
+    try {
+      await api.patch(`/api/v1/admin/products/${productId}/images/${imageId}`, { isCover: true });
+      setProductImages((prev) => prev.map((img) => ({ ...img, isCover: img.id === imageId })));
+    } catch (err: any) {
+      setPhotoUploadError(err?.message || "Не удалось назначить обложку");
+    } finally {
+      setPhotoActionId(null);
+    }
+  };
+
+  const handleDeleteImage = async (imageId: string) => {
+    setPhotoActionId(imageId);
+    setPhotoUploadError(null);
+    try {
+      await api.delete(`/api/v1/admin/products/${productId}/images/${imageId}`);
+      const wasCover = productImages.find((img) => img.id === imageId)?.isCover;
+      const remaining = productImages.filter((img) => img.id !== imageId);
+      if (wasCover && remaining.length > 0) {
+        try {
+          await api.patch(`/api/v1/admin/products/${productId}/images/${remaining[0].id}`, { isCover: true });
+          remaining[0] = { ...remaining[0], isCover: true };
+        } catch {
+          // Не получилось назначить новую обложку автоматически — админ выберет вручную
+        }
+      }
+      setProductImages(remaining);
+    } catch (err: any) {
+      setPhotoUploadError(err?.message || "Не удалось удалить фото");
+    } finally {
+      setPhotoActionId(null);
+    }
+  };
+
+  // Instruction PDF (sewing guide) — product-level upload, mirrors photos.
+  const handleUploadInstructionFile = async (file: File) => {
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      setInstructionUploadError("Разрешены только файлы формата PDF");
+      return;
+    }
+    if (file.size > 30 * 1024 * 1024) {
+      setInstructionUploadError("Размер PDF не должен превышать 30 МБ");
+      return;
+    }
+    setInstructionUploadError(null);
+    setIsUploadingInstruction(true);
+    try {
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      await api.post("/api/v1/admin/storage/upload-instruction", {
+        productId,
+        fileBase64: base64,
+        fileName: file.name,
+        contentType: "application/pdf",
+      });
+      await fetchData();
+    } catch (err: any) {
+      setInstructionUploadError(err?.message || "Ошибка загрузки инструкции в хранилище");
+    } finally {
+      setIsUploadingInstruction(false);
+    }
+  };
+
+  const handleApplyInstructionUrl = async () => {
+    const url = instructionUrlInput.trim();
+    if (!url) return;
+    setInstructionUploadError(null);
+    setIsUploadingInstruction(true);
+    try {
+      await api.post("/api/v1/admin/storage/upload-instruction", { productId, url });
+      setInstructionUrlInput("");
+      await fetchData();
+    } catch (err: any) {
+      setInstructionUploadError(err?.message || "Ошибка загрузки инструкции по ссылке");
+    } finally {
+      setIsUploadingInstruction(false);
     }
   };
 
@@ -370,17 +618,6 @@ export default function AdminEditProductPage({
     if (parsedBasePrice <= 0) {
       setError("Укажите корректную базовую цену");
       return;
-    }
-
-    const trimmedCover = coverImageUrl.trim();
-    const isCoverChanged = Boolean(trimmedCover && trimmedCover !== initialCoverImageUrl.trim());
-    if (isCoverChanged) {
-      const urlCheck = validateClientImageUrl(trimmedCover);
-      if (!urlCheck.valid) {
-        setPhotoUploadError(urlCheck.reason || "Некорректный URL обложки");
-        setError(urlCheck.reason || "Некорректная ссылка на обложку");
-        return;
-      }
     }
 
     if (hasDiscount) {
@@ -440,21 +677,6 @@ export default function AdminEditProductPage({
 
       await api.put(`/api/v1/admin/products/${productId}`, payload);
 
-      // Загружаем и создаём новую запись фото ТОЛЬКО при фактическом изменении URL обложки
-      if (isCoverChanged) {
-        const uploadRes = await api.post<{ success: boolean; data: { publicUrl: string } }>(
-          "/api/v1/admin/storage/upload-image",
-          {
-            productId,
-            url: trimmedCover,
-            isCover: true,
-          }
-        );
-        const savedUrl = uploadRes?.data?.publicUrl || trimmedCover;
-        setCoverImageUrl(savedUrl);
-        setInitialCoverImageUrl(savedUrl);
-      }
-
       setSuccess(true);
       setTimeout(() => {
         setSuccess(false);
@@ -465,6 +687,9 @@ export default function AdminEditProductPage({
       setIsSubmitting(false);
     }
   };
+
+  const pdfSampleVariant = pdfVariants.find((v) => v.digitalFiles?.find((f) => f.fileType === "PATTERN")?.currentVersion) || null;
+  const pdfCurrentVersion = pdfSampleVariant?.digitalFiles?.find((f) => f.fileType === "PATTERN")?.currentVersion || null;
 
   if (isLoading) {
     return (
@@ -512,20 +737,6 @@ export default function AdminEditProductPage({
 
         {/* Action Buttons */}
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/admin/products/${productId}/files`}>
-            <Button variant="outline" size="sm" className="min-h-[44px] px-3.5 sm:min-h-0 sm:h-8 sm:px-3 text-xs text-brand-900 border-brand-300 hover:bg-brand-50">
-              <FileText className="w-3.5 h-3.5 mr-1.5 text-brand-700" />
-              Файлы и PDF ({variantsCount})
-            </Button>
-          </Link>
-
-          <Link href={`/catalog/${slug}`} target="_blank">
-            <Button variant="ghost" size="sm" className="min-h-[44px] px-3 sm:min-h-0 sm:h-8 sm:px-2 text-xs text-atelier-charcoal hover:text-brand-950">
-              <Eye className="w-3.5 h-3.5 mr-1" />
-              На сайте
-            </Button>
-          </Link>
-
           <Button
             size="sm"
             onClick={handleSubmit}
@@ -700,11 +911,8 @@ export default function AdminEditProductPage({
                       className="w-full px-3 py-2 min-h-[44px] text-xs border border-atelier-border rounded-sm bg-white focus:outline-none focus:border-brand-900"
                     >
                       <option value="BEGINNER">Для начинающих (Beginner)</option>
-                      <option value="EASY">Простой (Easy)</option>
-                      <option value="MEDIUM">Средний (Medium)</option>
-                      <option value="INTERMEDIATE">Уверенный (Intermediate)</option>
+                      <option value="INTERMEDIATE">Средний (Intermediate)</option>
                       <option value="ADVANCED">Продвинутый (Advanced)</option>
-                      <option value="EXPERT">Эксперт / Профи (Expert)</option>
                     </select>
                   </div>
                 </div>
@@ -1030,21 +1238,16 @@ export default function AdminEditProductPage({
             <div className="bg-white p-6 border border-atelier-border rounded-sm shadow-sm space-y-4">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-950 border-b border-atelier-border pb-3 flex items-center space-x-2">
                 <ImageIcon className="w-4 h-4 text-brand-700" />
-                <span>4. Медиаматериалы (Фото, Технический рисунок, Видео)</span>
+                <span>4. Медиаматериалы (Фото, Технический рисунок, Видео, Инструкция)</span>
               </h2>
 
-              {/* Фотография обложки */}
+              {/* Фотография обложки + PDF-выкройка — рядом, как две главные вложения товара */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-semibold uppercase tracking-wider text-atelier-charcoal">
-                    Главная фотография изделия (Обложка)
+                    Фотографии изделия (можно добавить несколько)
                   </label>
-                  <Link
-                    href={`/admin/products/${productId}/files?tab=images`}
-                    className="text-xs text-brand-700 hover:text-brand-900 font-medium"
-                  >
-                    Перейти в галерею фото →
-                  </Link>
                 </div>
 
                 {photoUploadError && (
@@ -1054,34 +1257,79 @@ export default function AdminEditProductPage({
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                {productImages.length > 0 && (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {productImages.map((img) => {
+                      const isBusy = photoActionId === img.id;
+                      return (
+                        <div
+                          key={img.id}
+                          className={`relative rounded-sm border overflow-hidden group ${
+                            img.isCover ? "border-brand-900 ring-1 ring-brand-900" : "border-atelier-border"
+                          }`}
+                        >
+                          <img src={img.imageUrl} alt="Фото выкройки" className="w-full aspect-[3/4] object-cover" />
+                          {img.isCover && (
+                            <span className="absolute top-1.5 left-1.5 text-xs font-semibold px-1.5 py-0.5 rounded bg-brand-900 text-white">
+                              Обложка
+                            </span>
+                          )}
+                          <div className="absolute inset-x-0 bottom-0 p-1.5 flex items-center justify-between gap-1 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                            {!img.isCover && (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => handleSetCoverImage(img.id)}
+                                className="text-xs font-semibold px-1.5 py-1 rounded bg-white/90 text-brand-950 hover:bg-white disabled:opacity-50"
+                              >
+                                Сделать обложкой
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleDeleteImage(img.id)}
+                              className="ml-auto text-xs font-semibold px-1.5 py-1 rounded bg-white/90 text-red-700 hover:bg-white disabled:opacity-50 shrink-0"
+                              title="Удалить фото"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="space-y-3 pt-1">
                   <div className="space-y-2">
                     <span className="text-xs text-atelier-muted block">
-                      Способ 1: Загрузить новую обложку с компьютера
+                      Добавить фото с компьютера (можно выбрать сразу несколько)
                     </span>
                     <input
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
+                      multiple
                       onChange={handlePhotoFileSelect}
                       disabled={isUploadingPhoto}
                       className="text-xs text-atelier-charcoal file:mr-3 file:py-2.5 file:px-3 file:min-h-[44px] file:rounded-sm file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-900 hover:file:bg-brand-100 cursor-pointer min-h-[44px] flex items-center"
                     />
                     {isUploadingPhoto && (
                       <p className="text-xs text-brand-700 animate-pulse">
-                        Загрузка фото в хранилище Supabase...
+                        Загрузка фото в облачное хранилище...
                       </p>
                     )}
                   </div>
 
                   <div className="space-y-2">
                     <span className="text-xs text-atelier-muted block">
-                      Способ 2: Или ссылка на изображение
+                      Или добавить по ссылке на изображение
                     </span>
                     <div className="flex items-center space-x-2">
                       <input
                         type="url"
-                        value={coverImageUrl}
-                        onChange={(e) => setCoverImageUrl(e.target.value)}
+                        value={manualImageUrl}
+                        onChange={(e) => setManualImageUrl(e.target.value)}
                         placeholder="https://images.example.com/dress.jpg"
                         className="flex-1 px-3 py-2.5 min-h-[44px] text-xs border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900 font-mono"
                       />
@@ -1089,34 +1337,135 @@ export default function AdminEditProductPage({
                         type="button"
                         size="sm"
                         variant="outline"
-                        onClick={handleApplyCoverUrl}
-                        disabled={isUploadingPhoto || !coverImageUrl.trim()}
+                        onClick={handleAddImageUrl}
+                        disabled={isUploadingPhoto || !manualImageUrl.trim()}
                         className="min-h-[44px] text-xs shrink-0"
                       >
-                        Применить
+                        Добавить
                       </Button>
                     </div>
                   </div>
                 </div>
+              </div>
 
-                {coverImageUrl && (
-                  <div className="flex items-center space-x-3 p-3 bg-atelier-surface border border-atelier-border rounded-sm">
-                    <img
-                      src={coverImageUrl}
-                      alt="Обложка"
-                      className="w-14 h-18 object-cover rounded-sm border border-atelier-border shrink-0"
-                    />
-                    <div className="text-xs space-y-0.5 overflow-hidden">
-                      <div className="font-semibold text-brand-950 flex items-center space-x-1">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
-                        <span>Обложка установлена</span>
+              {/* PDF-выкройка (формат A4) — один файл на все размеры/ростовки */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-atelier-charcoal flex items-center space-x-1.5">
+                    <FileText className="w-3.5 h-3.5 text-brand-700" />
+                    <span>PDF-выкройка (формат А4)</span>
+                  </label>
+                  {pdfCurrentVersion ? (
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 bg-emerald-100 text-emerald-800">
+                      <CheckCircle2 className="w-3 h-3" />
+                      Загружено
+                    </span>
+                  ) : (
+                    <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">Не загружено</span>
+                  )}
+                </div>
+
+                {pdfVariants.length === 0 ? (
+                  <p className="text-xs text-atelier-muted">
+                    У товара ещё нет вариантов размер/рост — задайте их в блоке «5. Размеры и ростовки» ниже.
+                  </p>
+                ) : (
+                  <>
+                    {patternUploadError && (
+                      <div className="p-2.5 bg-red-50 border border-red-200 rounded-sm text-xs text-red-800 flex items-center space-x-1.5">
+                        <AlertCircle className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                        <span>{patternUploadError}</span>
                       </div>
-                      <div className="text-xs text-atelier-muted font-mono truncate max-w-sm">
-                        {coverImageUrl}
+                    )}
+                    {patternViewError && (
+                      <div className="p-2.5 bg-red-50 border border-red-200 rounded-sm text-xs text-red-800 flex items-center space-x-1.5">
+                        <AlertCircle className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                        <span>{patternViewError}</span>
+                      </div>
+                    )}
+
+                    <div className="space-y-3">
+                      <div className="space-y-2">
+                        <span className="text-xs text-atelier-muted block">
+                          Способ 1: Загрузить файл с компьютера
+                        </span>
+                        <input
+                          type="file"
+                          accept="application/pdf,.pdf"
+                          disabled={isUploadingPattern}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            if (file) handleUploadPatternFile(file);
+                          }}
+                          className="text-xs text-atelier-charcoal file:mr-3 file:py-2.5 file:px-3 file:min-h-[44px] file:rounded-sm file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-900 hover:file:bg-brand-100 cursor-pointer min-h-[44px] flex items-center"
+                        />
+                        {isUploadingPattern && (
+                          <p className="text-xs text-brand-700 animate-pulse">
+                            Загрузка PDF в защищённое хранилище...
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <span className="text-xs text-atelier-muted block">
+                          Способ 2: Или ссылка на PDF
+                        </span>
+                        <div className="flex items-center space-x-2">
+                          <input
+                            type="url"
+                            value={patternUrlInput}
+                            onChange={(e) => setPatternUrlInput(e.target.value)}
+                            placeholder="https://.../pattern.pdf"
+                            disabled={isUploadingPattern}
+                            className="flex-1 px-3 py-2.5 min-h-[44px] text-xs border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900 font-mono"
+                          />
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={handleApplyPatternUrl}
+                            disabled={isUploadingPattern || !patternUrlInput.trim()}
+                            className="min-h-[44px] text-xs shrink-0"
+                          >
+                            Применить
+                          </Button>
+                        </div>
                       </div>
                     </div>
-                  </div>
+
+                    {pdfCurrentVersion && pdfSampleVariant && (
+                      <div className="flex items-center justify-between p-3 bg-atelier-surface border border-atelier-border rounded-sm">
+                        <div className="text-xs space-y-0.5">
+                          <div className="font-semibold text-brand-950 flex items-center space-x-1">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
+                            <span>v{pdfCurrentVersion.versionNumber} загружена на все размеры/ростовки (А4)</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleViewPattern(pdfSampleVariant.id, pdfCurrentVersion.id)}
+                            className="text-xs text-brand-700 hover:text-brand-900 font-semibold underline"
+                          >
+                            Просмотреть
+                          </button>
+                          {!pdfCurrentVersion.isVerified && (
+                            <button
+                              type="button"
+                              onClick={handleVerifyPattern}
+                              disabled={isUploadingPattern}
+                              className="text-xs text-amber-700 hover:text-amber-900 font-semibold underline disabled:opacity-50"
+                            >
+                              ✓ Проверил масштаб
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )}
+              </div>
               </div>
 
               {/* Технический рисунок */}
@@ -1159,6 +1508,167 @@ export default function AdminEditProductPage({
                   placeholder="https://youtube.com/watch?v=... или https://rutube.ru/..."
                   className="w-full px-3 py-2.5 min-h-[44px] text-xs border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900 font-mono"
                 />
+              </div>
+
+              {/* Инструкция по пошиву */}
+              <div className="pt-3 border-t border-atelier-border space-y-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-atelier-charcoal flex items-center space-x-1.5">
+                  <FileCheck2 className="w-3.5 h-3.5 text-brand-700" />
+                  <span>Инструкция по пошиву (PDF)</span>
+                </label>
+
+                {instructionUploadError && (
+                  <div className="p-2.5 bg-red-50 border border-red-200 rounded-sm text-xs text-red-800 flex items-center space-x-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                    <span>{instructionUploadError}</span>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+                  <input
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    disabled={isUploadingInstruction}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (file) handleUploadInstructionFile(file);
+                    }}
+                    className="text-xs text-atelier-charcoal file:mr-2 file:py-1.5 file:px-3 file:rounded-sm file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-900 hover:file:bg-brand-100 cursor-pointer"
+                  />
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="url"
+                      value={instructionUrlInput}
+                      onChange={(e) => setInstructionUrlInput(e.target.value)}
+                      placeholder="или ссылка на PDF"
+                      disabled={isUploadingInstruction}
+                      className="flex-1 px-2.5 py-1.5 text-xs border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900 font-mono"
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={handleApplyInstructionUrl}
+                      disabled={isUploadingInstruction || !instructionUrlInput.trim()}
+                      className="text-xs shrink-0"
+                    >
+                      Загрузить
+                    </Button>
+                  </div>
+                </div>
+
+                {isUploadingInstruction && (
+                  <p className="text-xs text-brand-700 animate-pulse">Загрузка инструкции в хранилище...</p>
+                )}
+
+                {instructionFile && (
+                  <div className="flex items-center space-x-1.5 text-xs text-emerald-800">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>Загружена: v{instructionFile.version} · {instructionFile.fileName}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* БЛОК 5: РАЗМЕРЫ, РОСТОВКИ И ФОРМАТЫ */}
+            <div className="bg-white p-6 border border-atelier-border rounded-sm shadow-sm space-y-4">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-950 border-b border-atelier-border pb-3 flex items-center space-x-2">
+                <Layers className="w-4 h-4 text-brand-700" />
+                <span>5. Размеры, ростовки и форматы</span>
+              </h2>
+
+              <div>
+                <span className="block text-xs font-semibold text-atelier-charcoal mb-2">Уже в наличии:</span>
+                {existingVariants.length === 0 ? (
+                  <p className="text-xs text-atelier-muted">Вариантов пока нет.</p>
+                ) : (
+                  <div className="flex flex-wrap gap-1.5">
+                    {existingVariants.map((v, i) => (
+                      <span
+                        key={i}
+                        className="text-xs font-mono px-2 py-1 bg-atelier-surface border border-atelier-border rounded-sm"
+                      >
+                        {v.size.code} · {v.height.label} · {v.format.label}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-3 border-t border-atelier-border space-y-4">
+                <span className="block text-xs font-semibold text-atelier-charcoal">Добавить ещё:</span>
+
+                <div>
+                  <label className="block text-xs text-atelier-muted mb-1.5">Размеры</label>
+                  <div className="flex flex-wrap gap-2">
+                    {availableSizes.map((sz) => {
+                      const isSelected = addSizes.includes(sz.code);
+                      return (
+                        <button
+                          type="button"
+                          key={sz.id}
+                          onClick={() => toggleAddSize(sz.code)}
+                          className={`min-h-[40px] px-3 text-xs rounded-sm border transition-colors ${
+                            isSelected
+                              ? "bg-brand-950 text-white border-brand-950 font-bold"
+                              : "bg-white text-atelier-charcoal border-atelier-border hover:border-brand-900"
+                          }`}
+                        >
+                          {sz.code}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs text-atelier-muted mb-1.5">Ростовки</label>
+                  <div className="flex flex-wrap gap-2">
+                    {availableHeights.map((h) => {
+                      const isSelected = addHeights.includes(h.code);
+                      return (
+                        <button
+                          type="button"
+                          key={h.id}
+                          onClick={() => toggleAddHeight(h.code)}
+                          className={`min-h-[40px] px-3 text-xs rounded-sm border transition-colors ${
+                            isSelected
+                              ? "bg-brand-950 text-white border-brand-950 font-bold"
+                              : "bg-white text-atelier-charcoal border-atelier-border hover:border-brand-900"
+                          }`}
+                        >
+                          {h.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {addVariantsError && (
+                  <p className="text-xs text-red-700 flex items-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    {addVariantsError}
+                  </p>
+                )}
+                {addVariantsSuccess && (
+                  <p className="text-xs text-emerald-700 flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    {addVariantsSuccess}
+                  </p>
+                )}
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isAddingVariants || addSizes.length === 0 || addHeights.length === 0}
+                  isLoading={isAddingVariants}
+                  onClick={handleAddVariants}
+                  className="text-xs"
+                >
+                  Добавить выбранные варианты
+                </Button>
               </div>
             </div>
 
@@ -1293,19 +1803,11 @@ export default function AdminEditProductPage({
               {/* Quick links box */}
               <div className="pt-3 border-t border-atelier-border space-y-2">
                 <Link
-                  href={`/admin/products/${productId}/files`}
-                  className="w-full block text-center py-2 px-3 bg-brand-50 hover:bg-brand-100 text-brand-900 border border-brand-200 rounded-sm text-xs font-semibold transition-colors"
-                >
-                  <FileText className="w-3.5 h-3.5 inline mr-1 text-brand-700" />
-                  Управление файлами вариантов ({variantsCount})
-                </Link>
-
-                <Link
                   href={`/catalog/${slug}`}
                   target="_blank"
-                  className="w-full block text-center py-1.5 px-3 bg-atelier-surface hover:bg-atelier-border/50 text-atelier-charcoal border border-atelier-border rounded-sm text-xs transition-colors"
+                  className="w-full block text-center py-2 px-3 bg-brand-50 hover:bg-brand-100 text-brand-900 border border-brand-200 rounded-sm text-xs font-semibold transition-colors"
                 >
-                  <Eye className="w-3.5 h-3.5 inline mr-1" />
+                  <Eye className="w-3.5 h-3.5 inline mr-1 text-brand-700" />
                   Посмотреть страницу на сайте
                 </Link>
               </div>

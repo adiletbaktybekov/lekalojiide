@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { api } from "../../../../lib/api";
+import { api, ApiError } from "../../../../lib/api";
 import { validateClientImageUrl } from "../../../../lib/image-url";
-import { Category, DifficultyLevel, HeightItem, FormatItem } from "../../../../types";
+import { Category, DifficultyLevel, HeightItem } from "../../../../types";
 import { Button } from "../../../../components/ui/Button";
 import {
   Package,
@@ -62,6 +62,37 @@ interface SizeItem {
   displayOrder: number;
 }
 
+const VALIDATION_FIELD_LABELS: Record<string, string> = {
+  title: "Название модели",
+  slug: "Артикул / URL Slug",
+  categoryId: "Категория",
+  description: "Полное описание",
+  shortDescription: "Краткое описание",
+  basePrice: "Базовая цена",
+  bundlePrice: "Цена комплекта",
+  discountPrice: "Цена со скидкой",
+  discountFrom: "Дата начала скидки",
+  discountUntil: "Дата окончания скидки",
+  technicalDrawingUrl: "Ссылка на техрисунок",
+  videoUrl: "Ссылка на видео",
+  difficultyLevel: "Уровень сложности",
+};
+
+// Разворачивает Zod .format() (вложенный { поле: { _errors: [...] } }) в понятный текст с названием поля
+function describeValidationError(details: unknown): string | null {
+  if (!details || typeof details !== "object") return null;
+  const lines: string[] = [];
+  for (const [key, value] of Object.entries(details as Record<string, any>)) {
+    if (key === "_errors") continue;
+    const messages: string[] = value?._errors || [];
+    if (messages.length > 0) {
+      const label = VALIDATION_FIELD_LABELS[key] || key;
+      lines.push(`«${label}»: ${messages.join(", ")}`);
+    }
+  }
+  return lines.length > 0 ? lines.join("; ") : null;
+}
+
 export default function AdminNewProductPage() {
   const router = useRouter();
 
@@ -69,7 +100,6 @@ export default function AdminNewProductPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [availableSizes, setAvailableSizes] = useState<SizeItem[]>([]);
   const [availableHeights, setAvailableHeights] = useState<HeightItem[]>([]);
-  const [availableFormats, setAvailableFormats] = useState<FormatItem[]>([]);
   const [isLoadingRefs, setIsLoadingRefs] = useState(true);
 
   // Form State - Основное
@@ -120,7 +150,9 @@ export default function AdminNewProductPage() {
   const [generateVariants, setGenerateVariants] = useState(true);
   const [selectedSizes, setSelectedSizes] = useState<string[]>(["42", "44", "46", "48", "50"]);
   const [selectedHeights, setSelectedHeights] = useState<string[]>(["164-170"]);
-  const [selectedFormats, setSelectedFormats] = useState<string[]>(["A4", "PLOTTER_900"]);
+  // PDF-выкройка теперь только в одном формате (A4) — выбор формата убран,
+  // чтобы не усложнять карточку товара.
+  const selectedFormats = ["A4"];
 
   // UI state
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -172,13 +204,12 @@ export default function AdminNewProductPage() {
           // ignore
         }
 
-        const [catRes, sizeRes, heightRes, formatRes] = await Promise.all([
+        const [catRes, sizeRes, heightRes] = await Promise.all([
           catData.length === 0
             ? api.get<{ success: boolean; data: Category[] }>("/api/v1/catalog/categories")
             : Promise.resolve({ success: true, data: catData }),
           api.get<{ success: boolean; data: SizeItem[] }>("/api/v1/admin/sizes"),
           api.get<{ success: boolean; data: HeightItem[] }>("/api/v1/admin/heights"),
-          api.get<{ success: boolean; data: FormatItem[] }>("/api/v1/admin/formats"),
         ]);
 
         const resolvedCats = catData.length > 0 ? catData : (catRes.data || []);
@@ -217,18 +248,6 @@ export default function AdminNewProductPage() {
           }
         }
 
-        if (formatRes.success && formatRes.data && formatRes.data.length > 0) {
-          const activeF = formatRes.data.filter((f) => f.isActive);
-          setAvailableFormats(activeF);
-          const defaultFormats = activeF
-            .filter((f) => ["A4", "PLOTTER_900"].includes(f.code))
-            .map((f) => f.code);
-          if (defaultFormats.length > 0) {
-            setSelectedFormats(defaultFormats);
-          } else if (activeF.length > 0) {
-            setSelectedFormats([activeF[0].code]);
-          }
-        }
       } catch (err: any) {
         console.warn("Ошибка загрузки справочников:", err);
       } finally {
@@ -388,12 +407,6 @@ export default function AdminNewProductPage() {
   const toggleHeight = (h: string) => {
     setSelectedHeights((prev) =>
       prev.includes(h) ? prev.filter((x) => x !== h) : [...prev, h]
-    );
-  };
-
-  const toggleFormat = (f: string) => {
-    setSelectedFormats((prev) =>
-      prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f]
     );
   };
 
@@ -599,10 +612,13 @@ export default function AdminNewProductPage() {
 
       setSuccess(true);
       setTimeout(() => {
-        router.push("/admin/products");
+        router.push(`/admin/products/${createdProduct.id}/edit`);
       }, 1200);
     } catch (err: any) {
-      setError(err?.message || "Ошибка при сохранении выкройки");
+      const detailed = err instanceof ApiError ? describeValidationError(err.details) : null;
+      setError(
+        detailed ? `${err.message}. ${detailed}` : err?.message || "Ошибка при сохранении выкройки"
+      );
       setIsSubmitting(false);
     }
   };
@@ -814,11 +830,8 @@ export default function AdminNewProductPage() {
                       className="w-full px-3 py-1.5 text-xs border border-atelier-border rounded-sm bg-white focus:outline-none focus:border-brand-900"
                     >
                       <option value="BEGINNER">Для начинающих (Beginner)</option>
-                      <option value="EASY">Простой (Easy)</option>
-                      <option value="MEDIUM">Средний (Medium)</option>
-                      <option value="INTERMEDIATE">Уверенный (Intermediate)</option>
+                      <option value="INTERMEDIATE">Средний (Intermediate)</option>
                       <option value="ADVANCED">Продвинутый (Advanced)</option>
-                      <option value="EXPERT">Эксперт / Профи (Expert)</option>
                     </select>
                   </div>
                 </div>
@@ -1163,12 +1176,12 @@ export default function AdminNewProductPage() {
 
                 {partialCreatedProductId && (
                   <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-sm text-xs text-amber-900 flex items-center justify-between gap-2">
-                    <span>Товар создан без фото — перейдите в галерею для повторной загрузки.</span>
+                    <span>Товар создан без фото — перейдите в редактирование для повторной загрузки.</span>
                     <Link
-                      href={`/admin/products/${partialCreatedProductId}/files?tab=images`}
+                      href={`/admin/products/${partialCreatedProductId}/edit`}
                       className="font-semibold underline text-brand-900 shrink-0"
                     >
-                      Открыть фото товара →
+                      Открыть товар →
                     </Link>
                   </div>
                 )}
@@ -1404,44 +1417,15 @@ export default function AdminNewProductPage() {
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-atelier-charcoal mb-2">
-                      Форматы PDF:
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                      {availableFormats.length === 0 ? (
-                        <span className="text-xs text-atelier-muted">Загрузка форматов...</span>
-                      ) : (
-                        availableFormats.map((f) => {
-                          const isSelected = selectedFormats.includes(f.code);
-                          return (
-                            <button
-                              type="button"
-                              key={f.id || f.code}
-                              onClick={() => toggleFormat(f.code)}
-                              className={`min-h-[44px] min-w-[44px] flex items-center justify-center px-3.5 py-2 sm:min-h-0 sm:py-1.5 text-xs rounded-sm border transition-colors ${
-                                isSelected
-                                  ? "bg-brand-950 text-white border-brand-950 font-bold shadow-sm"
-                                  : "bg-white text-atelier-charcoal border-atelier-border hover:border-brand-900"
-                              }`}
-                            >
-                              {f.label}
-                            </button>
-                          );
-                        })
-                      )}
-                    </div>
-                  </div>
-
                   <div className="p-3 bg-brand-50/70 border border-brand-100 rounded-sm text-xs text-brand-950 flex items-center justify-between">
                     <div>
                       Будет сгенерировано SKU вариантов:{" "}
                       <strong className="font-mono text-sm text-brand-900">
-                        {selectedSizes.length * selectedHeights.length * selectedFormats.length}
+                        {selectedSizes.length * selectedHeights.length}
                       </strong>
                     </div>
                     <span className="text-xs text-atelier-muted">
-                      ({selectedSizes.length} разм. × {selectedHeights.length} рост. × {selectedFormats.length} форм.)
+                      ({selectedSizes.length} разм. × {selectedHeights.length} рост., формат PDF — А4)
                     </span>
                   </div>
                 </div>

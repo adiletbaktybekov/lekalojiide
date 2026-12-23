@@ -5,9 +5,10 @@ import { OrdersService } from "./orders.service";
 import { OrderAdminActionsService } from "./order-admin-actions.service";
 import { PrismaModule } from "../../lib/prisma.module";
 import { PaymentsModule } from "../payments/payments.module";
+import { StorageModule } from "../storage/storage.module";
 
 @Module({
-  imports: [PrismaModule, PaymentsModule],
+  imports: [PrismaModule, PaymentsModule, StorageModule],
   controllers: [OrdersController, OrdersAdminController],
   providers: [OrdersService, OrderAdminActionsService],
   exports: [OrdersService],

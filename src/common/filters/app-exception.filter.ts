@@ -61,13 +61,24 @@ export class AppExceptionFilter implements ExceptionFilter {
 
     const safeCode = isServerError && isProd ? "INTERNAL_SERVER_ERROR" : errorCode;
 
+    // Структурированные детали (например, validation/missingFields), которые передал
+    // new BadRequestException({ message, ...details }), иначе терялись бы на этом уровне.
+    let details: unknown = null;
+    if (!isServerError && typeof (exception as any)?.getResponse === "function") {
+      const body = (exception as any).getResponse();
+      if (body && typeof body === "object" && !Array.isArray(body)) {
+        const { message: _m, statusCode: _s, error: _e, ...rest } = body as Record<string, unknown>;
+        if (Object.keys(rest).length > 0) details = rest;
+      }
+    }
+
     // Обработка непредвиденных серверных ошибок и системных исключений фреймворка
     return reply.status(errorStatus).send({
       success: false,
       error: {
         code: safeCode,
         message: safeMessage,
-        details: null,
+        details,
       },
       meta: { timestamp: new Date().toISOString() },
     });
