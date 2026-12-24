@@ -107,11 +107,15 @@ async function bootstrap(): Promise<NestFastifyApplication> {
   return app;
 }
 
-if (require.main === module) {
-  bootstrap().catch((err) => {
-    console.error("[NestJS] Фатальная ошибка при запуске:", err);
-    process.exit(1);
-  });
-}
+/**
+ * Вызываем bootstrap() безусловно (без проверки require.main === module):
+ * билдер Vercel для NestJS подключает этот файл через require()/import() как модуль,
+ * а не запускает его как главный скрипт, поэтому require.main !== module в этом окружении —
+ * guard помешал бы серверу вообще подняться при деплое на Vercel.
+ */
+bootstrap().catch((err) => {
+  console.error("[NestJS] Фатальная ошибка при запуске:", err);
+  process.exit(1);
+});
 
 export { bootstrap, createApp };
