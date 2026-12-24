@@ -15,7 +15,7 @@
     },
     "backend": {
       "root": ".",
-      "framework": "node",
+      "framework": "nestjs",
       "buildCommand": "npx prisma generate && npm run build"
     }
   },
