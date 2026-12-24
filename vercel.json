@@ -15,8 +15,7 @@
     },
     "backend": {
       "root": ".",
-      "runtime": "container",
-      "entrypoint": "Dockerfile"
+      "buildCommand": "npm run build"
     }
   },
   "rewrites": [
