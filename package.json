@@ -4,7 +4,7 @@
   "private": true,
   "description": "LEKALO ZHIIDE — Интернет-магазин цифровых выкроек одежды в формате PDF",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && echo DIAG_PRISMA_ENGINES: && (ls node_modules/.prisma/client/ | grep -i 'rhel\\|musl\\|darwin\\|debian' || echo DIAG_NO_ENGINE_FILES_FOUND)",
     "start": "ts-node src/main.ts",
     "start:prod": "node dist/main.js",
     "prisma:validate": "prisma validate",
