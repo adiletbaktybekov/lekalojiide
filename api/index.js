@@ -3,19 +3,21 @@
 // Nest DI была запечена в обычный JS заранее (esbuild-бандлер Vercel не умеет emitDecoratorMetadata).
 "use strict";
 
+// Статический top-level require: бандлер Vercel (@vercel/nft + ncc) трассирует
+// зависимости надёжнее, когда require виден сразу на верхнем уровне модуля,
+// а не спрятан внутри функции, вызываемой лениво при первом запросе.
+const { createApp } = require("../dist/main.js");
+
 let appPromise = null;
 
 function getApp() {
   if (!appPromise) {
-    appPromise = Promise.resolve()
-      .then(() => require("../dist/main.js"))
-      .then(({ createApp }) => createApp())
-      .catch((err) => {
-        // Сбрасываем кэш, чтобы следующий запрос мог попробовать снова, а не
-        // застрять навсегда с отклонённым промисом из-за временного сбоя (например, БД).
-        appPromise = null;
-        throw err;
-      });
+    appPromise = createApp().catch((err) => {
+      // Сбрасываем кэш, чтобы следующий запрос мог попробовать снова, а не
+      // застрять навсегда с отклонённым промисом из-за временного сбоя (например, БД).
+      appPromise = null;
+      throw err;
+    });
   }
   return appPromise;
 }
@@ -45,4 +47,3 @@ async function handler(req, res) {
 }
 
 module.exports = handler;
-module.exports.default = handler;
