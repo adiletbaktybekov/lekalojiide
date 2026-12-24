@@ -1,5 +1,5 @@
 import { ExceptionFilter, Catch, ArgumentsHost, HttpStatus } from "@nestjs/common";
-import { FastifyReply } from "fastify";
+import { Response } from "express";
 import { AppError } from "../../utils/errors";
 
 /**
@@ -15,7 +15,7 @@ import { AppError } from "../../utils/errors";
 export class AppExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
-    const reply = ctx.getResponse<FastifyReply>();
+    const reply = ctx.getResponse<Response>();
 
     if (exception instanceof AppError) {
       return reply.status(exception.statusCode).send({

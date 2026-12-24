@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Header, HttpCode, HttpStatus, Param, Post, Put, Req } from "@nestjs/common";
-import { FastifyRequest } from "fastify";
+import { Request } from "express";
 import { Role } from "@prisma/client";
 import { z } from "zod";
 import { extractAuthUser, checkRolePermissions } from "../auth/auth.guard";
@@ -58,7 +58,7 @@ export class ManualPaymentsController {
   @Get("orders/:orderId/manual-payment")
   @Header("Cache-Control", "private, no-store")
   @HttpCode(HttpStatus.OK)
-  async state(@Param("orderId") orderId: string, @Req() req: FastifyRequest) {
+  async state(@Param("orderId") orderId: string, @Req() req: Request) {
     const user = extractAuthUser(req.headers.authorization);
     return ok(await this.manualPayments.getState(user, orderIdOf(orderId)));
   }
@@ -66,7 +66,7 @@ export class ManualPaymentsController {
   @Post("orders/:orderId/manual-payment")
   @Header("Cache-Control", "private, no-store")
   @HttpCode(HttpStatus.OK)
-  async assign(@Param("orderId") orderId: string, @Body() body: unknown, @Req() req: FastifyRequest) {
+  async assign(@Param("orderId") orderId: string, @Body() body: unknown, @Req() req: Request) {
     const user = this.mutate(req);
     const { methodId } = parse(AssignMethodSchema, body);
     return ok(await this.manualPayments.assignMethod(user, orderIdOf(orderId), methodId));
@@ -75,7 +75,7 @@ export class ManualPaymentsController {
   @Post("orders/:orderId/manual-payment/notify")
   @Header("Cache-Control", "private, no-store")
   @HttpCode(HttpStatus.OK)
-  async notify(@Param("orderId") orderId: string, @Body() body: unknown, @Req() req: FastifyRequest) {
+  async notify(@Param("orderId") orderId: string, @Body() body: unknown, @Req() req: Request) {
     const user = this.mutate(req);
     const { senderName, receiptImageData } = parse(NotifyTransferSchema, body);
     return ok(await this.manualPayments.notifyTransfer(user, orderIdOf(orderId), senderName, receiptImageData));
@@ -84,7 +84,7 @@ export class ManualPaymentsController {
   @Get("admin/manual-payments")
   @Header("Cache-Control", "private, no-store")
   @HttpCode(HttpStatus.OK)
-  async adminList(@Req() req: FastifyRequest) {
+  async adminList(@Req() req: Request) {
     const user = extractAuthUser(req.headers.authorization);
     checkRolePermissions(user.role, [Role.ADMIN, Role.CONTENT_MANAGER]);
     return ok(await this.manualPayments.listPending(user));
@@ -93,7 +93,7 @@ export class ManualPaymentsController {
   @Get("admin/manual-payments/config")
   @Header("Cache-Control", "private, no-store")
   @HttpCode(HttpStatus.OK)
-  async adminConfig(@Req() req: FastifyRequest) {
+  async adminConfig(@Req() req: Request) {
     const user = extractAuthUser(req.headers.authorization);
     checkRolePermissions(user.role, [Role.ADMIN]);
     return ok(await this.manualPayments.getAdminConfig());
@@ -102,26 +102,26 @@ export class ManualPaymentsController {
   @Put("admin/manual-payments/config")
   @Header("Cache-Control", "private, no-store")
   @HttpCode(HttpStatus.OK)
-  async saveConfig(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async saveConfig(@Body() body: unknown, @Req() req: Request) {
     const user = this.mutateAsAdmin(req);
     return ok(await this.manualPayments.saveAdminConfig(user, parse(ManualPaymentConfigSchema, body)));
   }
 
   @Post("admin/manual-payments/:orderId/confirm")
   @HttpCode(HttpStatus.OK)
-  async confirm(@Param("orderId") orderId: string, @Body() body: unknown, @Req() req: FastifyRequest) {
+  async confirm(@Param("orderId") orderId: string, @Body() body: unknown, @Req() req: Request) {
     const user = this.mutateAsAdmin(req);
     return ok(await this.manualPayments.confirm(user, orderIdOf(orderId), parse(ConfirmPaymentSchema, body)));
   }
 
   @Post("admin/manual-payments/:orderId/reject")
   @HttpCode(HttpStatus.OK)
-  async reject(@Param("orderId") orderId: string, @Body() body: unknown, @Req() req: FastifyRequest) {
+  async reject(@Param("orderId") orderId: string, @Body() body: unknown, @Req() req: Request) {
     const user = this.mutateAsAdmin(req);
     return ok(await this.manualPayments.reject(user, orderIdOf(orderId), parse(ReasonSchema, body).reason));
   }
 
-  private mutate(req: FastifyRequest) {
+  private mutate(req: Request) {
     const origin = req.headers.origin;
     if (origin && !isAllowedOrigin(origin)) {
       throw new ForbiddenError("CSRF_FORBIDDEN", `Запрос с источника '${origin}' заблокирован политикой CORS/CSRF`);
@@ -132,7 +132,7 @@ export class ManualPaymentsController {
     return user;
   }
 
-  private mutateAsAdmin(req: FastifyRequest) {
+  private mutateAsAdmin(req: Request) {
     const user = this.mutate(req);
     checkRolePermissions(user.role, [Role.ADMIN]);
     return user;

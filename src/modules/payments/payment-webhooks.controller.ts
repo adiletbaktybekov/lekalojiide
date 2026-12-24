@@ -7,7 +7,7 @@ import {
   HttpCode,
   HttpStatus,
 } from "@nestjs/common";
-import { FastifyRequest, FastifyReply } from "fastify";
+import { Request, Response } from "express";
 import { PaymentsService } from "./payments.service";
 import { FreedomPayGateway } from "./gateways/freedom-pay.gateway";
 
@@ -18,7 +18,7 @@ export class PaymentWebhooksController {
     private readonly freedomPayGateway: FreedomPayGateway
   ) {}
 
-  private wantsFreedomPayXml(gateway: string, req: FastifyRequest): boolean {
+  private wantsFreedomPayXml(gateway: string, req: Request): boolean {
     const norm = (gateway || "").toUpperCase().replace(/[-_]/g, "");
     if (norm !== "FREEDOMPAY" && norm !== "PAYBOX") return false;
     const contentType = String(req.headers["content-type"] || "").toLowerCase();
@@ -32,8 +32,8 @@ export class PaymentWebhooksController {
 
   private async processWebhook(
     gateway: string,
-    req: FastifyRequest,
-    res: FastifyReply
+    req: Request,
+    res: Response
   ) {
     const isXmlProtocol = this.wantsFreedomPayXml(gateway, req);
     try {
@@ -49,12 +49,12 @@ export class PaymentWebhooksController {
           "Платеж успешно обработан"
         );
         return res
-          .code(HttpStatus.OK)
+          .status(HttpStatus.OK)
           .header("Content-Type", "application/xml; charset=utf-8")
           .send(xmlRes.xml);
       }
 
-      return res.code(HttpStatus.OK).send({
+      return res.status(HttpStatus.OK).send({
         success: true,
         data: result,
         meta: { timestamp: new Date().toISOString() },
@@ -69,12 +69,12 @@ export class PaymentWebhooksController {
             "Ошибка проверки уведомления платежа"
           );
           return res
-            .code(statusCode)
+            .status(statusCode)
             .header("Content-Type", "application/xml; charset=utf-8")
             .send(xmlRes.xml);
         } catch {
           return res
-            .code(statusCode)
+            .status(statusCode)
             .header("Content-Type", "application/xml; charset=utf-8")
             .send(
               `<?xml version="1.0" encoding="utf-8"?><response><pg_status>${pgStatus}</pg_status><pg_description>Payment verification failed</pg_description></response>`
@@ -93,8 +93,8 @@ export class PaymentWebhooksController {
   @HttpCode(HttpStatus.OK)
   async handleWebhook(
     @Param("gateway") gateway: string,
-    @Req() req: FastifyRequest,
-    @Res() res: FastifyReply
+    @Req() req: Request,
+    @Res() res: Response
   ) {
     return this.processWebhook(gateway, req, res);
   }
@@ -107,8 +107,8 @@ export class PaymentWebhooksController {
   @HttpCode(HttpStatus.OK)
   async handleWebhookAlias(
     @Param("gateway") gateway: string,
-    @Req() req: FastifyRequest,
-    @Res() res: FastifyReply
+    @Req() req: Request,
+    @Res() res: Response
   ) {
     return this.processWebhook(gateway, req, res);
   }
@@ -121,8 +121,8 @@ export class PaymentWebhooksController {
   @HttpCode(HttpStatus.OK)
   async handleWebhookPlural(
     @Param("gateway") gateway: string,
-    @Req() req: FastifyRequest,
-    @Res() res: FastifyReply
+    @Req() req: Request,
+    @Res() res: Response
   ) {
     return this.processWebhook(gateway, req, res);
   }

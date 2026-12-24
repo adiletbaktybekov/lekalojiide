@@ -9,7 +9,7 @@ import {
   HttpCode,
   HttpStatus,
 } from "@nestjs/common";
-import { FastifyRequest } from "fastify";
+import { Request } from "express";
 import { z } from "zod";
 import { Role } from "@prisma/client";
 import { OrdersService } from "./orders.service";
@@ -39,7 +39,7 @@ export class OrdersAdminController {
   /**
    * Проверка прав администратора / контент-менеджера
    */
-  private authenticateAdmin(req: FastifyRequest) {
+  private authenticateAdmin(req: Request) {
     const origin = req.headers["origin"] as string | undefined;
     if (origin && !isAllowedOrigin(origin)) {
       throw new ForbiddenError(
@@ -58,7 +58,7 @@ export class OrdersAdminController {
    */
   @Get()
   @HttpCode(HttpStatus.OK)
-  async getAdminOrders(@Req() req: FastifyRequest) {
+  async getAdminOrders(@Req() req: Request) {
     this.authenticateAdmin(req);
 
     const parseRes = OrderQuerySchema.safeParse(req.query);
@@ -84,7 +84,7 @@ export class OrdersAdminController {
    */
   @Get(":id")
   @HttpCode(HttpStatus.OK)
-  async getAdminOrderById(@Param("id") orderId: string, @Req() req: FastifyRequest) {
+  async getAdminOrderById(@Param("id") orderId: string, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const data = await this.ordersService.getAdminOrderById(orderId);
@@ -102,7 +102,7 @@ export class OrdersAdminController {
    */
   @Get(":id/pattern-files")
   @HttpCode(HttpStatus.OK)
-  async getOrderPatternFiles(@Param("id") orderId: string, @Req() req: FastifyRequest) {
+  async getOrderPatternFiles(@Param("id") orderId: string, @Req() req: Request) {
     this.authenticateAdmin(req);
     const data = await this.ordersService.getOrderPatternFiles(orderId);
     return {
@@ -115,7 +115,7 @@ export class OrdersAdminController {
   /** GET /api/v1/admin/orders/:id/history — журнал действий и состояние доступа к файлам */
   @Get(":id/history")
   @HttpCode(HttpStatus.OK)
-  async getHistory(@Param("id", ORDER_ID) orderId: string, @Req() req: FastifyRequest) {
+  async getHistory(@Param("id", ORDER_ID) orderId: string, @Req() req: Request) {
     const user = this.authenticateAdmin(req);
     return this.ok(await this.actions.history(user, orderId));
   }
@@ -123,7 +123,7 @@ export class OrdersAdminController {
   /** POST /api/v1/admin/orders/:id/cancel — отмена неоплаченного заказа (только ADMIN) */
   @Post(":id/cancel")
   @HttpCode(HttpStatus.OK)
-  async cancel(@Param("id", ORDER_ID) orderId: string, @Body() body: unknown, @Req() req: FastifyRequest) {
+  async cancel(@Param("id", ORDER_ID) orderId: string, @Body() body: unknown, @Req() req: Request) {
     const user = this.authenticateAdmin(req);
     const { reason } = this.parse(AdminReasonSchema, body);
     return this.ok(await this.actions.cancel(user, orderId, reason));
@@ -132,7 +132,7 @@ export class OrdersAdminController {
   /** POST /api/v1/admin/orders/:id/access — закрыть или вернуть доступ к PDF (только ADMIN) */
   @Post(":id/access")
   @HttpCode(HttpStatus.OK)
-  async access(@Param("id", ORDER_ID) orderId: string, @Body() body: unknown, @Req() req: FastifyRequest) {
+  async access(@Param("id", ORDER_ID) orderId: string, @Body() body: unknown, @Req() req: Request) {
     const user = this.authenticateAdmin(req);
     const { action, reason } = this.parse(OrderAccessSchema, body);
     return this.ok(await this.actions.setAccess(user, orderId, action, reason));
@@ -141,7 +141,7 @@ export class OrdersAdminController {
   /** DELETE /api/v1/admin/orders/:id — удалить брошенный/неоплаченный заказ (только ADMIN) */
   @Delete(":id")
   @HttpCode(HttpStatus.OK)
-  async remove(@Param("id", ORDER_ID) orderId: string, @Req() req: FastifyRequest) {
+  async remove(@Param("id", ORDER_ID) orderId: string, @Req() req: Request) {
     const user = this.authenticateAdmin(req);
     return this.ok(await this.actions.deleteOrder(user, orderId));
   }
@@ -149,7 +149,7 @@ export class OrdersAdminController {
   /** POST /api/v1/admin/orders/:id/resend-notification — повторить письмо по текущему статусу (только ADMIN) */
   @Post(":id/resend-notification")
   @HttpCode(HttpStatus.OK)
-  async resend(@Param("id", ORDER_ID) orderId: string, @Req() req: FastifyRequest) {
+  async resend(@Param("id", ORDER_ID) orderId: string, @Req() req: Request) {
     const user = this.authenticateAdmin(req);
     return this.ok(await this.actions.resendNotification(user, orderId));
   }

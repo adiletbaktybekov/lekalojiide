@@ -9,7 +9,7 @@ import {
   HttpStatus,
   Optional,
 } from "@nestjs/common";
-import { FastifyRequest } from "fastify";
+import { Request } from "express";
 import { OrdersService } from "./orders.service";
 import { PaymentsService } from "../payments/payments.service";
 import { CheckoutDtoSchema, assertCheckoutLegalConsent } from "./orders.dto";
@@ -41,7 +41,7 @@ export class OrdersController {
   /**
    * Проверка Origin для защиты от CSRF при оформлении заказов
    */
-  private checkOrigin(req: FastifyRequest): void {
+  private checkOrigin(req: Request): void {
     const origin = req.headers["origin"] as string | undefined;
     if (origin && !isAllowedOrigin(origin)) {
       throw new ForbiddenError(
@@ -57,7 +57,7 @@ export class OrdersController {
    */
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async createOrderDirect(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async createOrderDirect(@Body() body: unknown, @Req() req: Request) {
     return this.checkout(body, req);
   }
 
@@ -67,7 +67,7 @@ export class OrdersController {
    */
   @Post("checkout")
   @HttpCode(HttpStatus.CREATED)
-  async checkout(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async checkout(@Body() body: unknown, @Req() req: Request) {
     this.checkOrigin(req);
     const user = extractAuthUser(req.headers.authorization);
 
@@ -104,7 +104,7 @@ export class OrdersController {
    */
   @Get()
   @HttpCode(HttpStatus.OK)
-  async getUserOrders(@Req() req: FastifyRequest) {
+  async getUserOrders(@Req() req: Request) {
     const user = extractAuthUser(req.headers.authorization);
     const data = await this.ordersService.getUserOrders(user.sub);
 
@@ -121,7 +121,7 @@ export class OrdersController {
    */
   @Get(":id")
   @HttpCode(HttpStatus.OK)
-  async getOrderById(@Param("id") orderId: string, @Req() req: FastifyRequest) {
+  async getOrderById(@Param("id") orderId: string, @Req() req: Request) {
     const user = extractAuthUser(req.headers.authorization);
     const data = await this.ordersService.getOrderById(user, orderId);
 
@@ -140,7 +140,7 @@ export class OrdersController {
   @HttpCode(HttpStatus.OK)
   async initiateOrderPayment(
     @Param("id") orderId: string,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.checkOrigin(req);
     const user = extractAuthUser(req.headers.authorization);
@@ -164,7 +164,7 @@ export class OrdersController {
   @HttpCode(HttpStatus.OK)
   async retryPayment(
     @Param("id") orderId: string,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.checkOrigin(req);
     const user = extractAuthUser(req.headers.authorization);
@@ -188,7 +188,7 @@ export class OrdersController {
   @HttpCode(HttpStatus.OK)
   async getPaymentStatus(
     @Param("id") orderId: string,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     const user = extractAuthUser(req.headers.authorization);
     const data = await this.paymentsService.getPaymentStatus(user, orderId);
@@ -209,7 +209,7 @@ export class OrdersController {
   async simulatePayment(
     @Param("id") orderId: string,
     @Body() body: any,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.checkOrigin(req);
     const user = extractAuthUser(req.headers.authorization);

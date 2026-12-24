@@ -1,5 +1,5 @@
 import { Body, Controller, HttpCode, HttpStatus, Optional, Post, Req } from "@nestjs/common";
-import { FastifyRequest } from "fastify";
+import { Request } from "express";
 import * as crypto from "node:crypto";
 import { z } from "zod";
 import { isAllowedOrigin } from "../../config/http.config";
@@ -68,7 +68,7 @@ export class ContactController {
    */
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async submitContact(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async submitContact(@Body() body: unknown, @Req() req: Request) {
     const origin = (req.headers["origin"] || req.headers["referer"]) as string | undefined;
     if (origin && !isAllowedOrigin(origin)) {
       throw new ForbiddenError("CSRF_VIOLATION", "Запрос отклонен политикой CORS/CSRF");

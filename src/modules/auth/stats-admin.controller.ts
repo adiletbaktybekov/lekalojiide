@@ -5,7 +5,7 @@ import {
   HttpCode,
   HttpStatus,
 } from "@nestjs/common";
-import { FastifyRequest } from "fastify";
+import { Request } from "express";
 import { Role, PrismaClient, OrderStatus } from "@prisma/client";
 import { extractAuthUser, checkRolePermissions } from "./auth.guard";
 import { ForbiddenError } from "../../utils/errors";
@@ -23,7 +23,7 @@ export class StatsAdminController {
     this.prisma = prismaService.client;
   }
 
-  private authenticateStaff(req: FastifyRequest) {
+  private authenticateStaff(req: Request) {
     const origin = req.headers["origin"] as string | undefined;
     if (origin && !isAllowedOrigin(origin)) {
       throw new ForbiddenError(
@@ -42,7 +42,7 @@ export class StatsAdminController {
    */
   @Get()
   @HttpCode(HttpStatus.OK)
-  async getDashboardStats(@Req() req: FastifyRequest) {
+  async getDashboardStats(@Req() req: Request) {
     this.authenticateStaff(req);
 
     const [

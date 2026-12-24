@@ -1,5 +1,5 @@
 import { Controller, Get, Query, Res } from "@nestjs/common";
-import type { FastifyReply } from "fastify";
+import type { Response } from "express";
 import { MockStorageService } from "./mock-storage.service";
 
 /**
@@ -20,7 +20,7 @@ export class MockDownloadController {
     @Query("expires") expires: string | undefined,
     @Query("signature") signature: string | undefined,
     @Query("disposition") disposition: string | undefined,
-    @Res() reply: FastifyReply
+    @Res() reply: Response
   ) {
     const expiresNum = Number(expires);
     const valid =
@@ -32,7 +32,7 @@ export class MockDownloadController {
       this.mockStorage.verifySignedDownload({ bucket, key, fileName, expires: expiresNum, signature });
 
     if (!valid) {
-      reply.code(403).send("Ссылка недействительна или истёк срок её действия");
+      reply.status(403).send("Ссылка недействительна или истёк срок её действия");
       return;
     }
 
@@ -45,7 +45,7 @@ export class MockDownloadController {
         .header("Cache-Control", "private, no-store, max-age=0")
         .send(object.body);
     } catch {
-      reply.code(404).send("Файл не найден (локальное mock-хранилище хранит файлы только в памяти процесса и теряет их при перезапуске)");
+      reply.status(404).send("Файл не найден (локальное mock-хранилище хранит файлы только в памяти процесса и теряет их при перезапуске)");
     }
   }
 }

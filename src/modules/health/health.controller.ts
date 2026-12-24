@@ -1,5 +1,5 @@
 import { Controller, Get, Res, HttpStatus } from "@nestjs/common";
-import { FastifyReply } from "fastify";
+import { Response } from "express";
 import { HealthService } from "./health.service";
 
 @Controller("health")
@@ -18,7 +18,7 @@ export class HealthController {
    * GET /health/ready — проверка готовности приложения и подключения к PostgreSQL
    */
   @Get("ready")
-  async getReadiness(@Res() reply: FastifyReply) {
+  async getReadiness(@Res() reply: Response) {
     const result = await this.healthService.checkReadiness();
     const statusCode = result.status === "ready" ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE;
     return reply.status(statusCode).send(result);

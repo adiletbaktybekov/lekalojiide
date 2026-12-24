@@ -10,7 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from "@nestjs/common";
-import { FastifyRequest } from "fastify";
+import { Request } from "express";
 import { CartService } from "./cart.service";
 import { AddToCartSchema, UpdateCartItemSchema } from "./cart.dto";
 import { extractAuthUser } from "../auth/auth.guard";
@@ -24,7 +24,7 @@ export class CartController {
   /**
    * Проверка Origin для защиты от CSRF при мутирующих запросах корзины
    */
-  private checkOrigin(req: FastifyRequest): void {
+  private checkOrigin(req: Request): void {
     const origin = req.headers["origin"] as string | undefined;
     if (origin && !isAllowedOrigin(origin)) {
       throw new ForbiddenError(
@@ -40,7 +40,7 @@ export class CartController {
    */
   @Get()
   @HttpCode(HttpStatus.OK)
-  async getCart(@Req() req: FastifyRequest) {
+  async getCart(@Req() req: Request) {
     const user = extractAuthUser(req.headers.authorization);
     const data = await this.cartService.getUserCart(user.sub);
 
@@ -57,7 +57,7 @@ export class CartController {
    */
   @Post("items")
   @HttpCode(HttpStatus.CREATED)
-  async addItem(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async addItem(@Body() body: unknown, @Req() req: Request) {
     this.checkOrigin(req);
     const user = extractAuthUser(req.headers.authorization);
 
@@ -87,7 +87,7 @@ export class CartController {
   async updateItemVariant(
     @Param("id") itemId: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.checkOrigin(req);
     const user = extractAuthUser(req.headers.authorization);
@@ -115,7 +115,7 @@ export class CartController {
    */
   @Delete("items/:id")
   @HttpCode(HttpStatus.OK)
-  async removeItem(@Param("id") itemId: string, @Req() req: FastifyRequest) {
+  async removeItem(@Param("id") itemId: string, @Req() req: Request) {
     this.checkOrigin(req);
     const user = extractAuthUser(req.headers.authorization);
 
@@ -133,7 +133,7 @@ export class CartController {
    */
   @Delete()
   @HttpCode(HttpStatus.OK)
-  async clearCart(@Req() req: FastifyRequest) {
+  async clearCart(@Req() req: Request) {
     this.checkOrigin(req);
     const user = extractAuthUser(req.headers.authorization);
 

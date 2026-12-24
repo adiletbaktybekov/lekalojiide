@@ -12,7 +12,7 @@ import {
   HttpCode,
   HttpStatus,
 } from "@nestjs/common";
-import { FastifyRequest } from "fastify";
+import { Request } from "express";
 import { Role } from "@prisma/client";
 import { CatalogService } from "./catalog.service";
 import {
@@ -48,7 +48,7 @@ export class CatalogAdminController {
   /**
    * Проверка Origin для защиты от CSRF при мутирующих административных запросах
    */
-  private checkOrigin(req: FastifyRequest): void {
+  private checkOrigin(req: Request): void {
     const origin = req.headers["origin"] as string | undefined;
     if (origin && !isAllowedOrigin(origin)) {
       throw new ForbiddenError(
@@ -61,7 +61,7 @@ export class CatalogAdminController {
   /**
    * Проверка прав администратора / контент-менеджера
    */
-  private authenticateAdmin(req: FastifyRequest) {
+  private authenticateAdmin(req: Request) {
     this.checkOrigin(req);
     const user = extractAuthUser(req.headers.authorization);
     checkRolePermissions(user.role, [Role.ADMIN, Role.CONTENT_MANAGER]);
@@ -78,7 +78,7 @@ export class CatalogAdminController {
    */
   @Get("categories")
   @HttpCode(HttpStatus.OK)
-  async getCategories(@Req() req: FastifyRequest) {
+  async getCategories(@Req() req: Request) {
     this.authenticateAdmin(req);
     const data = await this.catalogService.getCategoriesForAdmin();
     return {
@@ -94,7 +94,7 @@ export class CatalogAdminController {
    */
   @Post("categories")
   @HttpCode(HttpStatus.CREATED)
-  async createCategory(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async createCategory(@Body() body: unknown, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const parseRes = CreateCategorySchema.safeParse(body);
@@ -123,7 +123,7 @@ export class CatalogAdminController {
   async updateCategory(
     @Param("id") id: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -150,7 +150,7 @@ export class CatalogAdminController {
    */
   @Delete("categories/:id")
   @HttpCode(HttpStatus.OK)
-  async deleteCategory(@Param("id") id: string, @Req() req: FastifyRequest) {
+  async deleteCategory(@Param("id") id: string, @Req() req: Request) {
     this.authenticateAdmin(req);
     const data = await this.catalogService.deleteCategory(id);
     return {
@@ -170,7 +170,7 @@ export class CatalogAdminController {
    */
   @Get("products")
   @HttpCode(HttpStatus.OK)
-  async getProductsForAdmin(@Query() query: any, @Req() req: FastifyRequest) {
+  async getProductsForAdmin(@Query() query: any, @Req() req: Request) {
     this.authenticateAdmin(req);
     const result = await this.catalogService.getProductsForAdmin(query || {});
     return {
@@ -188,7 +188,7 @@ export class CatalogAdminController {
    */
   @Post("products")
   @HttpCode(HttpStatus.CREATED)
-  async createProduct(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async createProduct(@Body() body: unknown, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const parseRes = CreateProductSchema.safeParse(body);
@@ -224,7 +224,7 @@ export class CatalogAdminController {
   async updateProduct(
     @Param("id") id: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -261,7 +261,7 @@ export class CatalogAdminController {
   async updateProductDiscount(
     @Param("id") id: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -295,7 +295,7 @@ export class CatalogAdminController {
    */
   @Get("products/:id")
   @HttpCode(HttpStatus.OK)
-  async getProductById(@Param("id") id: string, @Req() req: FastifyRequest) {
+  async getProductById(@Param("id") id: string, @Req() req: Request) {
     this.authenticateAdmin(req);
     const data = await this.catalogService.getProductById(id);
     return {
@@ -312,7 +312,7 @@ export class CatalogAdminController {
    */
   @Delete("products/:id")
   @HttpCode(HttpStatus.OK)
-  async deleteProduct(@Param("id") id: string, @Req() req: FastifyRequest) {
+  async deleteProduct(@Param("id") id: string, @Req() req: Request) {
     this.checkOrigin(req);
     const user = extractAuthUser(req.headers.authorization);
     checkRolePermissions(user.role, [Role.ADMIN]);
@@ -334,7 +334,7 @@ export class CatalogAdminController {
   async toggleProductStatus(
     @Param("id") id: string,
     @Body() body: any,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -365,7 +365,7 @@ export class CatalogAdminController {
   async batchGenerateVariants(
     @Param("id") id: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -396,7 +396,7 @@ export class CatalogAdminController {
     @Param("productId") productId: string,
     @Param("variantId") variantId: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
     this.checkOrigin(req);
@@ -429,7 +429,7 @@ export class CatalogAdminController {
   async updateFormatPrices(
     @Param("productId") productId: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
     this.checkOrigin(req);
@@ -465,7 +465,7 @@ export class CatalogAdminController {
   async addProductImage(
     @Param("id") id: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -496,7 +496,7 @@ export class CatalogAdminController {
     @Param("id") id: string,
     @Param("imageId") imageId: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -526,7 +526,7 @@ export class CatalogAdminController {
   async deleteProductImage(
     @Param("id") id: string,
     @Param("imageId") imageId: string,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -548,7 +548,7 @@ export class CatalogAdminController {
    */
   @Get("sizes")
   @HttpCode(HttpStatus.OK)
-  async getAllSizes(@Req() req: FastifyRequest) {
+  async getAllSizes(@Req() req: Request) {
     this.authenticateAdmin(req);
 
     const data = await this.catalogService.getAllSizes();
@@ -565,7 +565,7 @@ export class CatalogAdminController {
    */
   @Get("sizes/:id")
   @HttpCode(HttpStatus.OK)
-  async getSizeById(@Param("id") id: string, @Req() req: FastifyRequest) {
+  async getSizeById(@Param("id") id: string, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const parseParam = SizeIdParamSchema.safeParse({ id });
@@ -587,7 +587,7 @@ export class CatalogAdminController {
    */
   @Post("sizes")
   @HttpCode(HttpStatus.CREATED)
-  async createSize(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async createSize(@Body() body: unknown, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const parseRes = CreateSizeSchema.safeParse(body);
@@ -616,7 +616,7 @@ export class CatalogAdminController {
   async updateSize(
     @Param("id") id: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -648,7 +648,7 @@ export class CatalogAdminController {
    */
   @Delete("sizes/:id")
   @HttpCode(HttpStatus.OK)
-  async deleteSize(@Param("id") id: string, @Req() req: FastifyRequest) {
+  async deleteSize(@Param("id") id: string, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const parseParam = SizeIdParamSchema.safeParse({ id });
@@ -674,7 +674,7 @@ export class CatalogAdminController {
    */
   @Get("heights")
   @HttpCode(HttpStatus.OK)
-  async getAllHeights(@Req() req: FastifyRequest) {
+  async getAllHeights(@Req() req: Request) {
     this.authenticateAdmin(req);
 
     const data = await this.catalogService.getAllHeights(true);
@@ -691,7 +691,7 @@ export class CatalogAdminController {
    */
   @Get("heights/:id")
   @HttpCode(HttpStatus.OK)
-  async getHeightById(@Param("id") id: string, @Req() req: FastifyRequest) {
+  async getHeightById(@Param("id") id: string, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const parseParam = HeightIdParamSchema.safeParse({ id });
@@ -713,7 +713,7 @@ export class CatalogAdminController {
    */
   @Post("heights")
   @HttpCode(HttpStatus.CREATED)
-  async createHeight(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async createHeight(@Body() body: unknown, @Req() req: Request) {
     this.authenticateAdmin(req);
     this.checkOrigin(req);
 
@@ -743,7 +743,7 @@ export class CatalogAdminController {
   async updateHeight(
     @Param("id") id: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
     this.checkOrigin(req);
@@ -779,7 +779,7 @@ export class CatalogAdminController {
   async toggleHeightActive(
     @Param("id") id: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
     this.checkOrigin(req);
@@ -806,7 +806,7 @@ export class CatalogAdminController {
    */
   @Delete("heights/:id")
   @HttpCode(HttpStatus.OK)
-  async deleteHeight(@Param("id") id: string, @Req() req: FastifyRequest) {
+  async deleteHeight(@Param("id") id: string, @Req() req: Request) {
     this.authenticateAdmin(req);
     this.checkOrigin(req);
 
@@ -833,7 +833,7 @@ export class CatalogAdminController {
    */
   @Get("formats")
   @HttpCode(HttpStatus.OK)
-  async getAllFormats(@Req() req: FastifyRequest) {
+  async getAllFormats(@Req() req: Request) {
     this.authenticateAdmin(req);
 
     const data = await this.catalogService.getAllFormats(true);
@@ -850,7 +850,7 @@ export class CatalogAdminController {
    */
   @Get("formats/:id")
   @HttpCode(HttpStatus.OK)
-  async getFormatById(@Param("id") id: string, @Req() req: FastifyRequest) {
+  async getFormatById(@Param("id") id: string, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const parseParam = FormatIdParamSchema.safeParse({ id });
@@ -872,7 +872,7 @@ export class CatalogAdminController {
    */
   @Post("formats")
   @HttpCode(HttpStatus.CREATED)
-  async createFormat(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async createFormat(@Body() body: unknown, @Req() req: Request) {
     this.authenticateAdmin(req);
     this.checkOrigin(req);
 
@@ -902,7 +902,7 @@ export class CatalogAdminController {
   async updateFormat(
     @Param("id") id: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
     this.checkOrigin(req);
@@ -938,7 +938,7 @@ export class CatalogAdminController {
   async toggleFormatActive(
     @Param("id") id: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
     this.checkOrigin(req);
@@ -965,7 +965,7 @@ export class CatalogAdminController {
    */
   @Delete("formats/:id")
   @HttpCode(HttpStatus.OK)
-  async deleteFormat(@Param("id") id: string, @Req() req: FastifyRequest) {
+  async deleteFormat(@Param("id") id: string, @Req() req: Request) {
     this.authenticateAdmin(req);
     this.checkOrigin(req);
 
@@ -992,7 +992,7 @@ export class CatalogAdminController {
    */
   @Get("homepage")
   @HttpCode(HttpStatus.OK)
-  async getHomepageAdmin(@Req() req: FastifyRequest) {
+  async getHomepageAdmin(@Req() req: Request) {
     this.authenticateAdmin(req);
     const data = await this.catalogService.getHomepageAdminData();
     return {
@@ -1011,7 +1011,7 @@ export class CatalogAdminController {
   async updateHomepageBlock(
     @Param("blockId") blockId: string,
     @Body() body: any,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
     const data = await this.catalogService.updateHomepageBlock(blockId, body);

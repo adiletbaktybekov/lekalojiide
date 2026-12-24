@@ -9,7 +9,7 @@ import {
   HttpCode,
   HttpStatus,
 } from "@nestjs/common";
-import { FastifyRequest } from "fastify";
+import { Request } from "express";
 import { Role, PrismaClient } from "@prisma/client";
 import { extractAuthUser, checkRolePermissions } from "./auth.guard";
 import {
@@ -49,7 +49,7 @@ export class UsersAdminController {
     this.prisma = prismaService.client;
   }
 
-  private authenticateAdmin(req: FastifyRequest) {
+  private authenticateAdmin(req: Request) {
     const origin = req.headers["origin"] as string | undefined;
     if (origin && !isAllowedOrigin(origin)) {
       throw new ForbiddenError(
@@ -68,7 +68,7 @@ export class UsersAdminController {
    */
   @Get()
   @HttpCode(HttpStatus.OK)
-  async getUsers(@Req() req: FastifyRequest) {
+  async getUsers(@Req() req: Request) {
     this.authenticateAdmin(req);
 
     const parseRes = UserQuerySchema.safeParse(req.query);
@@ -150,7 +150,7 @@ export class UsersAdminController {
    */
   @Get(":id")
   @HttpCode(HttpStatus.OK)
-  async getUserById(@Param("id") id: string, @Req() req: FastifyRequest) {
+  async getUserById(@Param("id") id: string, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const user = await this.prisma.user.findUnique({
@@ -208,7 +208,7 @@ export class UsersAdminController {
   async updateUserRole(
     @Param("id") id: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     const currentAdmin = this.authenticateAdmin(req);
 
@@ -272,7 +272,7 @@ export class UsersAdminController {
   async updateUserStatus(
     @Param("id") id: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     const currentAdmin = this.authenticateAdmin(req);
 

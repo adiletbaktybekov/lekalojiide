@@ -13,7 +13,7 @@ import {
   Inject,
   Logger,
 } from "@nestjs/common";
-import { FastifyRequest } from "fastify";
+import { Request } from "express";
 import { Role, PrismaClient, FileType } from "@prisma/client";
 import * as crypto from "node:crypto";
 import * as path from "node:path";
@@ -195,7 +195,7 @@ export class StorageAdminController {
     this.prisma = prismaService.client;
   }
 
-  private authenticateAdmin(req: FastifyRequest) {
+  private authenticateAdmin(req: Request) {
     const origin = req.headers["origin"] as string | undefined;
     if (origin && !isAllowedOrigin(origin)) {
       throw new ForbiddenError(
@@ -281,7 +281,7 @@ export class StorageAdminController {
    */
   @Post("upload-image")
   @HttpCode(HttpStatus.CREATED)
-  async uploadImage(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async uploadImage(@Body() body: unknown, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const parseRes = UploadImageSchema.safeParse(body);
@@ -433,7 +433,7 @@ export class StorageAdminController {
    */
   @Post("upload-pattern")
   @HttpCode(HttpStatus.CREATED)
-  async uploadPattern(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async uploadPattern(@Body() body: unknown, @Req() req: Request) {
     this.authenticateAdmin(req);
     this.assertPersistentStorageConfigured("PDF-выкроек");
 
@@ -613,7 +613,7 @@ export class StorageAdminController {
    */
   @Post("upload-patterns-bulk")
   @HttpCode(HttpStatus.OK)
-  async uploadPatternsBulk(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async uploadPatternsBulk(@Body() body: unknown, @Req() req: Request) {
     this.authenticateAdmin(req);
     this.assertPersistentStorageConfigured("PDF-выкроек");
 
@@ -922,7 +922,7 @@ export class StorageAdminController {
   @HttpCode(HttpStatus.OK)
   async getProductStorageDetails(
     @Param("productId") productId: string,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -1208,7 +1208,7 @@ export class StorageAdminController {
    */
   @Get("variants/:variantId/files")
   @HttpCode(HttpStatus.OK)
-  async getVariantFiles(@Param("variantId") variantId: string, @Req() req: FastifyRequest) {
+  async getVariantFiles(@Param("variantId") variantId: string, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const variant = await this.prisma.productVariant.findUnique({
@@ -1273,7 +1273,7 @@ export class StorageAdminController {
     @Param("variantId") variantId: string,
     @Param("versionId") versionId: string,
     @Query("disposition") disposition: string | undefined,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -1319,7 +1319,7 @@ export class StorageAdminController {
    */
   @Delete("images/:imageId")
   @HttpCode(HttpStatus.OK)
-  async deleteImage(@Param("imageId") imageId: string, @Req() req: FastifyRequest) {
+  async deleteImage(@Param("imageId") imageId: string, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const image = await this.prisma.productImage.findUnique({
@@ -1375,7 +1375,7 @@ export class StorageAdminController {
    */
   @Patch("images/:imageId/cover")
   @HttpCode(HttpStatus.OK)
-  async setImageAsCover(@Param("imageId") imageId: string, @Req() req: FastifyRequest) {
+  async setImageAsCover(@Param("imageId") imageId: string, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const image = await this.prisma.productImage.findUnique({
@@ -1414,7 +1414,7 @@ export class StorageAdminController {
   async deleteFileVersion(
     @Param("variantId") variantId: string,
     @Param("versionId") versionId: string,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -1490,7 +1490,7 @@ export class StorageAdminController {
     @Param("variantId") variantId: string,
     @Param("versionId") versionId: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -1590,7 +1590,7 @@ export class StorageAdminController {
    */
   @Post("upload-instruction")
   @HttpCode(HttpStatus.CREATED)
-  async uploadInstruction(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async uploadInstruction(@Body() body: unknown, @Req() req: Request) {
     this.authenticateAdmin(req);
     this.assertPersistentStorageConfigured("инструкций по пошиву");
 
@@ -1726,7 +1726,7 @@ export class StorageAdminController {
   @HttpCode(HttpStatus.OK)
   async getProductInstructions(
     @Param("productId") productId: string,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -1768,7 +1768,7 @@ export class StorageAdminController {
   @HttpCode(HttpStatus.OK)
   async toggleInstructionActive(
     @Param("instructionId") instructionId: string,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -1810,7 +1810,7 @@ export class StorageAdminController {
   @HttpCode(HttpStatus.OK)
   async getInstructionTestDownloadUrl(
     @Param("instructionId") instructionId: string,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -1852,7 +1852,7 @@ export class StorageAdminController {
   @HttpCode(HttpStatus.OK)
   async deactivateInstruction(
     @Param("instructionId") instructionId: string,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -1890,7 +1890,7 @@ export class StorageAdminController {
    */
   @Post("upload-model-3d")
   @HttpCode(HttpStatus.CREATED)
-  async uploadModel3D(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async uploadModel3D(@Body() body: unknown, @Req() req: Request) {
     this.authenticateAdmin(req);
     this.assertPersistentStorageConfigured("3D-моделей");
 
@@ -2039,7 +2039,7 @@ export class StorageAdminController {
    */
   @Get("products/:productId/models-3d")
   @HttpCode(HttpStatus.OK)
-  async getProductModels3D(@Param("productId") productId: string, @Req() req: FastifyRequest) {
+  async getProductModels3D(@Param("productId") productId: string, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const models = await this.prisma.productModel3D.findMany({
@@ -2076,7 +2076,7 @@ export class StorageAdminController {
   async updateModel3D(
     @Param("modelId") modelId: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -2123,7 +2123,7 @@ export class StorageAdminController {
    */
   @Delete("models-3d/:modelId")
   @HttpCode(HttpStatus.OK)
-  async deleteModel3D(@Param("modelId") modelId: string, @Req() req: FastifyRequest) {
+  async deleteModel3D(@Param("modelId") modelId: string, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const model = await this.prisma.productModel3D.findUnique({
@@ -2159,7 +2159,7 @@ export class StorageAdminController {
    */
   @Post("upload-technical-drawing")
   @HttpCode(HttpStatus.CREATED)
-  async uploadTechnicalDrawing(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async uploadTechnicalDrawing(@Body() body: unknown, @Req() req: Request) {
     this.authenticateAdmin(req);
     this.assertPersistentStorageConfigured("технических чертежей");
 
@@ -2255,7 +2255,7 @@ export class StorageAdminController {
    */
   @Get("products/:productId/technical-drawings")
   @HttpCode(HttpStatus.OK)
-  async getProductTechnicalDrawings(@Param("productId") productId: string, @Req() req: FastifyRequest) {
+  async getProductTechnicalDrawings(@Param("productId") productId: string, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const drawings = await this.prisma.productTechnicalDrawing.findMany({
@@ -2279,7 +2279,7 @@ export class StorageAdminController {
   async updateTechnicalDrawing(
     @Param("drawingId") drawingId: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
 
@@ -2311,7 +2311,7 @@ export class StorageAdminController {
    */
   @Delete("technical-drawings/:drawingId")
   @HttpCode(HttpStatus.OK)
-  async deleteTechnicalDrawing(@Param("drawingId") drawingId: string, @Req() req: FastifyRequest) {
+  async deleteTechnicalDrawing(@Param("drawingId") drawingId: string, @Req() req: Request) {
     this.authenticateAdmin(req);
 
     const drawing = await this.prisma.productTechnicalDrawing.findUnique({
@@ -2341,7 +2341,7 @@ export class StorageAdminController {
   async saveDrawingAnnotations(
     @Param("drawingId") drawingId: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     const user = this.authenticateAdmin(req);
     validateDrawingUuid(drawingId);
@@ -2396,7 +2396,7 @@ export class StorageAdminController {
    */
   @Get("technical-drawings/:drawingId/versions")
   @HttpCode(HttpStatus.OK)
-  async getDrawingVersions(@Param("drawingId") drawingId: string, @Req() req: FastifyRequest) {
+  async getDrawingVersions(@Param("drawingId") drawingId: string, @Req() req: Request) {
     this.authenticateAdmin(req);
     validateDrawingUuid(drawingId);
 
@@ -2429,7 +2429,7 @@ export class StorageAdminController {
   async restoreDrawingVersion(
     @Param("drawingId") drawingId: string,
     @Param("version") versionStr: string,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     const user = this.authenticateAdmin(req);
     validateDrawingUuid(drawingId);
@@ -2489,7 +2489,7 @@ export class StorageAdminController {
   async publishDrawingAnnotations(
     @Param("drawingId") drawingId: string,
     @Body() body: { compositeImageUrl?: string },
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.authenticateAdmin(req);
     validateDrawingUuid(drawingId);

@@ -9,7 +9,7 @@ import {
   HttpCode,
   HttpStatus,
 } from "@nestjs/common";
-import { FastifyRequest } from "fastify";
+import { Request } from "express";
 import { CabinetService } from "./cabinet.service";
 import { extractAuthUser } from "../auth/auth.guard";
 import {
@@ -30,7 +30,7 @@ export class CabinetController {
   @Get("library")
   @Header("Cache-Control", "private, no-store, max-age=0")
   @HttpCode(HttpStatus.OK)
-  async getLibrary(@Req() req: FastifyRequest) {
+  async getLibrary(@Req() req: Request) {
     const user = extractAuthUser(req.headers.authorization);
     const data = await this.cabinetService.getLibrary(user);
 
@@ -51,7 +51,7 @@ export class CabinetController {
   async getDownloadUrl(
     @Param("entitlementId") entitlementId: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     const user = extractAuthUser(req.headers.authorization);
 
@@ -103,7 +103,7 @@ export class CabinetController {
   @HttpCode(HttpStatus.OK)
   async getInstructionDownloadUrl(
     @Param("instructionId") instructionId: string,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     const user = extractAuthUser(req.headers.authorization);
 

@@ -11,7 +11,7 @@ import {
   HttpCode,
   HttpStatus,
 } from "@nestjs/common";
-import { FastifyRequest, FastifyReply } from "fastify";
+import { Request, Response } from "express";
 import { AuthService } from "./auth.service";
 import { PasswordResetService } from "./password-reset.service";
 import { extractAuthUser } from "./auth.guard";
@@ -24,7 +24,7 @@ import { isAllowedOrigin } from "../../config/http.config";
 import { ForbiddenError } from "../../utils/errors";
 
 /**
- * NestJS HTTP-контроллер аутентификации и сессий (Fastify Engine).
+ * NestJS HTTP-контроллер аутентификации и сессий (Express Engine).
  * Делегирует выполнение существующему AuthService, обеспечивая строгое соответствие API_SPECIFICATION.md.
  */
 @Controller("auth")
@@ -47,7 +47,7 @@ export class AuthHttpController {
   @HttpCode(HttpStatus.OK)
   async forgotPassword(
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.checkOrigin(req);
     const requestOrigin = typeof req.headers.origin === "string" ? req.headers.origin : undefined;
@@ -67,7 +67,7 @@ export class AuthHttpController {
   @HttpCode(HttpStatus.OK)
   async resetPassword(
     @Body() body: unknown,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     this.checkOrigin(req);
     const result = await this.resetService.resetPassword(body, this.getIp(req));
@@ -86,8 +86,8 @@ export class AuthHttpController {
   @HttpCode(HttpStatus.CREATED)
   async register(
     @Body() body: unknown,
-    @Req() req: FastifyRequest,
-    @Res({ passthrough: true }) reply: FastifyReply
+    @Req() req: Request,
+    @Res({ passthrough: true }) reply: Response
   ) {
     this.checkOrigin(req);
 
@@ -116,8 +116,8 @@ export class AuthHttpController {
   @HttpCode(HttpStatus.OK)
   async login(
     @Body() body: unknown,
-    @Req() req: FastifyRequest,
-    @Res({ passthrough: true }) reply: FastifyReply
+    @Req() req: Request,
+    @Res({ passthrough: true }) reply: Response
   ) {
     this.checkOrigin(req);
 
@@ -145,12 +145,12 @@ export class AuthHttpController {
   @Post("refresh")
   @HttpCode(HttpStatus.OK)
   async refresh(
-    @Req() req: FastifyRequest,
-    @Res({ passthrough: true }) reply: FastifyReply
+    @Req() req: Request,
+    @Res({ passthrough: true }) reply: Response
   ) {
     this.checkOrigin(req);
 
-    // Извлечение refresh-токена из cookies Fastify или заголовка
+    // Извлечение refresh-токена из cookies (cookie-parser) или заголовка
     const cookies = (req as any).cookies || {};
     const refreshToken = cookies[REFRESH_TOKEN_COOKIE_NAME];
 
@@ -178,8 +178,8 @@ export class AuthHttpController {
   @Post("logout")
   @HttpCode(HttpStatus.OK)
   async logout(
-    @Req() req: FastifyRequest,
-    @Res({ passthrough: true }) reply: FastifyReply
+    @Req() req: Request,
+    @Res({ passthrough: true }) reply: Response
   ) {
     this.checkOrigin(req);
 
@@ -202,8 +202,8 @@ export class AuthHttpController {
   @Post("logout-all")
   @HttpCode(HttpStatus.OK)
   async logoutAll(
-    @Req() req: FastifyRequest,
-    @Res({ passthrough: true }) reply: FastifyReply
+    @Req() req: Request,
+    @Res({ passthrough: true }) reply: Response
   ) {
     this.checkOrigin(req);
 
@@ -225,7 +225,7 @@ export class AuthHttpController {
    */
   @Get("me")
   @HttpCode(HttpStatus.OK)
-  async getMe(@Req() req: FastifyRequest) {
+  async getMe(@Req() req: Request) {
     const authUser = extractAuthUser(req.headers["authorization"]);
     const user = await this.authService.getMe(authUser.sub);
 
@@ -242,7 +242,7 @@ export class AuthHttpController {
    */
   @Patch("me")
   @HttpCode(HttpStatus.OK)
-  async updateMe(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async updateMe(@Body() body: unknown, @Req() req: Request) {
     this.checkOrigin(req);
     const authUser = extractAuthUser(req.headers["authorization"]);
     const user = await this.authService.updateProfile(authUser.sub, body);
@@ -260,7 +260,7 @@ export class AuthHttpController {
    */
   @Get("sessions")
   @HttpCode(HttpStatus.OK)
-  async getSessions(@Req() req: FastifyRequest) {
+  async getSessions(@Req() req: Request) {
     const authUser = extractAuthUser(req.headers["authorization"]);
     const sessions = await this.authService.getUserSessions(authUser.sub, authUser.sessionId);
 
@@ -279,7 +279,7 @@ export class AuthHttpController {
   @HttpCode(HttpStatus.OK)
   async revokeSession(
     @Param("id") sessionId: string,
-    @Req() req: FastifyRequest
+    @Req() req: Request
   ) {
     const authUser = extractAuthUser(req.headers["authorization"]);
     await this.authService.revokeSession(authUser.sub, sessionId);
@@ -291,52 +291,36 @@ export class AuthHttpController {
     };
   }
 
-  private checkOrigin(req: FastifyRequest): void {
+  private checkOrigin(req: Request): void {
     const origin = (req.headers["origin"] || req.headers["referer"]) as string | undefined;
     if (origin && !isAllowedOrigin(origin)) {
       throw new ForbiddenError("CSRF_VIOLATION", "Запрос отклонен политикой CORS/CSRF");
     }
   }
 
-  private getIp(req: FastifyRequest): string {
+  private getIp(req: Request): string {
     return (req.ip || req.headers["x-forwarded-for"] || "127.0.0.1") as string;
   }
 
-  private setRefreshCookie(reply: FastifyReply, refreshToken: string): void {
+  private setRefreshCookie(reply: Response, refreshToken: string): void {
     const opts = getRefreshTokenCookieOptions();
-    if (typeof (reply as any).setCookie === "function") {
-      (reply as any).setCookie(REFRESH_TOKEN_COOKIE_NAME, refreshToken, {
-        httpOnly: opts.httpOnly,
-        secure: opts.secure,
-        sameSite: opts.sameSite,
-        path: opts.path,
-        maxAge: Math.floor(opts.maxAge / 1000),
-        expires: new Date(Date.now() + opts.maxAge),
-      });
-    } else {
-      reply.header(
-        "Set-Cookie",
-        `${REFRESH_TOKEN_COOKIE_NAME}=${refreshToken}; HttpOnly; Path=${opts.path}; SameSite=Lax${opts.secure ? "; Secure" : ""}; Max-Age=${Math.floor(opts.maxAge / 1000)}`
-      );
-    }
+    reply.cookie(REFRESH_TOKEN_COOKIE_NAME, refreshToken, {
+      httpOnly: opts.httpOnly,
+      secure: opts.secure,
+      sameSite: opts.sameSite,
+      path: opts.path,
+      maxAge: opts.maxAge,
+      expires: new Date(Date.now() + opts.maxAge),
+    });
   }
 
-  private clearRefreshCookie(reply: FastifyReply): void {
+  private clearRefreshCookie(reply: Response): void {
     const opts = getClearCookieOptions();
-    if (typeof (reply as any).setCookie === "function") {
-      (reply as any).setCookie(REFRESH_TOKEN_COOKIE_NAME, "", {
-        httpOnly: opts.httpOnly,
-        secure: opts.secure,
-        sameSite: opts.sameSite,
-        path: opts.path,
-        maxAge: 0,
-        expires: new Date(0),
-      });
-    } else {
-      reply.header(
-        "Set-Cookie",
-        `${REFRESH_TOKEN_COOKIE_NAME}=; HttpOnly; Path=${opts.path}; SameSite=Lax${opts.secure ? "; Secure" : ""}; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT`
-      );
-    }
+    reply.clearCookie(REFRESH_TOKEN_COOKIE_NAME, {
+      httpOnly: opts.httpOnly,
+      secure: opts.secure,
+      sameSite: opts.sameSite,
+      path: opts.path,
+    });
   }
 }
