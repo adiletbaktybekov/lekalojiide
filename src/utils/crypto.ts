@@ -1,29 +1,49 @@
-import * as argon2 from "argon2";
 import * as crypto from "node:crypto";
 
 /**
- * Криптографические параметры Argon2id в соответствии с рекомендациями OWASP
+ * Параметры scrypt (встроенный модуль Node.js, без нативных бинарных зависимостей —
+ * argon2 заменён на scrypt, т.к. его нативный .node-бинарник несовместим между
+ * средой сборки и средой выполнения serverless-функций Vercel, что приводило
+ * к немедленному аварийному завершению процесса при старте).
  */
-const ARGON2_OPTIONS = {
-  type: 2 as const,  // argon2.argon2id
-  memoryCost: 65536, // 64 MB
-  timeCost: 3,       // 3 итерации
-  parallelism: 4,    // 4 параллельных потока
-};
+const SCRYPT_KEY_LENGTH = 64;
+const SCRYPT_PARAMS = { N: 16384, r: 8, p: 1 }; // ~16 МБ памяти на хэш
 
-/**
- * Безопасное хэширование пароля с использованием алгоритма Argon2id
- */
-export async function hashPassword(password: string): Promise<string> {
-  return argon2.hash(password, ARGON2_OPTIONS);
+function scryptAsync(password: string, salt: Buffer, keyLength: number, params: crypto.ScryptOptions): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    crypto.scrypt(password, salt, keyLength, params, (err, derivedKey) => {
+      if (err) reject(err);
+      else resolve(derivedKey as Buffer);
+    });
+  });
 }
 
 /**
- * Проверка соответствия пароля и хэша Argon2id
+ * Безопасное хэширование пароля с использованием scrypt.
+ * Формат хранения: scrypt$N$r$p$соль(hex)$хэш(hex)
+ */
+export async function hashPassword(password: string): Promise<string> {
+  const salt = crypto.randomBytes(16);
+  const derivedKey = await scryptAsync(password, salt, SCRYPT_KEY_LENGTH, SCRYPT_PARAMS);
+  return `scrypt$${SCRYPT_PARAMS.N}$${SCRYPT_PARAMS.r}$${SCRYPT_PARAMS.p}$${salt.toString("hex")}$${derivedKey.toString("hex")}`;
+}
+
+/**
+ * Проверка соответствия пароля и хэша scrypt
  */
 export async function verifyPassword(hash: string, password: string): Promise<boolean> {
   try {
-    return await argon2.verify(hash, password);
+    const parts = hash.split("$");
+    if (parts.length !== 6 || parts[0] !== "scrypt") return false;
+    const [, nStr, rStr, pStr, saltHex, keyHex] = parts;
+    const salt = Buffer.from(saltHex, "hex");
+    const expected = Buffer.from(keyHex, "hex");
+    const derivedKey = await scryptAsync(password, salt, expected.length, {
+      N: Number(nStr),
+      r: Number(rStr),
+      p: Number(pStr),
+    });
+    return expected.length === derivedKey.length && crypto.timingSafeEqual(expected, derivedKey);
   } catch {
     return false;
   }

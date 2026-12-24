@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
-import { FastifyAdapter, NestFastifyApplication } from "@nestjs/platform-fastify";
-import fastifyCookie from "@fastify/cookie";
+import { NestExpressApplication } from "@nestjs/platform-express";
+import cookieParser from "cookie-parser";
+import { attachInjectShim } from "./test-utils/inject-shim";
 import { Module } from "@nestjs/common";
 import { AuthHttpController } from "../src/modules/auth/auth-http.controller";
 import { AuthService } from "../src/modules/auth/auth.service";
@@ -145,16 +146,15 @@ async function createTestApp() {
   })
   class TestAuthModule {}
 
-  const adapter = new FastifyAdapter();
-  const app = await NestFactory.create<NestFastifyApplication>(TestAuthModule, adapter, {
+  const app = await NestFactory.create<NestExpressApplication>(TestAuthModule, {
     logger: false,
   });
 
-  await app.register(fastifyCookie as any);
+  app.use(cookieParser());
   app.setGlobalPrefix("api/v1");
   app.useGlobalFilters(new AppExceptionFilter());
   app.enableCors({
-    origin: (origin, callback) => {
+    origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
       callback(null, isAllowedOrigin(origin));
     },
     credentials: true,
@@ -163,7 +163,7 @@ async function createTestApp() {
     exposedHeaders: ["Set-Cookie"],
   });
   await app.init();
-  await app.getHttpAdapter().getInstance().ready();
+  attachInjectShim(app);
 
   return { app, mockPrisma };
 }

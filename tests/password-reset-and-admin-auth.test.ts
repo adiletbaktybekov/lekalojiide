@@ -278,7 +278,7 @@ test("3. PasswordResetService: rejects expired token and cleans up unsent token 
   );
 });
 
-test("4. Admin Auth: Argon2id verification, ADMIN role JWT claim, RBAC guard, and 401 on wrong password", async () => {
+test("4. Admin Auth: password hash verification, ADMIN role JWT claim, RBAC guard, and 401 on wrong password", async () => {
   const prisma = createInMemoryAuthPrisma();
   const authService = new AuthService(prisma, new InMemoryRateLimiter(60_000, 100));
   const syntheticAdminPass = "SyntheticAdminPass2026!";

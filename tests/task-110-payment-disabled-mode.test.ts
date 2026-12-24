@@ -1,8 +1,9 @@
 import "reflect-metadata";
 import { strict as assert } from "assert";
 import { NestFactory } from "@nestjs/core";
-import { FastifyAdapter, NestFastifyApplication } from "@nestjs/platform-fastify";
-import fastifyCookie from "@fastify/cookie";
+import { NestExpressApplication } from "@nestjs/platform-express";
+import cookieParser from "cookie-parser";
+import { attachInjectShim } from "./test-utils/inject-shim";
 import { Role } from "@prisma/client";
 import { AppModule } from "../src/app.module";
 import { AppExceptionFilter } from "../src/common/filters/app-exception.filter";
@@ -213,7 +214,7 @@ async function main() {
           JWT_SECRET: process.env.JWT_SECRET,
         };
 
-        let app: NestFastifyApplication | null = null;
+        let app: NestExpressApplication | null = null;
         try {
           process.env.NODE_ENV = "production";
           process.env.VERCEL_ENV = "production";
@@ -226,15 +227,14 @@ async function main() {
           process.env.S3_SECRET_ACCESS_KEY = process.env.S3_SECRET_ACCESS_KEY || "test-s3-secret-key";
           process.env.JWT_SECRET = process.env.JWT_SECRET || "task110-test-jwt-secret-key-at-least-32-chars";
 
-          const adapter = new FastifyAdapter({ logger: false });
-          app = await NestFactory.create<NestFastifyApplication>(AppModule, adapter, {
+          app = await NestFactory.create<NestExpressApplication>(AppModule, {
             logger: false,
           });
-          await app.register(fastifyCookie as any);
+          app.use(cookieParser());
           app.setGlobalPrefix("api/v1", { exclude: ["health", "health/ready"] });
           app.useGlobalFilters(new AppExceptionFilter());
           await app.init();
-          await app.getHttpAdapter().getInstance().ready();
+          attachInjectShim(app);
 
           // 1. Health endpoints
           const healthRes = await app.inject({ method: "GET", url: "/health" });

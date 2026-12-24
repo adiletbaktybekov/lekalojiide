@@ -3,8 +3,9 @@ import * as assert from "node:assert/strict";
 import "reflect-metadata";
 import { Module } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
-import { FastifyAdapter, NestFastifyApplication } from "@nestjs/platform-fastify";
-import fastifyCookie from "@fastify/cookie";
+import { NestExpressApplication } from "@nestjs/platform-express";
+import cookieParser from "cookie-parser";
+import { attachInjectShim } from "./test-utils/inject-shim";
 import { Role } from "@prisma/client";
 import { AppExceptionFilter } from "../src/common/filters/app-exception.filter";
 import { PrismaService } from "../src/lib/prisma.service";
@@ -409,16 +410,15 @@ async function createSecurityHttpApp(options?: { throwOnStats?: boolean }) {
   })
   class SecurityTestAppModule {}
 
-  const app = await NestFactory.create<NestFastifyApplication>(
+  const app = await NestFactory.create<NestExpressApplication>(
     SecurityTestAppModule,
-    new FastifyAdapter(),
     { logger: false }
   );
-  await app.register(fastifyCookie as any);
+  app.use(cookieParser());
   app.setGlobalPrefix("api/v1");
   app.useGlobalFilters(new AppExceptionFilter());
   await app.init();
-  await app.getHttpAdapter().getInstance().ready();
+  attachInjectShim(app);
 
   return { app };
 }

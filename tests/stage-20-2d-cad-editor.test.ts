@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
-import { FastifyAdapter, NestFastifyApplication } from "@nestjs/platform-fastify";
-import fastifyCookie from "@fastify/cookie";
+import { NestExpressApplication } from "@nestjs/platform-express";
+import cookieParser from "cookie-parser";
+import { attachInjectShim } from "./test-utils/inject-shim";
 import { Role } from "@prisma/client";
 import { AppModule } from "../src/app.module";
 import { AppExceptionFilter } from "../src/common/filters/app-exception.filter";
@@ -26,23 +27,22 @@ import {
 } from "../frontend/src/lib/cad-editor";
 
 test("STAGE 20: Full Interactive 2D CAD Editor (Geometry, Undo/Redo, Revisions, Safety & Export)", async (t) => {
-  let app: NestFastifyApplication;
+  let app: NestExpressApplication;
   let adminUser: { id: string; email: string; role: Role };
   let adminToken: string;
   let testProjectId: string;
   let testPieceId: string;
 
   t.before(async () => {
-    app = await NestFactory.create<NestFastifyApplication>(
+    app = await NestFactory.create<NestExpressApplication>(
       AppModule,
-      new FastifyAdapter(),
       { logger: false }
     );
-    await app.register(fastifyCookie);
+    app.use(cookieParser());
     app.setGlobalPrefix("api/v1");
     app.useGlobalFilters(new AppExceptionFilter());
     await app.init();
-    await app.getHttpAdapter().getInstance().ready();
+    attachInjectShim(app);
 
     const ts = Date.now();
     adminUser = await prisma.user.create({

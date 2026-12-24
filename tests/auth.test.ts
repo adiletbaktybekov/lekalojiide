@@ -131,11 +131,11 @@ function createMockPrisma() {
 // ---------------------------------------------------------------------------
 // 1. Тестирование криптографических утилит (Argon2id, SHA-256, Random Tokens)
 // ---------------------------------------------------------------------------
-test("Crypto: Argon2id password hashing and verification", async () => {
+test("Crypto: scrypt password hashing and verification", async () => {
   const plainPassword = "SuperSecurePassword123!";
   const hash = await hashPassword(plainPassword);
 
-  assert.ok(hash.startsWith("$argon2id$"), "Хэш должен использовать формат Argon2id");
+  assert.ok(hash.startsWith("scrypt$"), "Хэш должен использовать формат scrypt");
   assert.notStrictEqual(hash, plainPassword, "Хэш не должен совпадать с исходным паролем");
 
   const isValid = await verifyPassword(hash, plainPassword);
@@ -348,7 +348,7 @@ test("AuthService: Register new user successfully", async () => {
   assert.ok(result.sessionId);
 
   const dbUser = mockPrisma.users[0];
-  assert.ok(dbUser.passwordHash.startsWith("$argon2id$"));
+  assert.ok(dbUser.passwordHash.startsWith("scrypt$"));
   const dbSession = mockPrisma.sessions[0];
   assert.strictEqual(dbSession.refreshTokenHash, hashToken(result.refreshToken));
   assert.strictEqual(dbSession.userId, dbUser.id);

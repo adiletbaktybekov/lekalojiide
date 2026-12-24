@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
-import { FastifyAdapter, NestFastifyApplication } from "@nestjs/platform-fastify";
+import { NestExpressApplication } from "@nestjs/platform-express";
+import { attachInjectShim } from "./test-utils/inject-shim";
 import { Module } from "@nestjs/common";
 import { Role } from "@prisma/client";
 import { UsersAdminController } from "../src/modules/auth/users-admin.controller";
@@ -112,15 +113,14 @@ async function createTestApp() {
   })
   class TestAdminModule {}
 
-  const adapter = new FastifyAdapter();
-  const app = await NestFactory.create<NestFastifyApplication>(TestAdminModule, adapter, {
+  const app = await NestFactory.create<NestExpressApplication>(TestAdminModule, {
     logger: false,
   });
 
   app.setGlobalPrefix("api/v1");
   app.useGlobalFilters(new AppExceptionFilter());
   await app.init();
-  await app.getHttpAdapter().getInstance().ready();
+  attachInjectShim(app);
 
   return { app, mockPrisma };
 }

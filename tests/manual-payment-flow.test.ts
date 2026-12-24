@@ -3,8 +3,9 @@ import test from "node:test";
 import * as assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { NestFactory } from "@nestjs/core";
-import { FastifyAdapter, NestFastifyApplication } from "@nestjs/platform-fastify";
-import fastifyCookie from "@fastify/cookie";
+import { NestExpressApplication } from "@nestjs/platform-express";
+import cookieParser from "cookie-parser";
+import { attachInjectShim } from "./test-utils/inject-shim";
 import { Role } from "@prisma/client";
 import { AppModule } from "../src/app.module";
 import { AppExceptionFilter } from "../src/common/filters/app-exception.filter";
@@ -50,12 +51,12 @@ const VISA_READY = {
 };
 
 test("Ручная оплата QR/Visa: полный сценарий", async (t) => {
-  const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter(), { logger: ["error"] });
-  await app.register(fastifyCookie as any);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: ["error"] });
+  app.use(cookieParser());
   app.setGlobalPrefix("api/v1", { exclude: ["health", "health/ready"] });
   app.useGlobalFilters(new AppExceptionFilter());
   await app.init();
-  await app.getHttpAdapter().getInstance().ready();
+  attachInjectShim(app);
 
   const savedConfig = await prisma.homepageConfig.findUnique({ where: { id: CONFIG_ID } });
   const users: Record<string, { id: string; token: string }> = {};

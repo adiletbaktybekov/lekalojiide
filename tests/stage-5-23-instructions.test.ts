@@ -19,8 +19,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { NestFactory } from "@nestjs/core";
-import { FastifyAdapter, NestFastifyApplication } from "@nestjs/platform-fastify";
-import fastifyCookie from "@fastify/cookie";
+import { NestExpressApplication } from "@nestjs/platform-express";
+import cookieParser from "cookie-parser";
+import { attachInjectShim } from "./test-utils/inject-shim";
 import { AppModule } from "../src/app.module";
 import { AppExceptionFilter } from "../src/common/filters/app-exception.filter";
 import { prisma } from "../src/lib/prisma";
@@ -28,14 +29,13 @@ import { signAccessToken } from "../src/utils/jwt";
 import { Role, OrderStatus, EntitlementStatus } from "@prisma/client";
 import { generateMinimalValidPdf } from "./helpers/minimal-valid-pdf";
 
-async function createTestApp(): Promise<NestFastifyApplication> {
-  const adapter = new FastifyAdapter({ logger: false });
-  const app = await NestFactory.create<NestFastifyApplication>(AppModule, adapter);
-  await app.register(fastifyCookie as any);
+async function createTestApp(): Promise<NestExpressApplication> {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  app.use(cookieParser());
   app.setGlobalPrefix("api/v1", { exclude: ["health", "health/ready"] });
   app.useGlobalFilters(new AppExceptionFilter());
   await app.init();
-  await app.getHttpAdapter().getInstance().ready();
+  attachInjectShim(app);
   return app;
 }
 

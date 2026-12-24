@@ -98,16 +98,9 @@ async function bootstrap(): Promise<NestExpressApplication> {
  * а не запускает его как главный скрипт, поэтому require.main !== module в этом окружении —
  * guard помешал бы серверу вообще подняться при деплое на Vercel.
  */
-process.on("uncaughtException", (err) => {
-  console.log("DIAG_MARKER_UNCAUGHT_EXCEPTION: " + (err && err.stack ? err.stack : String(err)));
-});
-process.on("unhandledRejection", (err) => {
-  console.log("DIAG_MARKER_UNHANDLED_REJECTION: " + (err && (err as any).stack ? (err as any).stack : String(err)));
-});
-
 bootstrap().catch((err) => {
-  console.log("DIAG_MARKER_BOOTSTRAP_CATCH: " + (err && err.stack ? err.stack : String(err)));
   console.error("[NestJS] Фатальная ошибка при запуске:", err);
+  process.exit(1);
 });
 
 export { bootstrap, createApp };
