@@ -15,6 +15,7 @@
     },
     "backend": {
       "root": ".",
+      "framework": null,
       "buildCommand": "npm run build"
     }
   },
