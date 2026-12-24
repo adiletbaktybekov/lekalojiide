@@ -1,6 +1,6 @@
 {
   "name": "lekalo-zhiide",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "LEKALO ZHIIDE — Интернет-магазин цифровых выкроек одежды в формате PDF",
   "scripts": {
