@@ -16,7 +16,7 @@
     "backend": {
       "root": ".",
       "framework": "node",
-      "buildCommand": "npm run build"
+      "buildCommand": "npx prisma generate && npm run build"
     }
   },
   "rewrites": [
