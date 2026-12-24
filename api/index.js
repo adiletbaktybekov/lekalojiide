@@ -13,9 +13,15 @@ function getApp() {
   return appPromise;
 }
 
-module.exports = async function handler(req, res) {
+async function handler(req, res) {
   const app = await getApp();
   const instance = app.getHttpAdapter().getInstance();
   await instance.ready();
   instance.server.emit("request", req, res);
-};
+}
+
+// Дублируем экспорт в обеих формах (CJS и ESM-default): Vercel's Node.js
+// bundler в некоторых сборках трактует этот файл как ESM-интероп и ищет
+// именно .default, падая с "Invalid export found in module" без него.
+module.exports = handler;
+module.exports.default = handler;
