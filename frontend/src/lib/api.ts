@@ -125,9 +125,17 @@ export async function apiRequest<T = any>(
     headers as Record<string, string>
   );
 
+  // Only ever attempt the silent refresh when THIS request already carried a
+  // token (i.e. the caller believed it was authenticated and the token merely
+  // expired). A request made with no token at all is a genuine guest/anonymous
+  // call — refreshing it via whatever HttpOnly cookie happens to be sitting in
+  // the browser would silently log the visitor in as a stale, unrelated
+  // account (e.g. an admin session from earlier on the same device) and swap
+  // out their guest cart for that account's cart without any explicit login.
   if (
     response.status === 401 &&
     typeof window !== "undefined" &&
+    Boolean(authToken) &&
     !NO_REFRESH_ENDPOINTS.some((p) => normalizedEndpoint.startsWith(p))
   ) {
     const newToken = await refreshAccessToken();
