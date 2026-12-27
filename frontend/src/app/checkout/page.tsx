@@ -28,6 +28,7 @@ export default function CheckoutPage() {
   const { cart, totalAmountKgs, refreshCart } = useCart();
 
   const [customerName, setCustomerName] = useState("");
+  const [customerEmail, setCustomerEmail] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [acceptedLegalTerms, setAcceptedLegalTerms] = useState(false);
   const [consentError, setConsentError] = useState<string | null>(null);
@@ -39,6 +40,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (!user) return;
     setCustomerName((prev) => prev || [user.firstName, user.lastName].filter(Boolean).join(" "));
+    setCustomerEmail((prev) => prev || user.email || "");
     setCustomerPhone((prev) => prev || user.phone || "");
   }, [user]);
 
@@ -59,9 +61,14 @@ export default function CheckoutPage() {
 
   if (!user) {
     return (
-      <Notice title="Войдите через Telegram, чтобы оформить заказ" text="Купленные файлы сохранятся в вашем кабинете, и вы сможете скачать их повторно.">
+      <Notice title="Войдите, чтобы оформить заказ" text="Купленные файлы сохранятся в вашем кабинете, и вы сможете скачать их повторно.">
         <Link href="/login?redirect=/checkout">
-          <Button size="lg">Войти через Telegram</Button>
+          <Button size="lg">Войти</Button>
+        </Link>
+        <Link href="/register?redirect=/checkout">
+          <Button size="lg" variant="outline">
+            Создать аккаунт
+          </Button>
         </Link>
       </Notice>
     );
@@ -97,11 +104,17 @@ export default function CheckoutPage() {
       setError("Укажите имя: минимум 2 символа.");
       return;
     }
+    const email = customerEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError("Проверьте адрес почты: он должен выглядеть как name@mail.kg.");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
       const res = await api.post<{ data: any }>("/api/v1/orders/checkout", {
         customerName: name,
+        customerEmail: email,
         customerPhone: customerPhone.trim() || null,
         acceptedLegalTerms: true,
       });
@@ -146,6 +159,23 @@ export default function CheckoutPage() {
                 onChange={(e) => setCustomerName(e.target.value)}
                 className={field}
               />
+            </div>
+            <div>
+              <label htmlFor="customerEmail" className="text-sm font-semibold">
+                Почта
+              </label>
+              <input
+                id="customerEmail"
+                name="customerEmail"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                required
+                value={customerEmail}
+                onChange={(e) => setCustomerEmail(e.target.value)}
+                className={field}
+              />
+              <p className="mt-1.5 text-sm text-brand-taupe">Используется для связи по заказу, если потребуется.</p>
             </div>
             <div>
               <label htmlFor="customerPhone" className="text-sm font-semibold">

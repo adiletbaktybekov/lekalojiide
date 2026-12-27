@@ -264,7 +264,7 @@ export class OrdersService {
         where: { id: user.sub },
       });
 
-      const customerEmail = userProfile?.email || null;
+      const customerEmail = dto.customerEmail || userProfile?.email || null;
       const fullName = [userProfile?.firstName, userProfile?.lastName].filter(Boolean).join(" ");
       const customerName = dto.customerName || (fullName.length > 0 ? fullName : "Покупатель");
       const customerPhone = dto.customerPhone !== undefined ? dto.customerPhone : userProfile?.phone || null;
@@ -531,6 +531,12 @@ export class OrdersService {
     if (searchTerm) {
       where.OR = [
         {
+          customerEmail: {
+            contains: searchTerm,
+            mode: "insensitive",
+          },
+        },
+        {
           customerName: {
             contains: searchTerm,
             mode: "insensitive",
@@ -540,14 +546,6 @@ export class OrdersService {
           orderNumber: {
             contains: searchTerm,
             mode: "insensitive",
-          },
-        },
-        {
-          user: {
-            telegramUsername: {
-              contains: searchTerm.replace(/^@/, ""),
-              mode: "insensitive",
-            },
           },
         },
       ];

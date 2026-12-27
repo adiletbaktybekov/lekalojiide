@@ -37,7 +37,7 @@ export class ApiError extends Error {
 // Endpoints that must never trigger a refresh attempt (the refresh call
 // itself, and the credential endpoints where a 401 is an expected "wrong
 // password"/"not logged in" outcome, not an expired-token signal).
-const NO_REFRESH_ENDPOINTS = ["/api/v1/auth/refresh", "/api/v1/auth/telegram"];
+const NO_REFRESH_ENDPOINTS = ["/api/v1/auth/refresh", "/api/v1/auth/telegram", "/api/v1/auth/login", "/api/v1/auth/register"];
 
 let refreshInFlight: Promise<string | null> | null = null;
 

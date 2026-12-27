@@ -150,7 +150,7 @@ export default function CabinetPage() {
             <div className="flex items-center space-x-3 text-xs">
               <ShieldCheck className="w-5 h-5 text-brand-rose shrink-0" />
               <span>
-                Вы авторизованы как <strong>Администратор ({user.telegramUsername ? `@${user.telegramUsername}` : user.firstName || "—"})</strong>. Вам доступна панель управления интернет-магазином.
+                Вы авторизованы как <strong>Администратор ({user.email || (user.telegramUsername ? `@${user.telegramUsername}` : user.firstName || "—")})</strong>. Вам доступна панель управления интернет-магазином.
               </span>
             </div>
             <Link href="/admin">
@@ -172,7 +172,11 @@ export default function CabinetPage() {
                 <h1 className="font-serif text-2xl font-bold text-brand-950">
                   {user.firstName ? `${user.firstName} ${user.lastName || ""}` : "Покупатель"}
                 </h1>
-                {user.telegramUsername && <p className="text-xs text-atelier-muted">@{user.telegramUsername}</p>}
+                {(user.email || user.telegramUsername) && (
+                  <p className="text-xs text-atelier-muted">
+                    {user.email || `@${user.telegramUsername}`}
+                  </p>
+                )}
                 {user.phone && <p className="text-xs text-atelier-muted">{user.phone}</p>}
               </div>
             </div>

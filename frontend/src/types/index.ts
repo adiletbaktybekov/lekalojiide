@@ -5,6 +5,7 @@ export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "EXPIRED" | "CANCELL
 
 export interface User {
   id: string;
+  email?: string | null;
   telegramUsername?: string | null;
   telegramFirstName?: string | null;
   telegramLastName?: string | null;
@@ -386,7 +387,7 @@ export interface DashboardStats {
   }>;
   recentUsers: Array<{
     id: string;
-    telegramUsername: string | null;
+    email: string | null;
     role: string;
     firstName?: string | null;
     lastName?: string | null;

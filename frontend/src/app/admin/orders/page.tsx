@@ -164,7 +164,7 @@ function AdminOrdersPage() {
           <Search className="w-4 h-4 text-atelier-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Поиск по имени, Telegram или номеру заказа..."
+            placeholder="Поиск по email или номеру заказа..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-xs border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900"
@@ -262,7 +262,7 @@ function AdminOrdersPage() {
 
                           <td className="py-3 px-4">
                             <div className="font-medium text-atelier-charcoal">
-                              {o.customerName || (o.user?.telegramUsername ? `@${o.user.telegramUsername}` : "—")}
+                              {o.customerEmail || o.customerName || "—"}
                             </div>
                             {o.customerPhone && (
                               <div className="text-xs text-atelier-muted">

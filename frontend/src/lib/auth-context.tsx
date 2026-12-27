@@ -10,6 +10,14 @@ interface AuthContextType {
   token: string | null;
   isLoading: boolean;
   isLoggingOut: boolean;
+  login: (identifier: string, password: string) => Promise<User | undefined>;
+  register: (data: {
+    email: string;
+    phone: string;
+    password: string;
+    firstName?: string;
+    lastName?: string;
+  }) => Promise<void>;
   logout: (redirectTo?: string) => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -138,6 +146,56 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => clearInterval(interval);
   }, [user]);
 
+  const login = async (identifier: string, password: string): Promise<User | undefined> => {
+    setIsLoggingOut(false);
+    const res = await api.post<{
+      success: boolean;
+      data: { user: User; accessToken: string };
+    }>("/api/v1/auth/login", { identifier: identifier.trim(), password });
+
+    if (res.success && res.data) {
+      const { user: loggedInUser, accessToken } = res.data;
+      localStorage.setItem("lekalo_token", accessToken);
+      setToken(accessToken);
+      setUser(loggedInUser);
+      return loggedInUser;
+    }
+    return undefined;
+  };
+
+  const register = async (data: {
+    email: string;
+    phone: string;
+    password: string;
+    firstName?: string;
+    lastName?: string;
+  }) => {
+    setIsLoggingOut(false);
+    const payload = {
+      email: data.email.trim().toLowerCase(),
+      phone: data.phone.trim(),
+      password: data.password,
+      firstName: data.firstName?.trim() || undefined,
+      lastName: data.lastName?.trim() || undefined,
+    };
+
+    const res = await api.post<{
+      success: boolean;
+      data: { user: User; accessToken: string };
+    }>("/api/v1/auth/register", payload);
+
+    if (res.success && res.data) {
+      const { user: registeredUser, accessToken } = res.data;
+      if (accessToken) {
+        localStorage.setItem("lekalo_token", accessToken);
+        setToken(accessToken);
+      }
+      if (registeredUser) {
+        setUser(registeredUser);
+      }
+    }
+  };
+
   const logout = async (redirectTo?: string) => {
     setIsLoggingOut(true);
     try {
@@ -173,6 +231,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         token,
         isLoading,
         isLoggingOut,
+        login,
+        register,
         logout,
         refreshUser,
       }}

@@ -12,6 +12,12 @@ export const CheckoutDtoSchema = z.object({
     .min(2, { message: "Имя покупателя должно содержать не менее 2 символов" })
     .max(255, { message: "Имя покупателя не может превышать 255 символов" })
     .optional(),
+  customerEmail: z
+    .string()
+    .trim()
+    .email({ message: "Некорректный формат email адреса" })
+    .max(255, { message: "Email не может превышать 255 символов" })
+    .optional(),
   customerPhone: z
     .string()
     .trim()

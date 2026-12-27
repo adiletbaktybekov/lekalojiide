@@ -11,7 +11,7 @@ import {
   RefreshCw,
   AlertCircle,
   Shield,
-  ShieldAlert,
+  KeyRound,
   UserCheck,
   UserX,
   Filter,
@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 
 function displayHandle(u: User): string {
-  return u.telegramUsername ? `@${u.telegramUsername}` : "Ещё не входил(а)";
+  return u.email || (u.telegramUsername ? `@${u.telegramUsername}` : "—");
 }
 
 export default function AdminUsersPage() {
@@ -47,7 +47,9 @@ export default function AdminUsersPage() {
   // Create Staff Modal State
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [createForm, setCreateForm] = useState({
-    telegramUsername: "",
+    email: "",
+    phone: "",
+    password: "",
     firstName: "",
     lastName: "",
     role: "CONTENT_MANAGER",
@@ -55,6 +57,12 @@ export default function AdminUsersPage() {
   const [createError, setCreateError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  // Reset Password Modal State
+  const [passwordModalUser, setPasswordModalUser] = useState<User | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
 
   const fetchUsers = async (pageNum: number = page) => {
     setIsLoading(true);
@@ -160,13 +168,15 @@ export default function AdminUsersPage() {
       if (res.success && res.data) {
         setShowCreateModal(false);
         setCreateForm({
-          telegramUsername: "",
+          email: "",
+          phone: "",
+          password: "",
           firstName: "",
           lastName: "",
           role: "CONTENT_MANAGER",
         });
-        setActionSuccess(`Сотрудник @${res.data.telegramUsername} приглашён — роль применится при первом входе через Telegram`);
-        setTimeout(() => setActionSuccess(null), 4000);
+        setActionSuccess(`Сотрудник ${res.data.email} добавлен`);
+        setTimeout(() => setActionSuccess(null), 3000);
         fetchUsers(1);
       }
     } catch (err: any) {
@@ -195,6 +205,29 @@ export default function AdminUsersPage() {
       alert(err?.message || "Не удалось удалить пользователя");
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleResetPassword = async () => {
+    if (!passwordModalUser) return;
+    setPasswordError(null);
+    if (newPassword.length < 8) {
+      setPasswordError("Пароль должен содержать не менее 8 символов");
+      return;
+    }
+    setIsResettingPassword(true);
+    try {
+      await api.patch(`/api/v1/admin/users/${passwordModalUser.id}/password`, {
+        newPassword,
+      });
+      setActionSuccess(`Пароль для ${displayHandle(passwordModalUser)} изменён — сообщите его пользователю лично`);
+      setTimeout(() => setActionSuccess(null), 5000);
+      setPasswordModalUser(null);
+      setNewPassword("");
+    } catch (err: any) {
+      setPasswordError(err?.message || "Не удалось изменить пароль");
+    } finally {
+      setIsResettingPassword(false);
     }
   };
 
@@ -269,7 +302,7 @@ export default function AdminUsersPage() {
             <Search className="w-4 h-4 text-atelier-muted absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Поиск по Telegram, имени или телефону..."
+              placeholder="Поиск по email, имени или телефону..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-9 pr-3 py-2 text-xs border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900"
@@ -338,12 +371,7 @@ export default function AdminUsersPage() {
                   return (
                     <tr key={u.id} className="hover:bg-atelier-subtle transition-colors">
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-brand-950">
-                          {displayHandle(u)}
-                          {u.isPending && (
-                            <span className="ml-1.5 text-xs font-normal text-amber-700">(ожидает входа)</span>
-                          )}
-                        </div>
+                        <div className="font-semibold text-brand-950">{displayHandle(u)}</div>
                         <div className="text-xs text-atelier-muted">
                           {[u.firstName, u.lastName].filter(Boolean).join(" ") || "Имя не указано"}
                         </div>
@@ -396,6 +424,21 @@ export default function AdminUsersPage() {
                         >
                           <Shield className="w-3.5 h-3.5 mr-1 text-brand-700" />
                           Роль
+                        </Button>
+
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setPasswordModalUser(u);
+                            setNewPassword("");
+                            setPasswordError(null);
+                          }}
+                          className="h-7 px-2 text-xs"
+                          title="Сбросить пароль"
+                        >
+                          <KeyRound className="w-3.5 h-3.5 mr-1 text-brand-700" />
+                          Пароль
                         </Button>
 
                         <Button
@@ -532,6 +575,70 @@ export default function AdminUsersPage() {
         </div>
       )}
 
+      {/* Reset Password Modal */}
+      {passwordModalUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-white border border-atelier-border rounded-sm max-w-sm w-full p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-atelier-border pb-3">
+              <h3 className="font-serif text-lg font-bold text-brand-950 flex items-center space-x-2">
+                <KeyRound className="w-5 h-5 text-brand-800" />
+                <span>Сменить пароль</span>
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPasswordModalUser(null)}
+                className="text-atelier-muted hover:text-brand-950"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {passwordError && (
+              <div className="p-2.5 bg-red-50 border border-red-200 rounded-sm text-xs text-red-800">
+                {passwordError}
+              </div>
+            )}
+
+            <div className="text-xs space-y-2">
+              <p className="text-atelier-muted">
+                Пользователь:{" "}
+                <strong className="text-brand-950 block">{displayHandle(passwordModalUser)}</strong>
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-atelier-charcoal mb-1">
+                Новый пароль
+              </label>
+              <input
+                type="text"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900 font-mono"
+                placeholder="Мин. 8 символов, с заглавной буквой и цифрой"
+              />
+              <p className="mt-1 text-atelier-muted">
+                Сообщите этот пароль пользователю лично — письма не отправляются.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end space-x-2 pt-2 border-t border-atelier-border">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPasswordModalUser(null)}
+                disabled={isResettingPassword}
+              >
+                Отмена
+              </Button>
+              <Button size="sm" onClick={handleResetPassword} disabled={isResettingPassword}>
+                {isResettingPassword ? "Сохранение..." : "Сменить пароль"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Create Staff Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in">
@@ -562,19 +669,30 @@ export default function AdminUsersPage() {
             <div className="space-y-3 text-xs">
               <div>
                 <label className="block font-semibold uppercase tracking-wider text-atelier-charcoal mb-1">
-                  Telegram username
+                  Email
                 </label>
                 <input
-                  type="text"
+                  type="email"
                   required
-                  value={createForm.telegramUsername}
-                  onChange={(e) => setCreateForm((f) => ({ ...f, telegramUsername: e.target.value }))}
+                  value={createForm.email}
+                  onChange={(e) => setCreateForm((f) => ({ ...f, email: e.target.value }))}
                   className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900"
-                  placeholder="username (без @)"
+                  placeholder="employee@lekalozhiide.kg"
                 />
-                <p className="mt-1 text-atelier-muted">
-                  Роль применится автоматически, как только этот человек впервые войдёт на сайт через Telegram.
-                </p>
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase tracking-wider text-atelier-charcoal mb-1">
+                  Телефон
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={createForm.phone}
+                  onChange={(e) => setCreateForm((f) => ({ ...f, phone: e.target.value }))}
+                  className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900"
+                  placeholder="+996 700 123 456"
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -600,6 +718,24 @@ export default function AdminUsersPage() {
                     className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase tracking-wider text-atelier-charcoal mb-1">
+                  Временный пароль
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={8}
+                  value={createForm.password}
+                  onChange={(e) => setCreateForm((f) => ({ ...f, password: e.target.value }))}
+                  className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900 font-mono"
+                  placeholder="Мин. 8 символов, с заглавной буквой и цифрой"
+                />
+                <p className="mt-1 text-atelier-muted">
+                  Сообщите этот пароль сотруднику лично — он сможет сменить его после входа.
+                </p>
               </div>
 
               <div>

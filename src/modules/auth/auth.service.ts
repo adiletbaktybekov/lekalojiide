@@ -1,10 +1,17 @@
 import * as crypto from "node:crypto";
 import { PrismaClient, Role, User, UserSession } from "@prisma/client";
-import { UpdateProfileDtoSchema, sanitizeUser, SafeUser } from "./auth.dto";
+import {
+  RegisterDtoSchema,
+  LoginDtoSchema,
+  UpdateProfileDtoSchema,
+  sanitizeUser,
+  SafeUser,
+  normalizePhone,
+} from "./auth.dto";
 import { TelegramAuthDtoSchema, verifyTelegramAuth, isTelegramAuthFresh, fetchTelegramBotUsername } from "./telegram-login.util";
-import { generateSecureToken, hashToken } from "../../utils/crypto";
+import { hashPassword, verifyPassword, generateSecureToken, hashToken } from "../../utils/crypto";
 import { signAccessToken } from "../../utils/jwt";
-import { UnauthorizedError, ForbiddenError, NotFoundError, UnprocessableEntityError } from "../../utils/errors";
+import { ConflictError, UnauthorizedError, ForbiddenError, NotFoundError, UnprocessableEntityError } from "../../utils/errors";
 import { InMemoryRateLimiter } from "../../utils/rate-limiter";
 import { prisma as defaultPrisma } from "../../lib/prisma";
 
@@ -23,10 +30,107 @@ export interface AuthResult {
 export class AuthService {
   private prisma: PrismaClient;
   private rateLimiter: InMemoryRateLimiter;
+  private registerRateLimiter: InMemoryRateLimiter;
 
-  constructor(prismaClient?: PrismaClient, rateLimiter?: InMemoryRateLimiter) {
+  constructor(prismaClient?: PrismaClient, rateLimiter?: InMemoryRateLimiter, registerRateLimiter?: InMemoryRateLimiter) {
     this.prisma = prismaClient || defaultPrisma;
     this.rateLimiter = rateLimiter || new InMemoryRateLimiter();
+    this.registerRateLimiter =
+      registerRateLimiter ||
+      new InMemoryRateLimiter(
+        15 * 60 * 1000, // 15 минут
+        10,             // максимум 10 попыток регистрации с одного IP
+        10_000,
+        "REGISTER_RATE_LIMITED",
+        "Слишком много попыток регистрации. Повторите попытку позже."
+      );
+  }
+
+  /**
+   * Регистрация нового покупателя с транзакционной гарантией целостности БД
+   */
+  async register(rawDto: unknown, metadata: SessionMetadata = {}): Promise<AuthResult> {
+    const registerRateKey = `register:${metadata.ipAddress || "ip"}`;
+    this.registerRateLimiter.check(registerRateKey);
+
+    const parseResult = RegisterDtoSchema.safeParse(rawDto);
+    if (!parseResult.success) {
+      this.registerRateLimiter.increment(registerRateKey);
+      throw new UnprocessableEntityError("VALIDATION_ERROR", "Ошибка валидации данных регистрации", parseResult.error.format());
+    }
+
+    this.registerRateLimiter.increment(registerRateKey);
+    const dto = parseResult.data;
+
+    const existingEmail = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    if (existingEmail) {
+      throw new ConflictError("EMAIL_ALREADY_EXISTS", "Пользователь с таким email уже зарегистрирован");
+    }
+    const existingPhone = await this.prisma.user.findUnique({ where: { phone: dto.phone } });
+    if (existingPhone) {
+      throw new ConflictError("PHONE_ALREADY_EXISTS", "Пользователь с таким номером телефона уже зарегистрирован");
+    }
+
+    const passwordHash = await hashPassword(dto.password);
+    const user = await this.prisma.user.create({
+      data: {
+        email: dto.email,
+        passwordHash,
+        firstName: dto.firstName,
+        lastName: dto.lastName,
+        phone: dto.phone,
+        role: Role.CUSTOMER,
+        isActive: true,
+      },
+    });
+
+    return this.createSession(user.id, user.role, metadata, sanitizeUser(user));
+  }
+
+  /**
+   * Вход по телефону (покупатели) или email (админы/контент-менеджеры) + паролю
+   */
+  async login(rawDto: unknown, metadata: SessionMetadata = {}): Promise<AuthResult> {
+    const parseResult = LoginDtoSchema.safeParse(rawDto);
+    if (!parseResult.success) {
+      throw new UnprocessableEntityError("VALIDATION_ERROR", "Ошибка валидации данных входа", parseResult.error.format());
+    }
+
+    const dto = parseResult.data;
+    const isEmailIdentifier = dto.identifier.includes("@");
+    const normalizedIdentifier = isEmailIdentifier
+      ? dto.identifier.trim().toLowerCase()
+      : normalizePhone(dto.identifier);
+    const rateLimitKey = `${metadata.ipAddress || "ip"}:${normalizedIdentifier}`;
+
+    this.rateLimiter.check(rateLimitKey);
+
+    let user = await this.prisma.user.findUnique({
+      where: isEmailIdentifier ? { email: normalizedIdentifier } : { phone: normalizedIdentifier },
+    });
+
+    if (!user && !isEmailIdentifier && !normalizedIdentifier.startsWith("+")) {
+      user = await this.prisma.user.findUnique({ where: { phone: `+${normalizedIdentifier}` } });
+    }
+
+    if (!user || !user.passwordHash) {
+      this.rateLimiter.increment(rateLimitKey);
+      throw new UnauthorizedError("INVALID_CREDENTIALS", "Неверный телефон/email или пароль");
+    }
+
+    if (!user.isActive) {
+      throw new ForbiddenError("ACCOUNT_SUSPENDED", "Учетная запись заблокирована администратором");
+    }
+
+    const isPasswordValid = await verifyPassword(user.passwordHash, dto.password);
+    if (!isPasswordValid) {
+      this.rateLimiter.increment(rateLimitKey);
+      throw new UnauthorizedError("INVALID_CREDENTIALS", "Неверный телефон/email или пароль");
+    }
+
+    this.rateLimiter.reset(rateLimitKey);
+
+    return this.createSession(user.id, user.role, metadata, sanitizeUser(user));
   }
 
   /**

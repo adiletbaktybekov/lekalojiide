@@ -407,11 +407,16 @@ export default function CartPage() {
                   ) : (
                     <Link href="/login?redirect=/checkout" className="block">
                       <Button size="lg" className="w-full text-base">
-                        <span>Войти через Telegram и оформить заказ</span>
+                        <span>Войти и оформить заказ</span>
                         <ArrowRight className="w-4 h-4 ml-2" />
                       </Button>
                     </Link>
                   )}
+                  <Link href="/register?redirect=/checkout" className="block">
+                    <Button variant="outline" size="sm" className="w-full text-xs">
+                      Зарегистрироваться
+                    </Button>
+                  </Link>
                   <p className="text-xs text-brand-taupe text-center leading-relaxed">
                     Для оформления заказа и сохранения PDF-выкроек в личном кабинете требуется
                     авторизация.

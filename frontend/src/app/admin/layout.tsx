@@ -114,7 +114,7 @@ export default function AdminLayout({
               <span className="hidden sm:inline-block text-brand-300">
                 Администратор:{" "}
                 <span className="text-white font-medium">
-                  {user.telegramUsername ? `@${user.telegramUsername}` : [user.firstName, user.lastName].filter(Boolean).join(" ") || "—"}
+                  {user.email || (user.telegramUsername ? `@${user.telegramUsername}` : "—")}
                 </span>
               </span>
               <Link

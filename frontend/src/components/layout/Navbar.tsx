@@ -250,7 +250,7 @@ export function Navbar() {
                 >
                   <User className="w-3.5 h-3.5 stroke-[1.7] text-brand-rose" />
                   <span className="font-medium truncate max-w-[110px]">
-                    {user?.firstName || (user?.telegramUsername ? `@${user.telegramUsername}` : "Кабинет")}
+                    {user?.firstName || user?.email?.split("@")?.[0] || "Кабинет"}
                   </span>
                   <ChevronDown className={`w-3.5 h-3.5 text-brand-taupe transition-transform ${userMenuOpen ? "rotate-180" : ""}`} />
                 </button>
@@ -262,9 +262,9 @@ export function Navbar() {
                       <p className="font-medium text-brand-chocolate truncate">
                         {user.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "Личный кабинет"}
                       </p>
-                      {user.telegramUsername && (
-                        <p className="text-xs text-brand-taupe truncate">@{user.telegramUsername}</p>
-                      )}
+                      <p className="text-xs text-brand-taupe truncate">
+                        {user.email || (user.telegramUsername ? `@${user.telegramUsername}` : "")}
+                      </p>
                     </div>
 
                     {user.role === "ADMIN" && (
@@ -443,7 +443,7 @@ export function Navbar() {
               <div className="px-2 pb-1.5 text-xs text-brand-taupe">
                 Аккаунт:{" "}
                 <span className="text-brand-chocolate font-medium">
-                  {user.telegramUsername ? `@${user.telegramUsername}` : user.firstName || "Кабинет"}
+                  {user.email || (user.telegramUsername ? `@${user.telegramUsername}` : user.firstName || "Кабинет")}
                 </span>
               </div>
               {user.role === "ADMIN" && (
@@ -485,14 +485,21 @@ export function Navbar() {
               </button>
             </div>
           ) : (
-            <div className="pt-3 border-t border-brand-beige">
+            <div className="pt-3 border-t border-brand-beige grid grid-cols-2 gap-2.5">
               <Link
                 href="/login"
                 data-testid="nav-mobile-login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block text-center py-2.5 bg-brand-rose hover:bg-brand-roseHover text-white rounded-md text-sm font-medium transition-colors"
+                className="text-center py-2.5 bg-brand-rose hover:bg-brand-roseHover text-white rounded-md text-sm font-medium transition-colors"
               >
-                Войти через Telegram
+                Войти
+              </Link>
+              <Link
+                href="/register"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-center py-2.5 border border-brand-300 text-brand-chocolate hover:bg-brand-ivory rounded-md text-sm font-medium transition-colors"
+              >
+                Регистрация
               </Link>
             </div>
           )}

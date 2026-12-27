@@ -49,6 +49,66 @@ export class AuthHttpController {
   }
 
   /**
+   * POST /api/v1/auth/register
+   * Регистрация нового покупателя (email + телефон + пароль)
+   */
+  @Post("register")
+  @HttpCode(HttpStatus.CREATED)
+  async register(
+    @Body() body: unknown,
+    @Req() req: Request,
+    @Res({ passthrough: true }) reply: Response
+  ) {
+    this.checkOrigin(req);
+
+    const result = await this.authService.register(body, {
+      ipAddress: this.getIp(req),
+      userAgent: req.headers["user-agent"],
+    });
+
+    this.setRefreshCookie(reply, result.refreshToken);
+
+    return {
+      success: true,
+      data: {
+        user: result.user,
+        accessToken: result.accessToken,
+      },
+      meta: { timestamp: new Date().toISOString() },
+    };
+  }
+
+  /**
+   * POST /api/v1/auth/login
+   * Вход по телефону/email и паролю
+   */
+  @Post("login")
+  @HttpCode(HttpStatus.OK)
+  async login(
+    @Body() body: unknown,
+    @Req() req: Request,
+    @Res({ passthrough: true }) reply: Response
+  ) {
+    this.checkOrigin(req);
+
+    const result = await this.authService.login(body, {
+      ipAddress: this.getIp(req),
+      userAgent: req.headers["user-agent"],
+    });
+
+    this.setRefreshCookie(reply, result.refreshToken);
+
+    return {
+      success: true,
+      data: {
+        user: result.user,
+        accessToken: result.accessToken,
+      },
+      meta: { timestamp: new Date().toISOString() },
+    };
+  }
+
+  /**
    * POST /api/v1/auth/telegram/deeplink/start
    * Запускает вход по диплинку в бота: возвращает одноразовый токен и username
    * бота для построения ссылки t.me/<bot>?start=login_<token>.

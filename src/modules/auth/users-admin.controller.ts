@@ -22,6 +22,8 @@ import {
 } from "../../utils/errors";
 import { isAllowedOrigin } from "../../config/http.config";
 import { PrismaService } from "../../lib/prisma.service";
+import { hashPassword } from "../../utils/crypto";
+import { normalizePhone } from "./auth.dto";
 import { z } from "zod";
 
 const UserQuerySchema = z.object({
@@ -40,27 +42,41 @@ const UpdateStatusSchema = z.object({
   isActive: z.boolean(),
 });
 
+const PASSWORD_SCHEMA = z
+  .string()
+  .min(8, { message: "Пароль должен содержать не менее 8 символов" })
+  .max(100, { message: "Пароль не должен превышать 100 символов" })
+  .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, {
+    message: "Пароль должен содержать как минимум одну заглавную букву, одну строчную букву и одну цифру",
+  });
+
 /** Создание нового сотрудника доступно только для ролей персонала — не для CUSTOMER
- *  (покупатели входят сами через Telegram при первом визите). Сотрудника приглашают
- *  по его Telegram @username: запись ждёт его первого входа через Telegram Login Widget,
- *  который и привяжет к ней реальный telegram_id. */
+ *  (покупатели регистрируются сами). Пароль задаёт администратор и сообщает его
+ *  сотруднику лично — письма с паролем не отправляются. */
 const CreateStaffSchema = z.object({
-  telegramUsername: z
+  email: z
     .string()
     .trim()
-    .transform((v) => v.replace(/^@/, "").toLowerCase())
-    .pipe(
-      z
-        .string()
-        .min(5, { message: "Telegram username должен быть не короче 5 символов" })
-        .max(64)
-        .regex(/^[A-Za-z0-9_]+$/, { message: "Некорректный формат Telegram username" })
-    ),
+    .toLowerCase()
+    .email({ message: "Некорректный формат email" })
+    .max(255),
+  phone: z
+    .string()
+    .trim()
+    .min(6, { message: "Укажите номер телефона" })
+    .max(50)
+    .regex(/^[+\d][\d\s()-]{5,}$/, { message: "Некорректный формат номера телефона" })
+    .transform(normalizePhone),
+  password: PASSWORD_SCHEMA,
   firstName: z.string().trim().max(100).optional().default(""),
   lastName: z.string().trim().max(100).optional().default(""),
   role: z.nativeEnum(Role).refine((r) => r !== Role.CUSTOMER, {
     message: "Через добавление сотрудника можно назначить только роль CONTENT_MANAGER или ADMIN",
   }),
+});
+
+const ResetPasswordSchema = z.object({
+  newPassword: PASSWORD_SCHEMA,
 });
 
 /**
@@ -113,9 +129,9 @@ export class UsersAdminController {
 
   /**
    * POST /api/v1/admin/users
-   * Приглашение нового сотрудника (CONTENT_MANAGER или ADMIN) по Telegram @username.
-   * Запись создаётся в ожидании (isPending): роль применится, как только
-   * приглашённый впервые войдёт на сайт через Telegram Login Widget.
+   * Создание нового сотрудника (CONTENT_MANAGER или ADMIN) администратором.
+   * Пароль задаёт сам администратор и сообщает его сотруднику лично —
+   * письма с паролем не отправляются.
    */
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -132,43 +148,46 @@ export class UsersAdminController {
     }
     const dto = parseRes.data;
 
-    const existing = await this.prisma.user.findUnique({
-      where: { telegramUsername: dto.telegramUsername },
-      select: { telegramUsername: true },
+    const existing = await this.prisma.user.findFirst({
+      where: { OR: [{ email: dto.email }, { phone: dto.phone }] },
+      select: { email: true, phone: true },
     });
     if (existing) {
       throw new ConflictError(
         "USER_ALREADY_EXISTS",
-        "Пользователь с таким Telegram username уже существует"
+        existing.email === dto.email
+          ? "Пользователь с таким email уже существует"
+          : "Пользователь с таким номером телефона уже существует"
       );
     }
 
+    const passwordHash = await hashPassword(dto.password);
     const created = await this.prisma.user.create({
       data: {
-        telegramUsername: dto.telegramUsername,
+        email: dto.email,
+        phone: dto.phone,
+        passwordHash,
         firstName: dto.firstName || null,
         lastName: dto.lastName || null,
         role: dto.role,
         isActive: true,
-        isPending: true,
       },
       select: {
         id: true,
-        telegramUsername: true,
+        email: true,
         role: true,
         firstName: true,
         lastName: true,
         phone: true,
         isActive: true,
-        isPending: true,
         createdAt: true,
         updatedAt: true,
       },
     });
 
     await this.audit(actor, created.id, AuditAction.CREATE, {
-      event: "STAFF_INVITED",
-      telegramUsername: created.telegramUsername,
+      event: "STAFF_CREATED",
+      email: created.email,
       role: created.role,
     });
 
@@ -213,7 +232,7 @@ export class UsersAdminController {
     if (search && search.trim()) {
       const q = search.trim();
       where.OR = [
-        { telegramUsername: { contains: q, mode: "insensitive" } },
+        { email: { contains: q, mode: "insensitive" } },
         { firstName: { contains: q, mode: "insensitive" } },
         { lastName: { contains: q, mode: "insensitive" } },
         { phone: { contains: q, mode: "insensitive" } },
@@ -229,16 +248,12 @@ export class UsersAdminController {
         orderBy: { createdAt: "desc" },
         select: {
           id: true,
-          telegramUsername: true,
-          telegramFirstName: true,
-          telegramLastName: true,
-          telegramPhotoUrl: true,
+          email: true,
           role: true,
           firstName: true,
           lastName: true,
           phone: true,
           isActive: true,
-          isPending: true,
           createdAt: true,
           updatedAt: true,
           _count: {
@@ -277,16 +292,12 @@ export class UsersAdminController {
       where: { id },
       select: {
         id: true,
-        telegramUsername: true,
-        telegramFirstName: true,
-        telegramLastName: true,
-        telegramPhotoUrl: true,
+        email: true,
         role: true,
         firstName: true,
         lastName: true,
         phone: true,
         isActive: true,
-        isPending: true,
         createdAt: true,
         updatedAt: true,
         _count: {
@@ -370,7 +381,7 @@ export class UsersAdminController {
       data: { role: parseRes.data.role },
       select: {
         id: true,
-        telegramUsername: true,
+        email: true,
         role: true,
         firstName: true,
         lastName: true,
@@ -434,7 +445,7 @@ export class UsersAdminController {
       data: { isActive: parseRes.data.isActive },
       select: {
         id: true,
-        telegramUsername: true,
+        email: true,
         role: true,
         firstName: true,
         lastName: true,
@@ -450,6 +461,49 @@ export class UsersAdminController {
     return {
       success: true,
       data: updated,
+      meta: { timestamp: new Date().toISOString() },
+    };
+  }
+
+  /**
+   * PATCH /api/v1/admin/users/:id/password
+   * Администратор напрямую задаёт новый пароль пользователю (напоминание/смена
+   * пароля — без email, поэтому самостоятельный сброс через письмо недоступен).
+   * Новый пароль нужно сообщить пользователю лично.
+   */
+  @Patch(":id/password")
+  @HttpCode(HttpStatus.OK)
+  async resetPassword(
+    @Param("id") id: string,
+    @Body() body: unknown,
+    @Req() req: Request
+  ) {
+    const currentAdmin = this.authenticateAdmin(req);
+
+    const parseRes = ResetPasswordSchema.safeParse(body);
+    if (!parseRes.success) {
+      throw new UnprocessableEntityError(
+        "VALIDATION_ERROR",
+        parseRes.error.issues[0]?.message || "Проверьте пароль",
+        parseRes.error.format()
+      );
+    }
+
+    const targetUser = await this.prisma.user.findUnique({ where: { id } });
+    if (!targetUser) {
+      throw new NotFoundError("USER_NOT_FOUND", "Пользователь не найден");
+    }
+
+    const passwordHash = await hashPassword(parseRes.data.newPassword);
+    await this.prisma.user.update({ where: { id }, data: { passwordHash } });
+
+    await this.audit(currentAdmin, id, AuditAction.UPDATE, {
+      event: "PASSWORD_RESET_BY_ADMIN",
+    });
+
+    return {
+      success: true,
+      data: { id },
       meta: { timestamp: new Date().toISOString() },
     };
   }
@@ -504,7 +558,7 @@ export class UsersAdminController {
 
     await this.audit(currentAdmin, id, AuditAction.DELETE, {
       event: "USER_DELETED",
-      telegramUsername: targetUser.telegramUsername,
+      email: targetUser.email,
       role: targetUser.role,
     });
 
