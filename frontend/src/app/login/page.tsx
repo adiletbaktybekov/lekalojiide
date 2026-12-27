@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef, useState, Suspense } from "react";
+import React, { useEffect, useRef, useState, Suspense, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useAuth, TelegramAuthData } from "../../lib/auth-context";
+import { useAuth } from "../../lib/auth-context";
 import { api } from "../../lib/api";
-import { AlertCircle } from "lucide-react";
+import { Button } from "../../components/ui/Button";
+import { AlertCircle, Send } from "lucide-react";
 
 function getSafeRedirectUrl(param: string | null): string {
   if (!param) return "/cabinet";
@@ -20,77 +21,88 @@ function getSafeRedirectUrl(param: string | null): string {
   return "/cabinet";
 }
 
-declare global {
-  interface Window {
-    onTelegramAuth?: (user: TelegramAuthData) => void;
-  }
+interface DeepLinkState {
+  token: string;
+  botUsername: string | null;
 }
 
 function TelegramLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { loginWithTelegram } = useAuth();
-  const widgetRef = useRef<HTMLDivElement>(null);
+  const { refreshUser } = useAuth();
 
   const redirectParam = searchParams.get("redirect");
   const targetRedirect = getSafeRedirectUrl(redirectParam);
 
   const [error, setError] = useState<string | null>(null);
-  const [isAuthenticating, setIsAuthenticating] = useState(false);
-  const [botUsername, setBotUsername] = useState<string | null | undefined>(undefined);
+  const [link, setLink] = useState<DeepLinkState | null>(null);
+  const [opened, setOpened] = useState(false);
+  const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  useEffect(() => {
-    window.onTelegramAuth = async (tgUser: TelegramAuthData) => {
-      setError(null);
-      setIsAuthenticating(true);
-      try {
-        const loggedUser = await loginWithTelegram(tgUser);
-        if (redirectParam) {
-          router.push(targetRedirect);
-        } else if (loggedUser?.role === "ADMIN" || loggedUser?.role === "CONTENT_MANAGER") {
-          router.push("/admin");
-        } else {
-          router.push("/cabinet");
-        }
-      } catch (err: any) {
-        setError(err.message || "Не удалось войти через Telegram. Попробуйте ещё раз.");
-        setIsAuthenticating(false);
+  const afterLogin = useCallback(
+    (role: string | undefined) => {
+      if (redirectParam) {
+        router.push(targetRedirect);
+      } else if (role === "ADMIN" || role === "CONTENT_MANAGER") {
+        router.push("/admin");
+      } else {
+        router.push("/cabinet");
       }
-    };
-    return () => {
-      delete window.onTelegramAuth;
-    };
-  }, [loginWithTelegram, redirectParam, router, targetRedirect]);
+    },
+    [redirectParam, router, targetRedirect]
+  );
 
-  useEffect(() => {
-    let cancelled = false;
-    api
-      .get<{ success: boolean; data: { botUsername: string | null } }>(
-        "/api/v1/auth/telegram/widget-config"
-      )
-      .then((res) => {
-        if (!cancelled) setBotUsername(res.data?.botUsername ?? null);
-      })
-      .catch(() => {
-        if (!cancelled) setBotUsername(null);
-      });
-    return () => {
-      cancelled = true;
-    };
+  const start = useCallback(async () => {
+    setError(null);
+    setOpened(false);
+    if (pollTimer.current) clearInterval(pollTimer.current);
+    try {
+      const res = await api.post<{ data: { token: string; botUsername: string | null } }>(
+        "/api/v1/auth/telegram/deeplink/start",
+        {}
+      );
+      setLink({ token: res.data.token, botUsername: res.data.botUsername });
+    } catch (err: any) {
+      setError(err?.message || "Вход через Telegram временно недоступен. Попробуйте позже.");
+    }
   }, []);
 
   useEffect(() => {
-    if (!botUsername || !widgetRef.current) return;
-    const script = document.createElement("script");
-    script.src = "https://telegram.org/js/telegram-widget.js?22";
-    script.async = true;
-    script.setAttribute("data-telegram-login", botUsername);
-    script.setAttribute("data-size", "large");
-    script.setAttribute("data-radius", "8");
-    script.setAttribute("data-onauth", "onTelegramAuth(user)");
-    widgetRef.current.innerHTML = "";
-    widgetRef.current.appendChild(script);
-  }, [botUsername]);
+    start();
+    return () => {
+      if (pollTimer.current) clearInterval(pollTimer.current);
+    };
+  }, [start]);
+
+  useEffect(() => {
+    if (!link || !opened) return;
+
+    pollTimer.current = setInterval(async () => {
+      try {
+        const res = await api.get<{
+          data: { status: string; user?: { role: string }; accessToken?: string };
+        }>(`/api/v1/auth/telegram/deeplink/poll?token=${encodeURIComponent(link.token)}`);
+
+        if (res.data.status === "confirmed" && res.data.accessToken) {
+          if (pollTimer.current) clearInterval(pollTimer.current);
+          localStorage.setItem("lekalo_token", res.data.accessToken);
+          await refreshUser();
+          afterLogin(res.data.user?.role);
+        } else if (res.data.status === "expired" || res.data.status === "not_found") {
+          if (pollTimer.current) clearInterval(pollTimer.current);
+          setError("Ссылка устарела. Нажмите «Обновить ссылку» и попробуйте снова.");
+        }
+      } catch {
+        // временная сетевая ошибка — просто ждём следующего опроса
+      }
+    }, 2000);
+
+    return () => {
+      if (pollTimer.current) clearInterval(pollTimer.current);
+    };
+  }, [link, opened, afterLogin, refreshUser]);
+
+  const deepLinkUrl = link?.botUsername ? `https://t.me/${link.botUsername}?start=login_${link.token}` : null;
 
   return (
     <div className="max-w-md w-full bg-white p-7 sm:p-9 border border-brand-beige rounded-xl shadow-xs space-y-6">
@@ -100,7 +112,7 @@ function TelegramLoginForm() {
           Вход через Telegram
         </h1>
         <p className="text-xs text-brand-taupe mt-2 leading-relaxed">
-          Доступ к купленным выкройкам, библиотеке и оформлению заказов — один клик, без пароля
+          Доступ к купленным выкройкам, библиотеке и оформлению заказов — без пароля
         </p>
       </div>
 
@@ -111,18 +123,38 @@ function TelegramLoginForm() {
         </div>
       )}
 
-      <div className="flex flex-col items-center gap-3 py-2">
-        {isAuthenticating ? (
-          <p className="text-xs text-brand-taupe">Входим…</p>
-        ) : botUsername === undefined ? (
+      <div className="flex flex-col items-center gap-4 py-2">
+        {!link && !error ? (
           <p className="text-xs text-brand-taupe">Загрузка…</p>
-        ) : botUsername === null ? (
+        ) : link && !link.botUsername ? (
           <p className="text-xs text-red-700 text-center">
             Вход через Telegram временно недоступен. Попробуйте позже.
           </p>
-        ) : (
-          <div ref={widgetRef} />
-        )}
+        ) : deepLinkUrl ? (
+          <>
+            <a href={deepLinkUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpened(true)} className="w-full">
+              <Button size="lg" className="w-full text-sm min-h-[46px] gap-2">
+                <Send className="w-4 h-4" />
+                Открыть Telegram и войти
+              </Button>
+            </a>
+            <ol className="text-xs text-brand-taupe space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>Нажмите кнопку выше — откроется чат с нашим ботом</li>
+              <li>Нажмите «Start» (или отправьте любое сообщение)</li>
+              <li>Вернитесь на эту вкладку — вход произойдёт автоматически</li>
+            </ol>
+            {opened && (
+              <p className="text-xs text-brand-rose font-medium">Ждём подтверждения в Telegram…</p>
+            )}
+            <button
+              type="button"
+              onClick={start}
+              className="text-xs text-brand-taupe underline hover:text-brand-chocolate"
+            >
+              Обновить ссылку
+            </button>
+          </>
+        ) : null}
       </div>
     </div>
   );

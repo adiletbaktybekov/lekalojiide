@@ -50,6 +50,22 @@ model User {
   @@map("users")
 }
 
+// Вход по диплинку в бота (обходит экран подтверждения номера на oauth.telegram.org,
+// который у части аккаунтов работает медленно/ненадёжно). Короткоживущая запись:
+// фронтенд создаёт токен, бот подтверждает его при получении /start, фронтенд опрашивает.
+model TelegramLoginSession {
+  id           String   @id @default(uuid()) @db.Uuid
+  token        String   @unique @db.VarChar(64)
+  status       String   @default("PENDING") @db.VarChar(20)
+  accessToken  String?  @map("access_token") @db.Text
+  refreshToken String?  @map("refresh_token") @db.Text
+  userJson     String?  @map("user_json") @db.Text
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  expiresAt    DateTime @map("expires_at") @db.Timestamptz
+
+  @@map("telegram_login_sessions")
+}
+
 model UserSession {
   id               String   @id @default(uuid()) @db.Uuid
   userId           String   @map("user_id") @db.Uuid

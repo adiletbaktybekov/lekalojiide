@@ -5,23 +5,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { User } from "../types";
 import { api, ApiError } from "./api";
 
-/** Данные, которые Telegram Login Widget передаёт в колбэк после входа пользователя. */
-export interface TelegramAuthData {
-  id: number;
-  first_name?: string;
-  last_name?: string;
-  username?: string;
-  photo_url?: string;
-  auth_date: number;
-  hash: string;
-}
-
 interface AuthContextType {
   user: User | null;
   token: string | null;
   isLoading: boolean;
   isLoggingOut: boolean;
-  loginWithTelegram: (data: TelegramAuthData) => Promise<User | undefined>;
   logout: (redirectTo?: string) => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -150,23 +138,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => clearInterval(interval);
   }, [user]);
 
-  const loginWithTelegram = async (data: TelegramAuthData): Promise<User | undefined> => {
-    setIsLoggingOut(false);
-    const res = await api.post<{
-      success: boolean;
-      data: { user: User; accessToken: string };
-    }>("/api/v1/auth/telegram", data);
-
-    if (res.success && res.data) {
-      const { user: loggedInUser, accessToken } = res.data;
-      localStorage.setItem("lekalo_token", accessToken);
-      setToken(accessToken);
-      setUser(loggedInUser);
-      return loggedInUser;
-    }
-    return undefined;
-  };
-
   const logout = async (redirectTo?: string) => {
     setIsLoggingOut(true);
     try {
@@ -202,7 +173,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         token,
         isLoading,
         isLoggingOut,
-        loginWithTelegram,
         logout,
         refreshUser,
       }}

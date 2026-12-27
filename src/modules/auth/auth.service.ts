@@ -1,7 +1,7 @@
 import * as crypto from "node:crypto";
 import { PrismaClient, Role, User, UserSession } from "@prisma/client";
 import { UpdateProfileDtoSchema, sanitizeUser, SafeUser } from "./auth.dto";
-import { TelegramAuthDtoSchema, verifyTelegramAuth, isTelegramAuthFresh } from "./telegram-login.util";
+import { TelegramAuthDtoSchema, verifyTelegramAuth, isTelegramAuthFresh, fetchTelegramBotUsername } from "./telegram-login.util";
 import { generateSecureToken, hashToken } from "../../utils/crypto";
 import { signAccessToken } from "../../utils/jwt";
 import { UnauthorizedError, ForbiddenError, NotFoundError, UnprocessableEntityError } from "../../utils/errors";
@@ -62,20 +62,37 @@ export class AuthService {
 
     this.rateLimiter.reset(rateLimitKey);
 
-    const telegramId = BigInt(dto.id);
-    const profileFields = {
+    const user = await this.resolveTelegramUser(BigInt(dto.id), {
       telegramUsername: dto.username ? dto.username.toLowerCase() : null,
       telegramFirstName: dto.first_name || null,
       telegramLastName: dto.last_name || null,
       telegramPhotoUrl: dto.photo_url || null,
-    };
+    });
 
+    return this.createSession(user.id, user.role, metadata, sanitizeUser(user));
+  }
+
+  /**
+   * Находит пользователя по telegram_id, привязывает к существующей записи по
+   * username (приглашённый сотрудник или аккаунт с заранее проставленным
+   * username, например админ), либо создаёт нового покупателя.
+   * Общая логика для входа через Login Widget и через диплинк-бота.
+   */
+  async resolveTelegramUser(
+    telegramId: bigint,
+    profileFields: {
+      telegramUsername: string | null;
+      telegramFirstName: string | null;
+      telegramLastName: string | null;
+      telegramPhotoUrl: string | null;
+    }
+  ): Promise<User> {
     let user = await this.prisma.user.findUnique({ where: { telegramId } });
 
     if (!user && profileFields.telegramUsername) {
       // Существующая запись без telegram_id: приглашённый сотрудник (isPending) либо
       // уже имеющийся аккаунт (например, админ), у которого заранее проставлен username —
-      // первый вход через виджет привязывает telegram_id к этой записи, а не создаёт новую.
+      // первый вход привязывает telegram_id к этой записи, а не создаёт новую.
       const existing = await this.prisma.user.findFirst({
         where: { telegramId: null, telegramUsername: profileFields.telegramUsername },
       });
@@ -110,7 +127,88 @@ export class AuthService {
       throw new ForbiddenError("ACCOUNT_SUSPENDED", "Учетная запись заблокирована администратором");
     }
 
+    return user;
+  }
+
+  /** Публичная обёртка: создание сессии (пары токенов) для уже найденного пользователя. */
+  async createSessionForUser(user: User, metadata: SessionMetadata = {}): Promise<AuthResult> {
     return this.createSession(user.id, user.role, metadata, sanitizeUser(user));
+  }
+
+  /**
+   * Вход по диплинку в бота — альтернатива Login Widget на случай, если у
+   * покупателя зависает экран подтверждения номера на oauth.telegram.org
+   * (встречается у части аккаунтов). Открывает чат с ботом вместо iframe-виджета:
+   * подтверждение входа происходит нажатием Start в самом Telegram, бот получает
+   * его через вебхук, а эта страница просто опрашивает результат.
+   */
+  async startTelegramDeepLinkLogin(): Promise<{ token: string; botUsername: string | null; expiresAt: Date }> {
+    const botToken = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
+    if (!botToken) {
+      throw new UnauthorizedError("TELEGRAM_LOGIN_UNAVAILABLE", "Вход через Telegram временно недоступен");
+    }
+    const botUsername = await fetchTelegramBotUsername(botToken);
+    const token = generateSecureToken(32);
+    const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+    await this.prisma.telegramLoginSession.create({
+      data: { token, status: "PENDING", expiresAt },
+    });
+    return { token, botUsername, expiresAt };
+  }
+
+  async pollTelegramDeepLinkLogin(
+    token: string
+  ): Promise<{ status: "pending" | "confirmed" | "expired" | "not_found"; user?: SafeUser; accessToken?: string; refreshToken?: string }> {
+    const session = await this.prisma.telegramLoginSession.findUnique({ where: { token } });
+    if (!session) return { status: "not_found" };
+    if (session.expiresAt < new Date()) {
+      await this.prisma.telegramLoginSession.delete({ where: { token } }).catch(() => undefined);
+      return { status: "expired" };
+    }
+    if (session.status !== "CONFIRMED" || !session.accessToken || !session.refreshToken || !session.userJson) {
+      return { status: "pending" };
+    }
+
+    const user = JSON.parse(session.userJson) as SafeUser;
+    const { accessToken, refreshToken } = session;
+    // Одноразовый токен: как только опрос забрал результат, запись больше не нужна.
+    await this.prisma.telegramLoginSession.delete({ where: { token } }).catch(() => undefined);
+    return { status: "confirmed", user, accessToken, refreshToken };
+  }
+
+  /**
+   * Вызывается вебхуком Telegram при получении "/start login_<token>" —
+   * подтверждает ожидающую сессию и создаёт обычную пару токенов для найденного/
+   * созданного пользователя (та же логика привязки по username, что и у виджета).
+   */
+  async confirmTelegramDeepLinkLogin(
+    token: string,
+    telegramId: bigint,
+    profileFields: {
+      telegramUsername: string | null;
+      telegramFirstName: string | null;
+      telegramLastName: string | null;
+      telegramPhotoUrl: string | null;
+    }
+  ): Promise<boolean> {
+    const session = await this.prisma.telegramLoginSession.findUnique({ where: { token } });
+    if (!session || session.status !== "PENDING" || session.expiresAt < new Date()) {
+      return false;
+    }
+
+    const user = await this.resolveTelegramUser(telegramId, profileFields);
+    const result = await this.createSession(user.id, user.role, {}, sanitizeUser(user));
+
+    await this.prisma.telegramLoginSession.update({
+      where: { token },
+      data: {
+        status: "CONFIRMED",
+        accessToken: result.accessToken,
+        refreshToken: result.refreshToken,
+        userJson: JSON.stringify(result.user),
+      },
+    });
+    return true;
   }
 
   /**

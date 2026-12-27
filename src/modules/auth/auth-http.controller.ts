@@ -8,6 +8,7 @@ import {
   Req,
   Res,
   Param,
+  Query,
   HttpCode,
   HttpStatus,
 } from "@nestjs/common";
@@ -43,6 +44,44 @@ export class AuthHttpController {
     return {
       success: true,
       data: { botUsername },
+      meta: { timestamp: new Date().toISOString() },
+    };
+  }
+
+  /**
+   * POST /api/v1/auth/telegram/deeplink/start
+   * Запускает вход по диплинку в бота: возвращает одноразовый токен и username
+   * бота для построения ссылки t.me/<bot>?start=login_<token>.
+   */
+  @Post("telegram/deeplink/start")
+  @HttpCode(HttpStatus.OK)
+  async startTelegramDeepLink(@Req() req: Request) {
+    this.checkOrigin(req);
+    const result = await this.authService.startTelegramDeepLinkLogin();
+    return {
+      success: true,
+      data: result,
+      meta: { timestamp: new Date().toISOString() },
+    };
+  }
+
+  /**
+   * GET /api/v1/auth/telegram/deeplink/poll?token=...
+   * Опрашивается фронтендом, пока пользователь подтверждает вход в Telegram.
+   */
+  @Get("telegram/deeplink/poll")
+  @HttpCode(HttpStatus.OK)
+  async pollTelegramDeepLink(
+    @Query("token") token: string,
+    @Res({ passthrough: true }) reply: Response
+  ) {
+    const result = await this.authService.pollTelegramDeepLinkLogin(token || "");
+    if (result.status === "confirmed" && result.refreshToken) {
+      this.setRefreshCookie(reply, result.refreshToken);
+    }
+    return {
+      success: true,
+      data: { status: result.status, user: result.user, accessToken: result.accessToken },
       meta: { timestamp: new Date().toISOString() },
     };
   }
