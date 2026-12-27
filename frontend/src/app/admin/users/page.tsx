@@ -17,6 +17,8 @@ import {
   Filter,
   CheckCircle2,
   X,
+  UserPlus,
+  Trash2,
 } from "lucide-react";
 
 export default function AdminUsersPage() {
@@ -37,6 +39,20 @@ export default function AdminUsersPage() {
   const [selectedNewRole, setSelectedNewRole] = useState<string>("CUSTOMER");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+
+  // Create Staff Modal State
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [createForm, setCreateForm] = useState({
+    email: "",
+    phone: "",
+    password: "",
+    firstName: "",
+    lastName: "",
+    role: "CONTENT_MANAGER",
+  });
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const fetchUsers = async (pageNum: number = page) => {
     setIsLoading(true);
@@ -130,6 +146,58 @@ export default function AdminUsersPage() {
     }
   };
 
+  const handleCreateStaff = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsCreating(true);
+    setCreateError(null);
+    try {
+      const res = await api.post<{ success: boolean; data: User }>(
+        "/api/v1/admin/users",
+        createForm
+      );
+      if (res.success && res.data) {
+        setShowCreateModal(false);
+        setCreateForm({
+          email: "",
+          phone: "",
+          password: "",
+          firstName: "",
+          lastName: "",
+          role: "CONTENT_MANAGER",
+        });
+        setActionSuccess(`Сотрудник ${res.data.email} добавлен`);
+        setTimeout(() => setActionSuccess(null), 3000);
+        fetchUsers(1);
+      }
+    } catch (err: any) {
+      setCreateError(err?.message || "Не удалось создать сотрудника");
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  const handleDeleteUser = async (user: User) => {
+    if (
+      !confirm(
+        `Удалить аккаунт ${user.email} безвозвратно? Это действие нельзя отменить.`
+      )
+    ) {
+      return;
+    }
+    setDeletingId(user.id);
+    try {
+      await api.delete(`/api/v1/admin/users/${user.id}`);
+      setUsers((prev) => prev.filter((u) => u.id !== user.id));
+      setTotal((prev) => Math.max(0, prev - 1));
+      setActionSuccess(`Аккаунт ${user.email} удалён`);
+      setTimeout(() => setActionSuccess(null), 3000);
+    } catch (err: any) {
+      alert(err?.message || "Не удалось удалить пользователя");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const totalPages = Math.ceil(total / limit) || 1;
 
   return (
@@ -160,6 +228,17 @@ export default function AdminUsersPage() {
               className={`w-3.5 h-3.5 mr-1.5 ${isLoading ? "animate-spin" : ""}`}
             />
             Обновить
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => {
+              setCreateError(null);
+              setShowCreateModal(true);
+            }}
+            className="text-xs"
+          >
+            <UserPlus className="w-3.5 h-3.5 mr-1.5" />
+            Добавить сотрудника
           </Button>
         </div>
       </div>
@@ -333,6 +412,18 @@ export default function AdminUsersPage() {
                             </>
                           )}
                         </Button>
+
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDeleteUser(u)}
+                          disabled={deletingId === u.id}
+                          className="h-7 px-2 text-xs"
+                          title="Удалить аккаунт безвозвратно"
+                        >
+                          <Trash2 className="w-3.5 h-3.5 mr-1 text-red-600" />
+                          {deletingId === u.id ? "..." : "Удалить"}
+                        </Button>
                       </td>
                     </tr>
                   );
@@ -433,6 +524,138 @@ export default function AdminUsersPage() {
               </Button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Create Staff Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in">
+          <form
+            onSubmit={handleCreateStaff}
+            className="bg-white border border-atelier-border rounded-sm max-w-sm w-full p-6 shadow-xl space-y-4"
+          >
+            <div className="flex items-center justify-between border-b border-atelier-border pb-3">
+              <h3 className="font-serif text-lg font-bold text-brand-950 flex items-center space-x-2">
+                <UserPlus className="w-5 h-5 text-brand-800" />
+                <span>Новый сотрудник</span>
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowCreateModal(false)}
+                className="text-atelier-muted hover:text-brand-950"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {createError && (
+              <div className="p-2.5 bg-red-50 border border-red-200 rounded-sm text-xs text-red-800">
+                {createError}
+              </div>
+            )}
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block font-semibold uppercase tracking-wider text-atelier-charcoal mb-1">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={createForm.email}
+                  onChange={(e) => setCreateForm((f) => ({ ...f, email: e.target.value }))}
+                  className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900"
+                  placeholder="employee@lekalozhiide.kg"
+                />
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase tracking-wider text-atelier-charcoal mb-1">
+                  Телефон
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={createForm.phone}
+                  onChange={(e) => setCreateForm((f) => ({ ...f, phone: e.target.value }))}
+                  className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900"
+                  placeholder="+996 700 123 456"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block font-semibold uppercase tracking-wider text-atelier-charcoal mb-1">
+                    Имя
+                  </label>
+                  <input
+                    type="text"
+                    value={createForm.firstName}
+                    onChange={(e) => setCreateForm((f) => ({ ...f, firstName: e.target.value }))}
+                    className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase tracking-wider text-atelier-charcoal mb-1">
+                    Фамилия
+                  </label>
+                  <input
+                    type="text"
+                    value={createForm.lastName}
+                    onChange={(e) => setCreateForm((f) => ({ ...f, lastName: e.target.value }))}
+                    className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase tracking-wider text-atelier-charcoal mb-1">
+                  Временный пароль
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={8}
+                  value={createForm.password}
+                  onChange={(e) => setCreateForm((f) => ({ ...f, password: e.target.value }))}
+                  className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900 font-mono"
+                  placeholder="Мин. 8 символов, с заглавной буквой и цифрой"
+                />
+                <p className="mt-1 text-atelier-muted">
+                  Сообщите этот пароль сотруднику лично — он сможет сменить его после входа.
+                </p>
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase tracking-wider text-atelier-charcoal mb-1">
+                  Роль
+                </label>
+                <select
+                  value={createForm.role}
+                  onChange={(e) => setCreateForm((f) => ({ ...f, role: e.target.value }))}
+                  className="w-full px-3 py-2 border border-atelier-border rounded-sm bg-white focus:outline-none focus:border-brand-900"
+                >
+                  <option value="CONTENT_MANAGER">CONTENT_MANAGER — Контент-менеджер</option>
+                  <option value="ADMIN">ADMIN — Полный администратор</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end space-x-2 pt-2 border-t border-atelier-border">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setShowCreateModal(false)}
+                disabled={isCreating}
+              >
+                Отмена
+              </Button>
+              <Button type="submit" size="sm" disabled={isCreating}>
+                {isCreating ? "Создание..." : "Создать сотрудника"}
+              </Button>
+            </div>
+          </form>
         </div>
       )}
     </div>
