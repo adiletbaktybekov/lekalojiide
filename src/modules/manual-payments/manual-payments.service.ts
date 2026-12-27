@@ -9,6 +9,10 @@ import { grantPurchaseEntitlements } from "../orders/grant-purchase-entitlements
 import { OrdersService } from "../orders/orders.service";
 import { IMailService, createMailService } from "../auth/mail.service";
 import {
+  ITelegramNotificationService,
+  createTelegramNotificationService,
+} from "../notifications/telegram-notification.service";
+import {
   MANUAL_GATEWAYS,
   ManualMethodId,
   ManualMethodPublicView,
@@ -67,16 +71,19 @@ export class ManualPaymentsService {
   private readonly prisma: PrismaClient;
   private readonly mailService: IMailService;
   private readonly ordersService: OrdersService;
+  private readonly telegramService: ITelegramNotificationService;
 
   constructor(
     @Optional() prismaService?: PrismaService,
     @Optional() customPrisma?: PrismaClient,
     @Optional() mailService?: IMailService,
-    @Optional() ordersService?: OrdersService
+    @Optional() ordersService?: OrdersService,
+    @Optional() telegramService?: ITelegramNotificationService
   ) {
     this.prisma = customPrisma || prismaService?.client || defaultPrisma;
     this.mailService = mailService || createMailService();
     this.ordersService = ordersService || new OrdersService(prismaService, this.prisma, this.mailService);
+    this.telegramService = telegramService || createTelegramNotificationService();
   }
 
   // ---------------------------------------------------------------- настройки
@@ -285,6 +292,30 @@ export class ManualPaymentsService {
           `Покупатель сообщил о переводе по заказу ${order.orderNumber}.\nСначала проверьте зачисление в банке, затем подтвердите оплату:\n${this.frontendBase()}/admin/orders/${order.id}`
         )
       );
+
+      const reportedPayment = order.payments.find(
+        (p) => isManualTransferGateway(p.paymentGateway) && p.status === PaymentStatus.PENDING
+      );
+      const reportedPayload = payloadOf(reportedPayment?.gatewayPayload);
+      try {
+        await this.telegramService.notifyPaymentReported({
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          payableAmount: Number(reportedPayload.payableAmount ?? order.totalAmount),
+          payableCurrency: String(reportedPayload.payableCurrency ?? order.currency),
+          totalAmount: Number(order.totalAmount),
+          currency: order.currency,
+          customerName: order.customerName,
+          customerEmail: order.customerEmail,
+          senderName: (reportedPayload.senderName as string) || null,
+          hasReceipt: Boolean(reportedPayload.receiptImageData),
+        });
+      } catch (telegramErr: any) {
+        console.warn(
+          "[MANUAL_PAYMENTS] Telegram payment-reported notification skipped/failed:",
+          telegramErr?.message || telegramErr
+        );
+      }
     }
     return this.toState(order, buildManualMethods(await this.readStored()));
   }

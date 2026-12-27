@@ -10,6 +10,7 @@ import { StorageModule } from "./modules/storage/storage.module";
 import { CabinetModule } from "./modules/cabinet/cabinet.module";
 import { ContactModule } from "./modules/contact/contact.module";
 import { ManualPaymentsModule } from "./modules/manual-payments/manual-payments.module";
+import { TelegramModule } from "./modules/telegram/telegram.module";
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { ManualPaymentsModule } from "./modules/manual-payments/manual-payments.
     CabinetModule,
     ContactModule,
     ManualPaymentsModule,
+    TelegramModule,
   ],
 })
 export class AppModule {}
