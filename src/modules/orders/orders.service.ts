@@ -17,6 +17,10 @@ import { isManualTransferGateway } from "../manual-payments/manual-payment.polic
 import { IMailService, createMailService } from "../auth/mail.service";
 import { IStorageService, STORAGE_SERVICE } from "../storage/storage.interface";
 import { createFallbackStorageService } from "../storage/storage.module";
+import {
+  ITelegramNotificationService,
+  createTelegramNotificationService,
+} from "../notifications/telegram-notification.service";
 
 export interface OrderPaymentSummary {
   id: string;
@@ -86,12 +90,14 @@ export class OrdersService {
   private prisma: PrismaClient;
   private mailService: IMailService;
   private storageService: IStorageService | null;
+  private telegramService: ITelegramNotificationService;
 
   constructor(
     @Optional() prismaService?: PrismaService,
     @Optional() customPrisma?: PrismaClient,
     @Optional() mailService?: IMailService,
-    @Optional() @Inject(STORAGE_SERVICE) storageService?: IStorageService
+    @Optional() @Inject(STORAGE_SERVICE) storageService?: IStorageService,
+    @Optional() telegramService?: ITelegramNotificationService
   ) {
     if (customPrisma) {
       this.prisma = customPrisma;
@@ -101,6 +107,7 @@ export class OrdersService {
       this.prisma = defaultPrisma;
     }
     this.mailService = mailService || createMailService();
+    this.telegramService = telegramService || createTelegramNotificationService();
     // Вне полного Nest-контейнера (юнит-тесты, создающие сервис напрямую) токен
     // STORAGE_SERVICE не резолвится — создаём отдельный экземпляр по тем же
     // переменным окружения. Не критично: без него просто не будет вложений в письмах.
@@ -423,6 +430,21 @@ export class OrdersService {
       } catch (mailErr: any) {
         console.warn("[ORDERS] Order created email delivery skipped/failed:", mailErr?.message || mailErr);
       }
+    }
+
+    // 10. Неблокирующее уведомление в Telegram-канал администратора о новом заказе
+    try {
+      await this.telegramService.notifyNewOrder({
+        orderNumber: publicResult.orderNumber,
+        totalAmount: publicResult.totalAmount,
+        currency: publicResult.currency,
+        customerName: publicResult.customerName,
+        customerEmail: publicResult.customerEmail,
+        customerPhone: publicResult.customerPhone,
+        items: _emailItems,
+      });
+    } catch (telegramErr: any) {
+      console.warn("[ORDERS] Telegram order notification skipped/failed:", telegramErr?.message || telegramErr);
     }
 
     return publicResult;
