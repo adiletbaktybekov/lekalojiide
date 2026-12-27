@@ -1,5 +1,3 @@
-export const LEGAL_PENDING_STATUS = "Реквизиты уточняются до коммерческого запуска";
-
 export const LEGAL_CONFIG = {
   brandName: "LEKALO ZHIIDE",
   jurisdiction: "Кыргызская Республика",
@@ -16,12 +14,7 @@ export const LEGAL_CONFIG = {
     telegram: "https://t.me/+996707900627",
   },
   seller: {
-    isVerifiedForLaunch: false,
-    legalName: LEGAL_PENDING_STATUS,
-    inn: LEGAL_PENDING_STATUS,
-    okpo: LEGAL_PENDING_STATUS,
-    legalAddress: LEGAL_PENDING_STATUS,
-    bankDetails: LEGAL_PENDING_STATUS,
+    legalName: "Интернет-магазин LEKALO ZHIIDE",
   },
   routes: {
     about: "/about",
