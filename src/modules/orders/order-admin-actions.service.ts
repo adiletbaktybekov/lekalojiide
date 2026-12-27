@@ -4,27 +4,23 @@ import { PrismaService } from "../../lib/prisma.service";
 import { prisma as defaultPrisma } from "../../lib/prisma";
 import { AccessTokenPayload } from "../../utils/jwt";
 import { BadRequestError, ForbiddenError, NotFoundError } from "../../utils/errors";
-import { IMailService, createMailService } from "../auth/mail.service";
 
 const TX_OPTIONS = { maxWait: 15000, timeout: 25000 };
 const CANCELLABLE: OrderStatus[] = [OrderStatus.PENDING, OrderStatus.PENDING_PAYMENT];
 
 /**
- * Действия администратора над заказом: отмена, доступ к файлам, повтор писем, история.
+ * Действия администратора над заказом: отмена, доступ к файлам, история.
  * Каждое изменение пишется в audit_logs в той же транзакции.
  */
 @Injectable()
 export class OrderAdminActionsService {
   private readonly prisma: PrismaClient;
-  private readonly mailService: IMailService;
 
   constructor(
     @Optional() prismaService?: PrismaService,
-    @Optional() customPrisma?: PrismaClient,
-    @Optional() mailService?: IMailService
+    @Optional() customPrisma?: PrismaClient
   ) {
     this.prisma = customPrisma || prismaService?.client || defaultPrisma;
-    this.mailService = mailService || createMailService();
   }
 
   async cancel(actor: AccessTokenPayload, orderId: string, reason: string) {
@@ -51,10 +47,7 @@ export class OrderAdminActionsService {
       return found;
     }, TX_OPTIONS);
 
-    const emailAccepted = await this.tryMail("ORDER_CANCELLED", () =>
-      this.mailService.sendOrderCancelledEmail?.(order.customerEmail, order.orderNumber, reason)
-    );
-    return { orderId, orderNumber: order.orderNumber, status: OrderStatus.CANCELLED, emailAccepted };
+    return { orderId, orderNumber: order.orderNumber, status: OrderStatus.CANCELLED };
   }
 
   async setAccess(actor: AccessTokenPayload, orderId: string, action: "revoke" | "restore", reason: string) {
@@ -139,50 +132,6 @@ export class OrderAdminActionsService {
     }, TX_OPTIONS);
   }
 
-  async resendNotification(actor: AccessTokenPayload, orderId: string) {
-    this.assertAdmin(actor);
-    const order = await this.prisma.order.findUnique({
-      where: { id: orderId },
-      include: { items: { select: { productSnapshot: true } } },
-    });
-    if (!order) throw new NotFoundError("ORDER_NOT_FOUND", "Заказ не найден");
-
-    const base = (process.env.FRONTEND_URL || "https://lekalojiide.vercel.app").replace(/\/+$/, "");
-    const { customerEmail: to, orderNumber } = order;
-    let template: string;
-    let send: () => Promise<void> | undefined;
-
-    switch (order.status) {
-      case OrderStatus.PENDING:
-      case OrderStatus.PENDING_PAYMENT:
-        template = "AWAITING_PAYMENT";
-        send = () =>
-          this.mailService.sendAwaitingPaymentEmail?.(
-            to,
-            orderNumber,
-            `${Number(order.totalAmount)} ${order.currency}`,
-            null,
-            `${base}/cabinet/orders/${order.id}`
-          );
-        break;
-      case OrderStatus.PAID:
-      case OrderStatus.PARTIALLY_REFUNDED:
-        template = "PAYMENT_SUCCESS";
-        send = () => this.mailService.sendPaymentSuccessEmail(to, orderNumber, `${base}/cabinet/library`);
-        break;
-      case OrderStatus.CANCELLED:
-        template = "ORDER_CANCELLED";
-        send = () => this.mailService.sendOrderCancelledEmail?.(to, orderNumber);
-        break;
-      default:
-        throw new BadRequestError("NOTHING_TO_SEND", "Для этого статуса нет письма покупателю.");
-    }
-
-    const emailAccepted = await this.tryMail(template, send);
-    await this.audit(this.prisma, actor, orderId, { event: "NOTIFICATION_RESENT", template, emailAccepted });
-    return { orderId, template, emailAccepted };
-  }
-
   async history(actor: AccessTokenPayload, orderId: string) {
     this.assertStaff(actor);
     const [order, logs, entitlements] = await Promise.all([
@@ -191,7 +140,7 @@ export class OrderAdminActionsService {
         where: { entityId: orderId, entityType: { in: ["ManualPayment", "Order"] } },
         orderBy: { createdAt: "desc" },
         take: 200,
-        include: { actor: { select: { email: true } } },
+        include: { actor: { select: { telegramUsername: true } } },
       }),
       this.prisma.purchaseEntitlement.groupBy({
         by: ["status"],
@@ -206,7 +155,7 @@ export class OrderAdminActionsService {
       events: logs.map((log) => ({
         id: log.id,
         at: log.createdAt.toISOString(),
-        actorEmail: log.actor?.email || null,
+        actorTelegram: log.actor?.telegramUsername || null,
         actorRole: log.actorRole,
         details: log.changesDiff,
       })),
@@ -237,18 +186,6 @@ export class OrderAdminActionsService {
         changesDiff,
       },
     });
-  }
-
-  private async tryMail(template: string, send: () => Promise<void> | undefined): Promise<boolean> {
-    try {
-      const pending = send();
-      if (!pending) return false;
-      await pending;
-      return true;
-    } catch (err: any) {
-      console.warn(`[ORDERS] Email ${template} not accepted: ${err?.code || err?.message || "unknown"}`);
-      return false;
-    }
   }
 
   private assertAdmin(actor: AccessTokenPayload) {

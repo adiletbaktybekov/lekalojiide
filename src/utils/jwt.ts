@@ -4,7 +4,6 @@ import { UnauthorizedError } from "./errors";
 
 export interface AccessTokenPayload {
   sub: string;
-  email: string;
   role: Role;
   sessionId: string;
   iat?: number;

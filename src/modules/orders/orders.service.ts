@@ -14,7 +14,6 @@ import {
 } from "../../utils/errors";
 import { assertPatternAvailable, checkFullBundleAvailability } from "../../utils/pattern-availability";
 import { isManualTransferGateway } from "../manual-payments/manual-payment.policy";
-import { IMailService, createMailService } from "../auth/mail.service";
 import { IStorageService, STORAGE_SERVICE } from "../storage/storage.interface";
 import { createFallbackStorageService } from "../storage/storage.module";
 import {
@@ -61,13 +60,13 @@ export interface OrderDetailResponse {
   totalAmount: number;
   currency: string;
   userId?: string | null;
-  customerEmail: string;
+  customerEmail: string | null;
   customerName: string;
   customerPhone: string | null;
   itemsCount: number;
   items: OrderItemResponse[];
   payments?: OrderPaymentSummary[];
-  user?: { id: string; email: string; firstName: string | null; lastName: string | null; phone?: string | null } | null;
+  user?: { id: string; email: string | null; telegramUsername?: string | null; firstName: string | null; lastName: string | null; phone?: string | null } | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -88,14 +87,12 @@ function manualTransferView(gateway: string, payload: unknown): OrderPaymentSumm
 @Injectable()
 export class OrdersService {
   private prisma: PrismaClient;
-  private mailService: IMailService;
   private storageService: IStorageService | null;
   private telegramService: ITelegramNotificationService;
 
   constructor(
     @Optional() prismaService?: PrismaService,
     @Optional() customPrisma?: PrismaClient,
-    @Optional() mailService?: IMailService,
     @Optional() @Inject(STORAGE_SERVICE) storageService?: IStorageService,
     @Optional() telegramService?: ITelegramNotificationService
   ) {
@@ -106,11 +103,10 @@ export class OrdersService {
     } else {
       this.prisma = defaultPrisma;
     }
-    this.mailService = mailService || createMailService();
     this.telegramService = telegramService || createTelegramNotificationService();
     // Вне полного Nest-контейнера (юнит-тесты, создающие сервис напрямую) токен
     // STORAGE_SERVICE не резолвится — создаём отдельный экземпляр по тем же
-    // переменным окружения. Не критично: без него просто не будет вложений в письмах.
+    // переменным окружения.
     if (storageService) {
       this.storageService = storageService;
     } else {
@@ -268,7 +264,7 @@ export class OrdersService {
         where: { id: user.sub },
       });
 
-      const customerEmail = dto.customerEmail || userProfile?.email || user.email;
+      const customerEmail = userProfile?.email || null;
       const fullName = [userProfile?.firstName, userProfile?.lastName].filter(Boolean).join(" ");
       const customerName = dto.customerName || (fullName.length > 0 ? fullName : "Покупатель");
       const customerPhone = dto.customerPhone !== undefined ? dto.customerPhone : userProfile?.phone || null;
@@ -404,6 +400,7 @@ export class OrdersService {
         currency: order.currency,
         status: order.status,
         customerEmail: order.customerEmail,
+        customerTelegram: userProfile?.telegramUsername ?? null,
         customerName: order.customerName,
         customerPhone: order.customerPhone,
         itemsCount: order.items.length,
@@ -417,29 +414,16 @@ export class OrdersService {
     },
     { maxWait: 15000, timeout: 25000 });
 
-    // 9. Неблокирующее письмо подтверждения оформления заказа
     const { _emailItems, ...publicResult } = createdResult;
-    if (publicResult.customerEmail) {
-      try {
-        await this.mailService.sendOrderCreatedEmail(
-          publicResult.customerEmail,
-          publicResult.orderNumber,
-          publicResult.totalAmount,
-          _emailItems
-        );
-      } catch (mailErr: any) {
-        console.warn("[ORDERS] Order created email delivery skipped/failed:", mailErr?.message || mailErr);
-      }
-    }
 
-    // 10. Неблокирующее уведомление в Telegram-канал администратора о новом заказе
+    // 9. Неблокирующее уведомление в Telegram-канал администратора о новом заказе
     try {
       await this.telegramService.notifyNewOrder({
         orderNumber: publicResult.orderNumber,
         totalAmount: publicResult.totalAmount,
         currency: publicResult.currency,
         customerName: publicResult.customerName,
-        customerEmail: publicResult.customerEmail,
+        customerTelegram: publicResult.customerTelegram,
         customerPhone: publicResult.customerPhone,
         items: _emailItems,
       });
@@ -547,7 +531,7 @@ export class OrdersService {
     if (searchTerm) {
       where.OR = [
         {
-          customerEmail: {
+          customerName: {
             contains: searchTerm,
             mode: "insensitive",
           },
@@ -556,6 +540,14 @@ export class OrdersService {
           orderNumber: {
             contains: searchTerm,
             mode: "insensitive",
+          },
+        },
+        {
+          user: {
+            telegramUsername: {
+              contains: searchTerm.replace(/^@/, ""),
+              mode: "insensitive",
+            },
           },
         },
       ];
@@ -571,7 +563,7 @@ export class OrdersService {
         include: {
           items: true,
           user: {
-            select: { id: true, email: true, firstName: true, lastName: true },
+            select: { id: true, email: true, telegramUsername: true, firstName: true, lastName: true },
           },
         },
       }),
@@ -615,7 +607,7 @@ export class OrdersService {
           orderBy: { createdAt: "desc" },
         },
         user: {
-          select: { id: true, email: true, firstName: true, lastName: true, phone: true },
+          select: { id: true, email: true, telegramUsername: true, firstName: true, lastName: true, phone: true },
         },
       },
     });

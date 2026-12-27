@@ -21,6 +21,10 @@ import {
   Trash2,
 } from "lucide-react";
 
+function displayHandle(u: User): string {
+  return u.telegramUsername ? `@${u.telegramUsername}` : "Ещё не входил(а)";
+}
+
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [total, setTotal] = useState(0);
@@ -43,9 +47,7 @@ export default function AdminUsersPage() {
   // Create Staff Modal State
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [createForm, setCreateForm] = useState({
-    email: "",
-    phone: "",
-    password: "",
+    telegramUsername: "",
     firstName: "",
     lastName: "",
     role: "CONTENT_MANAGER",
@@ -110,7 +112,7 @@ export default function AdminUsersPage() {
         )
       );
 
-      setActionSuccess(`Роль пользователя ${roleModalUser.email} изменена на ${selectedNewRole}`);
+      setActionSuccess(`Роль пользователя ${displayHandle(roleModalUser)} изменена на ${selectedNewRole}`);
       setRoleModalUser(null);
       setTimeout(() => setActionSuccess(null), 3000);
     } catch (err: any) {
@@ -123,8 +125,8 @@ export default function AdminUsersPage() {
   const handleToggleStatus = async (user: User) => {
     const newStatus = !user.isActive;
     const confirmMsg = newStatus
-      ? `Разблокировать пользователя ${user.email}?`
-      : `Вы уверены, что хотите заблокировать доступ пользователю ${user.email}?`;
+      ? `Разблокировать пользователя ${displayHandle(user)}?`
+      : `Вы уверены, что хотите заблокировать доступ пользователю ${displayHandle(user)}?`;
 
     if (!confirm(confirmMsg)) return;
 
@@ -138,7 +140,7 @@ export default function AdminUsersPage() {
       );
 
       setActionSuccess(
-        `Статус пользователя ${user.email} обновлен: ${newStatus ? "Активен" : "Заблокирован"}`
+        `Статус пользователя ${displayHandle(user)} обновлен: ${newStatus ? "Активен" : "Заблокирован"}`
       );
       setTimeout(() => setActionSuccess(null), 3000);
     } catch (err: any) {
@@ -158,15 +160,13 @@ export default function AdminUsersPage() {
       if (res.success && res.data) {
         setShowCreateModal(false);
         setCreateForm({
-          email: "",
-          phone: "",
-          password: "",
+          telegramUsername: "",
           firstName: "",
           lastName: "",
           role: "CONTENT_MANAGER",
         });
-        setActionSuccess(`Сотрудник ${res.data.email} добавлен`);
-        setTimeout(() => setActionSuccess(null), 3000);
+        setActionSuccess(`Сотрудник @${res.data.telegramUsername} приглашён — роль применится при первом входе через Telegram`);
+        setTimeout(() => setActionSuccess(null), 4000);
         fetchUsers(1);
       }
     } catch (err: any) {
@@ -179,7 +179,7 @@ export default function AdminUsersPage() {
   const handleDeleteUser = async (user: User) => {
     if (
       !confirm(
-        `Удалить аккаунт ${user.email} безвозвратно? Это действие нельзя отменить.`
+        `Удалить аккаунт ${displayHandle(user)} безвозвратно? Это действие нельзя отменить.`
       )
     ) {
       return;
@@ -189,7 +189,7 @@ export default function AdminUsersPage() {
       await api.delete(`/api/v1/admin/users/${user.id}`);
       setUsers((prev) => prev.filter((u) => u.id !== user.id));
       setTotal((prev) => Math.max(0, prev - 1));
-      setActionSuccess(`Аккаунт ${user.email} удалён`);
+      setActionSuccess(`Аккаунт ${displayHandle(user)} удалён`);
       setTimeout(() => setActionSuccess(null), 3000);
     } catch (err: any) {
       alert(err?.message || "Не удалось удалить пользователя");
@@ -269,7 +269,7 @@ export default function AdminUsersPage() {
             <Search className="w-4 h-4 text-atelier-muted absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Поиск по email, имени или телефону..."
+              placeholder="Поиск по Telegram, имени или телефону..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-9 pr-3 py-2 text-xs border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900"
@@ -338,7 +338,12 @@ export default function AdminUsersPage() {
                   return (
                     <tr key={u.id} className="hover:bg-atelier-subtle transition-colors">
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-brand-950">{u.email}</div>
+                        <div className="font-semibold text-brand-950">
+                          {displayHandle(u)}
+                          {u.isPending && (
+                            <span className="ml-1.5 text-xs font-normal text-amber-700">(ожидает входа)</span>
+                          )}
+                        </div>
                         <div className="text-xs text-atelier-muted">
                           {[u.firstName, u.lastName].filter(Boolean).join(" ") || "Имя не указано"}
                         </div>
@@ -484,7 +489,7 @@ export default function AdminUsersPage() {
             <div className="text-xs space-y-2">
               <p className="text-atelier-muted">
                 Пользователь:{" "}
-                <strong className="text-brand-950 block">{roleModalUser.email}</strong>
+                <strong className="text-brand-950 block">{displayHandle(roleModalUser)}</strong>
               </p>
               <p className="text-atelier-muted">
                 Текущая роль: <Badge variant="neutral">{roleModalUser.role}</Badge>
@@ -557,30 +562,19 @@ export default function AdminUsersPage() {
             <div className="space-y-3 text-xs">
               <div>
                 <label className="block font-semibold uppercase tracking-wider text-atelier-charcoal mb-1">
-                  Email
+                  Telegram username
                 </label>
                 <input
-                  type="email"
+                  type="text"
                   required
-                  value={createForm.email}
-                  onChange={(e) => setCreateForm((f) => ({ ...f, email: e.target.value }))}
+                  value={createForm.telegramUsername}
+                  onChange={(e) => setCreateForm((f) => ({ ...f, telegramUsername: e.target.value }))}
                   className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900"
-                  placeholder="employee@lekalozhiide.kg"
+                  placeholder="username (без @)"
                 />
-              </div>
-
-              <div>
-                <label className="block font-semibold uppercase tracking-wider text-atelier-charcoal mb-1">
-                  Телефон
-                </label>
-                <input
-                  type="tel"
-                  required
-                  value={createForm.phone}
-                  onChange={(e) => setCreateForm((f) => ({ ...f, phone: e.target.value }))}
-                  className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900"
-                  placeholder="+996 700 123 456"
-                />
+                <p className="mt-1 text-atelier-muted">
+                  Роль применится автоматически, как только этот человек впервые войдёт на сайт через Telegram.
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -606,24 +600,6 @@ export default function AdminUsersPage() {
                     className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900"
                   />
                 </div>
-              </div>
-
-              <div>
-                <label className="block font-semibold uppercase tracking-wider text-atelier-charcoal mb-1">
-                  Временный пароль
-                </label>
-                <input
-                  type="text"
-                  required
-                  minLength={8}
-                  value={createForm.password}
-                  onChange={(e) => setCreateForm((f) => ({ ...f, password: e.target.value }))}
-                  className="w-full px-3 py-2 border border-atelier-border rounded-sm focus:outline-none focus:border-brand-900 font-mono"
-                  placeholder="Мин. 8 символов, с заглавной буквой и цифрой"
-                />
-                <p className="mt-1 text-atelier-muted">
-                  Сообщите этот пароль сотруднику лично — он сможет сменить его после входа.
-                </p>
               </div>
 
               <div>

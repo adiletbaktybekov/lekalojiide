@@ -82,15 +82,17 @@ export default function ReturnsPage() {
                 <Link href={LEGAL_CONFIG.routes.contacts} className="text-brand-rose underline hover:text-brand-chocolate">
                   форму обратной связи
                 </Link>{" "}
-                либо на email{" "}
+                либо в{" "}
                 <a
-                  href={`mailto:${LEGAL_CONFIG.support.email}`}
+                  href={LEGAL_CONFIG.social.telegram}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-brand-rose underline hover:text-brand-chocolate"
                 >
-                  {LEGAL_CONFIG.support.email}
+                  Telegram
                 </a>{" "}
-                с темой <em>«Возврат: Заказ [номер заказа]»</em>. Укажите дату оплаты, email
-                аккаунта и описание проблемы (при технической ошибке — скриншот).
+                с темой <em>«Возврат: Заказ [номер заказа]»</em>. Укажите дату оплаты, номер заказа
+                и описание проблемы (при технической ошибке — скриншот).
               </p>
               <div className="p-4 bg-brand-ivory border border-brand-beige rounded-xl flex items-start gap-2.5 text-xs text-brand-500">
                 <AlertCircle className="w-4 h-4 text-brand-rose shrink-0 mt-0.5" />

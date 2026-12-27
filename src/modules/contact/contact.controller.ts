@@ -12,11 +12,11 @@ export const ContactFormSchema = z.object({
     .trim()
     .min(2, "Укажите имя (минимум 2 символа)")
     .max(120, "Имя слишком длинное (максимум 120 символов)"),
-  email: z
+  contact: z
     .string()
     .trim()
-    .email("Укажите корректный адрес электронной почты")
-    .max(255, "Email слишком длинный"),
+    .min(5, "Укажите телефон или Telegram для связи")
+    .max(120, "Слишком длинное значение"),
   topic: z.enum(["order", "pattern", "payment", "technical", "other"], {
     message: "Выберите корректную тему обращения",
   }),
@@ -110,7 +110,7 @@ export class ContactController {
     const referenceId = `LZ-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
     const receivedAt = new Date().toISOString();
 
-    // Логируем только обезличенные метаданные (без PII: без email, имени и текста сообщения)
+    // Логируем только обезличенные метаданные (без PII: без контакта, имени и текста сообщения)
     console.log(
       `[ContactController] Inquiry received: ref=${referenceId}, topic=${data.topic}, hasOrder=${Boolean(data.orderNumber)}`
     );
@@ -119,7 +119,7 @@ export class ContactController {
       referenceId,
       receivedAt,
       message:
-        "Ваше обращение принято. Служба поддержки ответит на указанный email в рабочее время.",
+        "Ваше обращение принято. Служба поддержки свяжется с вами по указанному контакту в рабочее время.",
     };
 
     return {

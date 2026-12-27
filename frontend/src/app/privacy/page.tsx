@@ -58,9 +58,9 @@ export default function PrivacyPage() {
             <section className="space-y-3">
               <h2 className="font-serif text-lg font-bold text-brand-chocolate">4. Права субъекта персональных данных</h2>
               <p>
-                Пользователь вправе запросить выгрузку своих персональных данных либо потребовать их удаления, направив запрос на адрес{" "}
-                <a href={`mailto:${LEGAL_CONFIG.support.email}`} className="text-brand-rose underline hover:text-brand-chocolate">
-                  {LEGAL_CONFIG.support.email}
+                Пользователь вправе запросить выгрузку своих персональных данных либо потребовать их удаления, направив запрос{" "}
+                <a href={LEGAL_CONFIG.social.telegram} target="_blank" rel="noopener noreferrer" className="text-brand-rose underline hover:text-brand-chocolate">
+                  в Telegram
                 </a>
                 . Сведения об операторе персональных данных: {LEGAL_CONFIG.seller.legalName}.
               </p>

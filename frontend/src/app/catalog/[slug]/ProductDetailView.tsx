@@ -2075,17 +2075,12 @@ export default function ProductDetailView({
               Вход для оформления выкроек
             </h3>
             <p className="text-xs text-atelier-muted mt-2 leading-relaxed">
-              Чтобы добавить выкройку в корзину и моментально получить приобретённые файлы в вашем личном кабинете, войдите или зарегистрируйтесь.
+              Чтобы добавить выкройку в корзину и моментально получить приобретённые файлы в вашем личном кабинете, войдите через Telegram.
             </p>
 
             <div className="mt-6 flex flex-col space-y-3">
               <Link href={`/login?redirect=/catalog/${slug}`} onClick={() => setAuthPromptOpen(false)}>
-                <Button className="w-full">Войти в аккаунт</Button>
-              </Link>
-              <Link href={`/register?redirect=/catalog/${slug}`} onClick={() => setAuthPromptOpen(false)}>
-                <Button variant="outline" className="w-full">
-                  Зарегистрироваться
-                </Button>
+                <Button className="w-full">Войти через Telegram</Button>
               </Link>
               <button
                 onClick={() => setAuthPromptOpen(false)}

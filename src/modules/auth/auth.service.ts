@@ -1,19 +1,10 @@
 import * as crypto from "node:crypto";
 import { PrismaClient, Role, User, UserSession } from "@prisma/client";
-import {
-  RegisterDto,
-  RegisterDtoSchema,
-  LoginDto,
-  LoginDtoSchema,
-  UpdateProfileDtoSchema,
-  sanitizeUser,
-  SafeUser,
-  normalizePhone,
-} from "./auth.dto";
-import { IMailService } from "./mail.service";
-import { hashPassword, verifyPassword, generateSecureToken, hashToken } from "../../utils/crypto";
+import { UpdateProfileDtoSchema, sanitizeUser, SafeUser } from "./auth.dto";
+import { TelegramAuthDtoSchema, verifyTelegramAuth, isTelegramAuthFresh } from "./telegram-login.util";
+import { generateSecureToken, hashToken } from "../../utils/crypto";
 import { signAccessToken } from "../../utils/jwt";
-import { ConflictError, UnauthorizedError, ForbiddenError, NotFoundError, UnprocessableEntityError } from "../../utils/errors";
+import { UnauthorizedError, ForbiddenError, NotFoundError, UnprocessableEntityError } from "../../utils/errors";
 import { InMemoryRateLimiter } from "../../utils/rate-limiter";
 import { prisma as defaultPrisma } from "../../lib/prisma";
 
@@ -32,171 +23,94 @@ export interface AuthResult {
 export class AuthService {
   private prisma: PrismaClient;
   private rateLimiter: InMemoryRateLimiter;
-  private mailService?: IMailService;
-  private registerRateLimiter: InMemoryRateLimiter;
 
-  constructor(
-    prismaClient?: PrismaClient,
-    rateLimiter?: InMemoryRateLimiter,
-    mailService?: IMailService,
-    registerRateLimiter?: InMemoryRateLimiter
-  ) {
+  constructor(prismaClient?: PrismaClient, rateLimiter?: InMemoryRateLimiter) {
     this.prisma = prismaClient || defaultPrisma;
     this.rateLimiter = rateLimiter || new InMemoryRateLimiter();
-    this.mailService = mailService;
-    this.registerRateLimiter =
-      registerRateLimiter ||
-      new InMemoryRateLimiter(
-        15 * 60 * 1000, // 15 минут
-        10,             // максимум 10 попыток регистрации с одного IP
-        10_000,
-        "REGISTER_RATE_LIMITED",
-        "Слишком много попыток регистрации. Повторите попытку позже."
-      );
   }
 
   /**
-   * Регистрация нового покупателя с транзакционной гарантией целостности БД
+   * Вход/регистрация через Telegram Login Widget.
+   * Если telegram-аккаунт уже привязан — входим в него.
+   * Если сотрудника пригласили по @username (isPending) — привязываем telegram_id к приглашению.
+   * Иначе создаём нового покупателя.
    */
-  async register(rawDto: unknown, metadata: SessionMetadata = {}): Promise<AuthResult> {
-    // H-04: Защита от массовой спам-регистрации (rate limiting по IP)
-    const registerRateKey = `register:${metadata.ipAddress || "ip"}`;
-    this.registerRateLimiter.check(registerRateKey);
-
-    const parseResult = RegisterDtoSchema.safeParse(rawDto);
-    if (!parseResult.success) {
-      this.registerRateLimiter.increment(registerRateKey);
-      throw new UnprocessableEntityError("VALIDATION_ERROR", "Ошибка валидации данных регистрации", parseResult.error.format());
+  async loginWithTelegram(rawDto: unknown, metadata: SessionMetadata = {}): Promise<AuthResult> {
+    const botToken = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
+    if (!botToken) {
+      throw new UnauthorizedError("TELEGRAM_LOGIN_UNAVAILABLE", "Вход через Telegram временно недоступен");
     }
 
-    this.registerRateLimiter.increment(registerRateKey);
-
+    const parseResult = TelegramAuthDtoSchema.safeParse(rawDto);
+    if (!parseResult.success) {
+      throw new UnprocessableEntityError("VALIDATION_ERROR", "Некорректные данные от Telegram", parseResult.error.format());
+    }
     const dto = parseResult.data;
 
-    // Проверка уникальности email
-    const existing = await this.prisma.user.findUnique({
-      where: { email: dto.email },
-    });
+    const rateLimitKey = `tg:${metadata.ipAddress || "ip"}:${dto.id}`;
+    this.rateLimiter.check(rateLimitKey);
 
-    if (existing) {
-      throw new ConflictError("EMAIL_ALREADY_EXISTS", "Пользователь с таким email уже зарегистрирован");
+    if (!verifyTelegramAuth(dto, botToken)) {
+      this.rateLimiter.increment(rateLimitKey);
+      throw new UnauthorizedError("TELEGRAM_AUTH_INVALID", "Не удалось подтвердить данные Telegram");
     }
 
-    // Проверка уникальности телефона (основной идентификатор для входа покупателей)
-    const existingPhone = await this.prisma.user.findUnique({
-      where: { phone: dto.phone },
-    });
-
-    if (existingPhone) {
-      throw new ConflictError("PHONE_ALREADY_EXISTS", "Пользователь с таким номером телефона уже зарегистрирован");
+    if (!isTelegramAuthFresh(dto.auth_date)) {
+      this.rateLimiter.increment(rateLimitKey);
+      throw new UnauthorizedError("TELEGRAM_AUTH_EXPIRED", "Данные авторизации Telegram устарели, попробуйте снова");
     }
 
-    // Хэширование пароля с помощью Argon2id
-    const passwordHash = await hashPassword(dto.password);
+    this.rateLimiter.reset(rateLimitKey);
 
-    // Транзакционное создание пользователя и первой сессии для атомарности
-    let authResult: AuthResult;
-    if (typeof this.prisma.$transaction === "function") {
-      authResult = await this.prisma.$transaction(async (tx) => {
-        const user = await tx.user.create({
-          data: {
-            email: dto.email,
-            passwordHash,
-            firstName: dto.firstName,
-            lastName: dto.lastName,
-            phone: dto.phone,
-            role: Role.CUSTOMER,
-            isEmailVerified: false,
-            isActive: true,
-          },
+    const telegramId = BigInt(dto.id);
+    const profileFields = {
+      telegramUsername: dto.username ? dto.username.toLowerCase() : null,
+      telegramFirstName: dto.first_name || null,
+      telegramLastName: dto.last_name || null,
+      telegramPhotoUrl: dto.photo_url || null,
+    };
+
+    let user = await this.prisma.user.findUnique({ where: { telegramId } });
+
+    if (!user && profileFields.telegramUsername) {
+      // Существующая запись без telegram_id: приглашённый сотрудник (isPending) либо
+      // уже имеющийся аккаунт (например, админ), у которого заранее проставлен username —
+      // первый вход через виджет привязывает telegram_id к этой записи, а не создаёт новую.
+      const existing = await this.prisma.user.findFirst({
+        where: { telegramId: null, telegramUsername: profileFields.telegramUsername },
+      });
+      if (existing) {
+        user = await this.prisma.user.update({
+          where: { id: existing.id },
+          data: { telegramId, isPending: false, ...profileFields },
         });
-
-        return this.createSession(user.id, user.email, user.role, metadata, sanitizeUser(user), tx as unknown as PrismaClient);
-      });
-    } else {
-      // Создание пользователя без транзакции (для простых mock-окружений)
-      const user = await this.prisma.user.create({
-        data: {
-          email: dto.email,
-          passwordHash,
-          firstName: dto.firstName,
-          lastName: dto.lastName,
-          phone: dto.phone,
-          role: Role.CUSTOMER,
-          isEmailVerified: false,
-          isActive: true,
-        },
-      });
-
-      authResult = await this.createSession(user.id, user.email, user.role, metadata, sanitizeUser(user));
-    }
-
-    // Неблокирующая отправка приветственного письма после успешной регистрации
-    if (this.mailService) {
-      const displayName =
-        [authResult.user.firstName, authResult.user.lastName].filter(Boolean).join(" ").trim() ||
-        "Покупатель";
-      try {
-        await this.mailService.sendRegistrationWelcomeEmail(authResult.user.email, displayName);
-      } catch (mailErr: any) {
-        console.warn("[AUTH] Welcome email delivery skipped/failed:", mailErr?.message || mailErr);
       }
     }
 
-    return authResult;
-  }
-
-  /**
-   * Вход по телефону (покупатели) или email (админы/контент-менеджеры) + паролю
-   */
-  async login(rawDto: unknown, metadata: SessionMetadata = {}): Promise<AuthResult> {
-    const parseResult = LoginDtoSchema.safeParse(rawDto);
-    if (!parseResult.success) {
-      throw new UnprocessableEntityError("VALIDATION_ERROR", "Ошибка валидации данных входа", parseResult.error.format());
-    }
-
-    const dto = parseResult.data;
-    const isEmailIdentifier = dto.identifier.includes("@");
-    const normalizedIdentifier = isEmailIdentifier
-      ? dto.identifier.trim().toLowerCase()
-      : normalizePhone(dto.identifier);
-    const rateLimitKey = `${metadata.ipAddress || "ip"}:${normalizedIdentifier}`;
-
-    // Защита от brute-force перебора паролей
-    this.rateLimiter.check(rateLimitKey);
-
-    let user = await this.prisma.user.findUnique({
-      where: isEmailIdentifier ? { email: normalizedIdentifier } : { phone: normalizedIdentifier },
-    });
-
-    // Телефон мог быть введён без ведущего "+" (например, "996707900627") —
-    // пробуем ещё раз с "+", прежде чем признать учётные данные неверными.
-    if (!user && !isEmailIdentifier && !normalizedIdentifier.startsWith("+")) {
-      user = await this.prisma.user.findUnique({
-        where: { phone: `+${normalizedIdentifier}` },
+    if (!user) {
+      user = await this.prisma.user.create({
+        data: {
+          telegramId,
+          role: Role.CUSTOMER,
+          isActive: true,
+          isPending: false,
+          ...profileFields,
+        },
       });
-    }
-
-    if (!user || !user.passwordHash) {
-      this.rateLimiter.increment(rateLimitKey);
-      throw new UnauthorizedError("INVALID_CREDENTIALS", "Неверный телефон/email или пароль");
+    } else if (
+      user.telegramUsername !== profileFields.telegramUsername ||
+      user.telegramFirstName !== profileFields.telegramFirstName ||
+      user.telegramLastName !== profileFields.telegramLastName ||
+      user.telegramPhotoUrl !== profileFields.telegramPhotoUrl
+    ) {
+      user = await this.prisma.user.update({ where: { id: user.id }, data: profileFields });
     }
 
     if (!user.isActive) {
       throw new ForbiddenError("ACCOUNT_SUSPENDED", "Учетная запись заблокирована администратором");
     }
 
-    // Проверка пароля Argon2id
-    const isPasswordValid = await verifyPassword(user.passwordHash, dto.password);
-    if (!isPasswordValid) {
-      this.rateLimiter.increment(rateLimitKey);
-      throw new UnauthorizedError("INVALID_CREDENTIALS", "Неверный телефон/email или пароль");
-    }
-
-    // Сброс счетчика неудачных попыток при успешной аутентификации
-    this.rateLimiter.reset(rateLimitKey);
-
-    return this.createSession(user.id, user.email, user.role, metadata, sanitizeUser(user));
+    return this.createSession(user.id, user.role, metadata, sanitizeUser(user));
   }
 
   /**
@@ -267,7 +181,6 @@ export class AuthService {
 
     const accessToken = signAccessToken({
       sub: session.user.id,
-      email: session.user.email,
       role: session.user.role,
       sessionId: session.id,
     });
@@ -434,7 +347,6 @@ export class AuthService {
    */
   private async createSession(
     userId: string,
-    email: string,
     role: Role,
     metadata: SessionMetadata,
     safeUser: SafeUser,
@@ -460,7 +372,6 @@ export class AuthService {
 
     const accessToken = signAccessToken({
       sub: userId,
-      email,
       role,
       sessionId: session.id,
     });

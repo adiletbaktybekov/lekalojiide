@@ -21,7 +21,6 @@ import {
   UnauthorizedError,
   ServiceUnavailableError,
 } from "../../utils/errors";
-import { IMailService, createMailService } from "../auth/mail.service";
 import { grantPurchaseEntitlements } from "../orders/grant-purchase-entitlements";
 import { isManualTransferGateway } from "../manual-payments/manual-payment.policy";
 
@@ -59,14 +58,12 @@ export class PaymentsService {
   private prisma: PrismaClient;
   private gateway: IPaymentGateway;
   private freedomPayGateway: FreedomPayGateway;
-  private mailService: IMailService;
 
   constructor(
     @Optional() @Inject(PAYMENT_GATEWAY) gateway?: IPaymentGateway,
     @Optional() prismaService?: PrismaService,
     @Optional() customPrisma?: PrismaClient,
-    @Optional() freedomPayGateway?: FreedomPayGateway,
-    @Optional() mailService?: IMailService
+    @Optional() freedomPayGateway?: FreedomPayGateway
   ) {
     this.gateway = gateway || new MockPaymentGateway();
     this.freedomPayGateway = freedomPayGateway || new FreedomPayGateway();
@@ -77,7 +74,6 @@ export class PaymentsService {
     } else {
       this.prisma = defaultPrisma;
     }
-    this.mailService = mailService || createMailService();
   }
 
   /**
@@ -220,7 +216,7 @@ export class PaymentsService {
       orderNumber: order.orderNumber,
       amount: Number(order.totalAmount),
       currency: order.currency,
-      customerEmail: order.customerEmail,
+      customerEmail: order.customerEmail || "",
       customerName: order.customerName,
       customerPhone: order.customerPhone,
       idempotencyKey,
@@ -599,35 +595,7 @@ export class PaymentsService {
     },
     { maxWait: 15000, timeout: 25000 });
 
-    // 5. Неблокирующая отправка транзакционных писем после фиксации транзакции БД
-    if (postCommitNotification) {
-      const notif = postCommitNotification as
-        | { type: "PAID"; email: string; orderNumber: string; items: Array<{ title: string; size: string }> }
-        | { type: "FAILED"; email: string; orderNumber: string };
-      const frontendBase = (process.env.FRONTEND_URL || "https://lekalojiide.vercel.app").replace(/\/+$/, "");
-      try {
-        if (notif.type === "PAID") {
-          await this.mailService.sendPaymentSuccessEmail(
-            notif.email,
-            notif.orderNumber,
-            `${frontendBase}/cabinet/library`
-          );
-          await this.mailService.sendDigitalDeliveryEmail(
-            notif.email,
-            notif.orderNumber,
-            notif.items
-          );
-        } else {
-          await this.mailService.sendPaymentFailedEmail(
-            notif.email,
-            notif.orderNumber,
-            `${frontendBase}/cabinet`
-          );
-        }
-      } catch (mailErr: any) {
-        console.warn("[PAYMENTS] Post-webhook email delivery skipped/failed:", mailErr?.message || mailErr);
-      }
-    }
+    // Уведомления о заказе доступны покупателю в личном кабинете (вход через Telegram) — почта не используется.
 
     return txResult;
   }

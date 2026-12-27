@@ -87,7 +87,7 @@ export class StatsAdminController {
         orderBy: { createdAt: "desc" },
         select: {
           id: true,
-          email: true,
+          telegramUsername: true,
           role: true,
           firstName: true,
           lastName: true,

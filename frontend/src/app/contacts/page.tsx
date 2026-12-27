@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
-import { Mail, Clock, Phone, MessageSquare } from "lucide-react";
+import { Clock, Phone, MessageSquare } from "lucide-react";
 import { LEGAL_CONFIG } from "../../config/legal";
 import { ContactForm } from "../../components/contact/ContactForm";
 
@@ -34,17 +34,19 @@ export default function ContactsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="p-5 border border-brand-beige rounded-xl bg-brand-ivory space-y-3">
               <div className="flex items-center gap-2.5 text-brand-chocolate">
-                <Mail className="w-5 h-5 text-brand-rose" />
+                <MessageSquare className="w-5 h-5 text-brand-rose" />
                 <h2 className="font-serif font-medium text-base">Служба поддержки</h2>
               </div>
               <p className="text-sm text-brand-500 leading-relaxed">
                 По вопросам заказов, печати и технической поддержки:
               </p>
               <a
-                href={`mailto:${LEGAL_CONFIG.support.email}`}
-                className="inline-block text-sm font-semibold font-mono text-brand-rose hover:text-brand-chocolate transition-colors break-all"
+                href={LEGAL_CONFIG.social.telegram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block text-sm font-semibold text-brand-rose hover:text-brand-chocolate transition-colors break-all"
               >
-                {LEGAL_CONFIG.support.email}
+                Написать в Telegram
               </a>
               <div className="flex items-center gap-2 text-xs text-brand-500 pt-1">
                 <Phone className="w-4 h-4 text-brand-rose shrink-0" />

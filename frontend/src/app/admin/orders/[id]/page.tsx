@@ -278,10 +278,10 @@ export default function AdminOrderDetailPage() {
 
               <div>
                 <span className="text-xs uppercase tracking-wider text-atelier-muted block">
-                  Email покупателя
+                  Telegram покупателя
                 </span>
                 <span className="font-medium text-brand-950">
-                  {order.customerEmail}
+                  {order.user?.telegramUsername ? `@${order.user.telegramUsername}` : "—"}
                 </span>
               </div>
 
@@ -304,7 +304,7 @@ export default function AdminOrderDetailPage() {
                       href={`/admin/users`}
                       className="text-brand-700 hover:underline"
                     >
-                      {order.user?.email || order.userId || order.user?.id}
+                      {order.user?.telegramUsername ? `@${order.user.telegramUsername}` : order.userId || order.user?.id}
                     </Link>
                   ) : (
                     "Гостевой заказ"

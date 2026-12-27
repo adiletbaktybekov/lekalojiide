@@ -3,7 +3,6 @@ export const LEGAL_CONFIG = {
   jurisdiction: "Кыргызская Республика",
   city: "г. Бишкек",
   support: {
-    email: "mataikizijide1990@gmail.com",
     phone: "+996 707 900 627",
     hours: "Пн–Пт, 10:00 – 19:00 (KGT / UTC+6)",
   },

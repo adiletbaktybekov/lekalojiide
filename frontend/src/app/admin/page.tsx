@@ -294,7 +294,7 @@ export default function AdminDashboardPage() {
                         {o.orderNumber}
                       </td>
                       <td className="py-3 px-4 text-atelier-charcoal max-w-[150px] truncate">
-                        {o.customerEmail}
+                        {o.customerEmail || "—"}
                       </td>
                       <td className="py-3 px-4 font-semibold text-brand-950">
                         {Number(o.totalAmount).toLocaleString("ru-RU")} KGS
@@ -358,7 +358,7 @@ export default function AdminDashboardPage() {
               <table className="w-full text-left text-xs">
                 <thead className="bg-atelier-surface text-atelier-muted uppercase tracking-wider text-xs border-b border-atelier-border">
                   <tr>
-                    <th className="py-2.5 px-4">Email</th>
+                    <th className="py-2.5 px-4">Telegram</th>
                     <th className="py-2.5 px-4">Имя</th>
                     <th className="py-2.5 px-4">Роль</th>
                     <th className="py-2.5 px-4">Статус</th>
@@ -368,7 +368,7 @@ export default function AdminDashboardPage() {
                   {stats.recentUsers.map((u) => (
                     <tr key={u.id} className="hover:bg-atelier-subtle transition-colors">
                       <td className="py-3 px-4 font-medium text-brand-950">
-                        {u.email}
+                        {u.telegramUsername ? `@${u.telegramUsername}` : "—"}
                       </td>
                       <td className="py-3 px-4 text-atelier-charcoal">
                         {[u.firstName, u.lastName].filter(Boolean).join(" ") || "—"}

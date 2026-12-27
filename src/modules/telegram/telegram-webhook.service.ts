@@ -107,7 +107,6 @@ export class TelegramWebhookService {
     }
     const actor: AccessTokenPayload = {
       sub: admin.id,
-      email: admin.email,
       role: Role.ADMIN,
       sessionId: "telegram-bot",
     };

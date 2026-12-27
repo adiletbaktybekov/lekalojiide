@@ -10,7 +10,7 @@ import PaymentMethodsPage from "../payment-methods/page";
 interface PendingOrder {
   orderId: string;
   orderNumber: string;
-  customerEmail: string;
+  customerTelegram: string | null;
   customerName: string;
   items: string[];
   totalAmount: number;
@@ -60,7 +60,8 @@ function PendingQueueTab() {
               <p className="text-sm text-brand-taupe">Сумма заказа {money(o.totalAmount, "KGS")}</p>
             )}
             <p className="mt-1 text-sm">
-              {o.orderNumber}, {o.customerName}, {o.customerEmail}
+              {o.orderNumber}, {o.customerName}
+              {o.customerTelegram ? `, @${o.customerTelegram}` : ""}
             </p>
             <p className="text-sm text-brand-taupe truncate">{o.items.join(", ")}</p>
             {o.customerNotifiedAt && (

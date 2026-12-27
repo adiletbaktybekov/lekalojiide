@@ -18,8 +18,13 @@ export function Footer() {
             <p className="mt-5 max-w-xs text-sm text-white/80">
               Цифровые выкройки одежды в PDF. Цены в сомах.
             </p>
-            <a href={`mailto:${LEGAL_CONFIG.support.email}`} className="mt-4 inline-block font-semibold underline underline-offset-4 hover:text-tape">
-              {LEGAL_CONFIG.support.email}
+            <a
+              href={LEGAL_CONFIG.social.telegram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-block font-semibold underline underline-offset-4 hover:text-tape"
+            >
+              Написать в Telegram
             </a>
             <div className="mt-5 flex items-center space-x-3">
               <a

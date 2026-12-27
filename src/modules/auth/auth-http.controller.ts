@@ -13,8 +13,8 @@ import {
 } from "@nestjs/common";
 import { Request, Response } from "express";
 import { AuthService } from "./auth.service";
-import { PasswordResetService } from "./password-reset.service";
 import { extractAuthUser } from "./auth.guard";
+import { fetchTelegramBotUsername } from "./telegram-login.util";
 import {
   getRefreshTokenCookieOptions,
   getClearCookieOptions,
@@ -29,99 +29,38 @@ import { ForbiddenError } from "../../utils/errors";
  */
 @Controller("auth")
 export class AuthHttpController {
-  private resetService: PasswordResetService;
-
-  constructor(
-    private readonly authService: AuthService,
-    passwordResetService?: PasswordResetService
-  ) {
-    this.resetService =
-      passwordResetService || new PasswordResetService(undefined, this.authService);
-  }
+  constructor(private readonly authService: AuthService) {}
 
   /**
-   * POST /api/v1/auth/forgot-password
-   * Запрос на восстановление пароля по email
+   * GET /api/v1/auth/telegram/widget-config
+   * Username бота — для встраивания Telegram Login Widget на фронтенде
    */
-  @Post("forgot-password")
+  @Get("telegram/widget-config")
   @HttpCode(HttpStatus.OK)
-  async forgotPassword(
-    @Body() body: unknown,
-    @Req() req: Request
-  ) {
-    this.checkOrigin(req);
-    const requestOrigin = typeof req.headers.origin === "string" ? req.headers.origin : undefined;
-    const result = await this.resetService.requestReset(body, this.getIp(req), requestOrigin);
+  async telegramWidgetConfig() {
+    const botToken = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
+    const botUsername = botToken ? await fetchTelegramBotUsername(botToken) : null;
     return {
       success: true,
-      data: result,
+      data: { botUsername },
       meta: { timestamp: new Date().toISOString() },
     };
   }
 
   /**
-   * POST /api/v1/auth/reset-password
-   * Установка нового пароля по одноразовому криптографическому токену
+   * POST /api/v1/auth/telegram
+   * Вход/регистрация через Telegram Login Widget
    */
-  @Post("reset-password")
+  @Post("telegram")
   @HttpCode(HttpStatus.OK)
-  async resetPassword(
-    @Body() body: unknown,
-    @Req() req: Request
-  ) {
-    this.checkOrigin(req);
-    const result = await this.resetService.resetPassword(body, this.getIp(req));
-    return {
-      success: true,
-      data: result,
-      meta: { timestamp: new Date().toISOString() },
-    };
-  }
-
-  /**
-   * POST /api/v1/auth/register
-   * Регистрация нового покупателя
-   */
-  @Post("register")
-  @HttpCode(HttpStatus.CREATED)
-  async register(
+  async loginWithTelegram(
     @Body() body: unknown,
     @Req() req: Request,
     @Res({ passthrough: true }) reply: Response
   ) {
     this.checkOrigin(req);
 
-    const result = await this.authService.register(body, {
-      ipAddress: this.getIp(req),
-      userAgent: req.headers["user-agent"],
-    });
-
-    this.setRefreshCookie(reply, result.refreshToken);
-
-    return {
-      success: true,
-      data: {
-        user: result.user,
-        accessToken: result.accessToken,
-      },
-      meta: { timestamp: new Date().toISOString() },
-    };
-  }
-
-  /**
-   * POST /api/v1/auth/login
-   * Вход по email и паролю
-   */
-  @Post("login")
-  @HttpCode(HttpStatus.OK)
-  async login(
-    @Body() body: unknown,
-    @Req() req: Request,
-    @Res({ passthrough: true }) reply: Response
-  ) {
-    this.checkOrigin(req);
-
-    const result = await this.authService.login(body, {
+    const result = await this.authService.loginWithTelegram(body, {
       ipAddress: this.getIp(req),
       userAgent: req.headers["user-agent"],
     });

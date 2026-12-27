@@ -8,7 +8,7 @@ export interface NewOrderNotificationData {
   totalAmount: number;
   currency: string;
   customerName: string;
-  customerEmail: string;
+  customerTelegram: string | null;
   customerPhone: string | null;
   items: Array<{ title: string; size: string; format: string }>;
 }
@@ -21,7 +21,7 @@ export interface PaymentReportedNotificationData {
   totalAmount: number;
   currency: string;
   customerName: string;
-  customerEmail: string;
+  customerTelegram: string | null;
   senderName: string | null;
   hasReceipt: boolean;
 }
@@ -36,11 +36,11 @@ export function buildNewOrderMessage(order: NewOrderNotificationData): string {
     ? order.items.map((it) => `• ${it.title} (${it.size}, ${it.format})`).join("\n")
     : "—";
   const phoneLine = order.customerPhone ? `\nТелефон: ${order.customerPhone}` : "";
+  const telegramLine = order.customerTelegram ? `\nTelegram: @${order.customerTelegram}` : "";
   return (
     `🛍 Новый заказ ${order.orderNumber}\n` +
     `Сумма: ${order.totalAmount} ${order.currency}\n` +
-    `Покупатель: ${order.customerName}${phoneLine}\n` +
-    `Email: ${order.customerEmail}\n\n` +
+    `Покупатель: ${order.customerName}${phoneLine}${telegramLine}\n\n` +
     `Товары (${order.items.length}):\n${itemsText}`
   );
 }
@@ -48,10 +48,11 @@ export function buildNewOrderMessage(order: NewOrderNotificationData): string {
 export function buildPaymentReportedMessage(data: PaymentReportedNotificationData): string {
   const senderLine = data.senderName ? `\nОтправитель перевода: ${data.senderName}` : "";
   const receiptLine = data.hasReceipt ? "\nЧек прикреплён — нажмите «Показать чек»." : "\nЧек не прикреплён.";
+  const telegramSuffix = data.customerTelegram ? ` (@${data.customerTelegram})` : "";
   return (
     `💳 Покупатель сообщил о переводе — заказ ${data.orderNumber}\n` +
     `К оплате: ${data.payableAmount} ${data.payableCurrency} (заказ на ${data.totalAmount} ${data.currency})\n` +
-    `Покупатель: ${data.customerName} (${data.customerEmail})${senderLine}${receiptLine}\n\n` +
+    `Покупатель: ${data.customerName}${telegramSuffix}${senderLine}${receiptLine}\n\n` +
     `Проверьте зачисление в банке перед подтверждением — скриншот/чек это не доказывает.`
   );
 }

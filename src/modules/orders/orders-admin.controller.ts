@@ -146,14 +146,6 @@ export class OrdersAdminController {
     return this.ok(await this.actions.deleteOrder(user, orderId));
   }
 
-  /** POST /api/v1/admin/orders/:id/resend-notification — повторить письмо по текущему статусу (только ADMIN) */
-  @Post(":id/resend-notification")
-  @HttpCode(HttpStatus.OK)
-  async resend(@Param("id", ORDER_ID) orderId: string, @Req() req: Request) {
-    const user = this.authenticateAdmin(req);
-    return this.ok(await this.actions.resendNotification(user, orderId));
-  }
-
   private ok<T>(data: T) {
     return { success: true, data, meta: { timestamp: new Date().toISOString() } };
   }

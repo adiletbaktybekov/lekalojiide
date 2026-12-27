@@ -66,9 +66,9 @@ export default function PaymentInfoPage() {
         <div>
           <h2 className="text-2xl">Деньги ушли, а файлы не открылись</h2>
           <p className="mt-2 text-brand-500">
-            Напишите на{" "}
-            <a className="underline" href={`mailto:${LEGAL_CONFIG.support.email}`}>
-              {LEGAL_CONFIG.support.email}
+            Напишите нам{" "}
+            <a className="underline" href={LEGAL_CONFIG.social.telegram} target="_blank" rel="noopener noreferrer">
+              в Telegram
             </a>{" "}
             и укажите номер заказа и операции. Мы отвечаем {LEGAL_CONFIG.support.hours}. Условия возврата описаны{" "}
             <Link href={LEGAL_CONFIG.routes.returns} className="underline">

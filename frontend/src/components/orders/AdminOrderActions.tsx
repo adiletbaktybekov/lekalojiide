@@ -8,7 +8,7 @@ import { Button } from "../ui/Button";
 interface History {
   access: { active: number; revoked: number };
   createdAt: string;
-  events: Array<{ id: string; at: string; actorEmail: string | null; actorRole: string | null; details: any }>;
+  events: Array<{ id: string; at: string; actorTelegram: string | null; actorRole: string | null; details: any }>;
 }
 
 interface PatternFile {
@@ -38,7 +38,6 @@ const EVENT: Record<string, string> = {
   ORDER_CANCELLED: "Заказ отменён",
   ACCESS_REVOKED: "Доступ к файлам закрыт",
   ACCESS_RESTORED: "Доступ к файлам открыт",
-  NOTIFICATION_RESENT: "Письмо отправлено повторно",
 };
 
 const stamp = (iso: string) => new Date(iso).toLocaleString("ru-RU");
@@ -185,14 +184,11 @@ export function AdminOrderActions({ order, onChanged }: { order: any; onChanged:
     }
   };
 
-  const mail = (data: any) =>
-    data?.emailAccepted ? " PDF отправлен покупателю на email." : " Письмо не ушло: проверьте настройки почты и отправьте его повторно.";
-
   const submitReason = (action: Exclude<Action, "confirm">) => {
     if (action === "reject")
-      return run(`/api/v1/admin/manual-payments/${order.id}/reject`, { reason }, (d) => `Перевод отклонён.${mail(d)}`);
+      return run(`/api/v1/admin/manual-payments/${order.id}/reject`, { reason }, () => "Перевод отклонён.");
     if (action === "cancel")
-      return run(`/api/v1/admin/orders/${order.id}/cancel`, { reason }, (d) => `Заказ отменён.${mail(d)}`);
+      return run(`/api/v1/admin/orders/${order.id}/cancel`, { reason }, () => "Заказ отменён.");
     return run(`/api/v1/admin/orders/${order.id}/access`, { action, reason }, (d) =>
       action === "revoke" ? `Доступ закрыт, файлов: ${d.changed}.` : `Доступ открыт, файлов: ${d.changed}.`
     );
@@ -282,19 +278,6 @@ export function AdminOrderActions({ order, onChanged }: { order: any; onChanged:
             Вернуть доступ
           </Button>
         )}
-        {order.status !== "REFUNDED" && (
-          <Button
-            variant="ghost"
-            disabled={busy}
-            onClick={() =>
-              run(`/api/v1/admin/orders/${order.id}/resend-notification`, {}, (d) =>
-                d.emailAccepted ? "Письмо передано почтовому сервису." : "Письмо не ушло: проверьте настройки почты."
-              )
-            }
-          >
-            Отправить письмо ещё раз
-          </Button>
-        )}
       </div>
 
       {open === "confirm" && (
@@ -305,7 +288,7 @@ export function AdminOrderActions({ order, onChanged }: { order: any; onChanged:
             run(
               `/api/v1/admin/manual-payments/${order.id}/confirm`,
               { evidenceType: "BANK_CREDIT", bankReference: reference },
-              (d) => (d.idempotent ? "Оплата уже была подтверждена раньше." : `Оплата подтверждена, файлы открыты.${mail(d)}`)
+              (d) => (d.idempotent ? "Оплата уже была подтверждена раньше." : "Оплата подтверждена, файлы открыты в личном кабинете покупателя.")
             );
           }}
         >
@@ -322,8 +305,8 @@ export function AdminOrderActions({ order, onChanged }: { order: any; onChanged:
             «Чек и реквизиты перевода».
           </p>
           <p className="text-sm text-brand-taupe">
-            После подтверждения PDF сразу уйдёт покупателю на email вложением. Для WhatsApp/Telegram — отдельные кнопки ниже (файл скачается
-            автоматически, останется перетащить его в чат).
+            После подтверждения файл сразу станет доступен покупателю в личном кабинете. Для WhatsApp/Telegram — отдельные кнопки ниже (файл
+            скачается автоматически, останется перетащить его в чат).
           </p>
           <div>
             <label htmlFor="bank-ref" className="text-sm font-semibold">
@@ -382,7 +365,7 @@ export function AdminOrderActions({ order, onChanged }: { order: any; onChanged:
         <div className="mt-6 rounded-lg bg-brand-ivory p-5 space-y-4">
           <h3>Отправить PDF покупателю</h3>
           <p className="text-sm text-brand-taupe">
-            На email файл уже ушёл вложением при подтверждении оплаты. Для WhatsApp/Telegram открыть чат с файлом напрямую технически
+            Файл уже доступен покупателю в личном кабинете. Для WhatsApp/Telegram открыть чат с файлом напрямую технически
             нельзя — но по кнопке ниже файл сразу скачается и откроется чат, останется перетащить его в сообщение.
           </p>
 
@@ -431,8 +414,17 @@ export function AdminOrderActions({ order, onChanged }: { order: any; onChanged:
                   Скачать и открыть Telegram
                 </Button>
               </>
+            ) : order.user?.telegramUsername ? (
+              <a
+                href={`https://t.me/${order.user.telegramUsername}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm underline"
+              >
+                Открыть чат @{order.user.telegramUsername}
+              </a>
             ) : (
-              <p className="text-sm text-red-900">Телефон покупателя не указан — свяжитесь через email {order.customerEmail}.</p>
+              <p className="text-sm text-red-900">Нет ни телефона, ни Telegram покупателя — выдайте файл через «Скачать PDF» выше.</p>
             )}
           </div>
         </div>
@@ -444,7 +436,7 @@ export function AdminOrderActions({ order, onChanged }: { order: any; onChanged:
           <li key={event.id} className="border-l-4 border-brand-beige pl-4">
             <p className="font-semibold">{EVENT[event.details?.event] || event.details?.event || "Изменение"}</p>
             <p className="text-brand-taupe">
-              {stamp(event.at)}, {event.actorEmail || "система"}
+              {stamp(event.at)}, {event.actorTelegram ? `@${event.actorTelegram}` : "система"}
             </p>
             {event.details?.event === "METHOD_SELECTED" && <p>{GATEWAY_LABEL[event.details.gateway]}</p>}
             {event.details?.reason && <p>Причина: {event.details.reason}</p>}

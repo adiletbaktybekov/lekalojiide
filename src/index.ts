@@ -47,7 +47,6 @@ export {
 // Экспорт модулей аутентификации, сессий и конфигурации
 export * from "./modules/auth/auth.dto";
 export * from "./modules/auth/auth.service";
-export * from "./modules/auth/auth.controller";
 export * from "./modules/auth/auth-http.controller";
 export * from "./modules/auth/auth.module";
 export * from "./common/filters/app-exception.filter";

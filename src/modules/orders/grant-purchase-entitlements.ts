@@ -10,7 +10,7 @@ export async function grantPurchaseEntitlements(
   tx: EntitlementTx,
   order: {
     userId: string | null;
-    customerEmail: string;
+    customerEmail: string | null;
     items: Array<{
       id: string;
       isFullBundle?: boolean | null;

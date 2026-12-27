@@ -113,7 +113,9 @@ export default function AdminLayout({
             <div className="flex items-center space-x-4 text-xs">
               <span className="hidden sm:inline-block text-brand-300">
                 Администратор:{" "}
-                <span className="text-white font-medium">{user.email}</span>
+                <span className="text-white font-medium">
+                  {user.telegramUsername ? `@${user.telegramUsername}` : [user.firstName, user.lastName].filter(Boolean).join(" ") || "—"}
+                </span>
               </span>
               <Link
                 href="/"

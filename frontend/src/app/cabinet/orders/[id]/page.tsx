@@ -183,9 +183,9 @@ export default function CustomerOrderPage() {
               <>
                 <h2 className="text-2xl">Заказ закрыт</h2>
                 <p className="mt-3 text-brand-500">
-                  Не переводите деньги по этому заказу. Если вы уже сделали перевод, напишите нам на{" "}
-                  <a className="underline" href={`mailto:${LEGAL_CONFIG.support.email}`}>
-                    {LEGAL_CONFIG.support.email}
+                  Не переводите деньги по этому заказу. Если вы уже сделали перевод, напишите нам{" "}
+                  <a className="underline" href={LEGAL_CONFIG.social.telegram} target="_blank" rel="noopener noreferrer">
+                    в Telegram
                   </a>
                   .
                 </p>
@@ -377,11 +377,11 @@ export default function CustomerOrderPage() {
               <span className="text-2xl font-bold">{money(state.totalAmount, state.currency)}</span>
             </div>
             <p className="mt-6 text-sm text-brand-taupe">
-              Вопрос по оплате? Напишите на{" "}
-              <a className="underline" href={`mailto:${LEGAL_CONFIG.support.email}?subject=${encodeURIComponent(`Заказ ${state.orderNumber}`)}`}>
-                {LEGAL_CONFIG.support.email}
-              </a>
-              . Мы никогда не просим CVV, PIN и коды из SMS.
+              Вопрос по оплате? Напишите нам{" "}
+              <a className="underline" href={LEGAL_CONFIG.social.telegram} target="_blank" rel="noopener noreferrer">
+                в Telegram
+              </a>{" "}
+              и укажите номер заказа {state.orderNumber}. Мы никогда не просим CVV, PIN и коды из SMS.
             </p>
           </aside>
         </div>

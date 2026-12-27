@@ -19,7 +19,7 @@ const TOPIC_OPTIONS: Array<{ value: ContactTopic; label: string }> = [
 
 export function ContactForm() {
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [contact, setContact] = useState("");
   const [topic, setTopic] = useState<ContactTopic>("pattern");
   const [orderNumber, setOrderNumber] = useState("");
   const [message, setMessage] = useState("");
@@ -42,8 +42,8 @@ export function ContactForm() {
       setError("Укажите ваше имя (минимум 2 символа).");
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError("Укажите корректный email для ответа.");
+    if (contact.trim().length < 5) {
+      setError("Укажите телефон или Telegram для ответа.");
       return;
     }
     if (message.trim().length < 10) {
@@ -62,7 +62,7 @@ export function ContactForm() {
         data: { referenceId: string; receivedAt: string; message: string };
       }>("/api/v1/contact", {
         name: name.trim(),
-        email: email.trim(),
+        contact: contact.trim(),
         topic,
         orderNumber: orderNumber.trim() || undefined,
         message: message.trim(),
@@ -74,10 +74,10 @@ export function ContactForm() {
         referenceId: res.data?.referenceId || "LZ-OK",
         message:
           res.data?.message ||
-          "Ваше обращение принято. Служба поддержки ответит на указанный email.",
+          "Ваше обращение принято. Служба поддержки свяжется с вами по указанному контакту.",
       });
       setName("");
-      setEmail("");
+      setContact("");
       setOrderNumber("");
       setMessage("");
       setAcceptedPrivacy(false);
@@ -169,19 +169,19 @@ export function ContactForm() {
 
         <div>
           <label
-            htmlFor="contact-email"
+            htmlFor="contact-method"
             className="block text-xs font-medium text-brand-chocolate mb-1.5"
           >
-            Email для ответа *
+            Телефон или Telegram для ответа *
           </label>
           <input
-            id="contact-email"
-            name="email"
-            type="email"
+            id="contact-method"
+            name="contact"
+            type="text"
             required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@example.com"
+            value={contact}
+            onChange={(e) => setContact(e.target.value)}
+            placeholder="+996 700 123 456 или @username"
             className="w-full px-3.5 py-2.5 text-sm border border-brand-300 rounded-lg text-brand-chocolate placeholder-brand-taupe focus:outline-none focus:border-brand-chocolate focus:ring-2 focus:ring-brand-chocolate/10 transition-all"
           />
         </div>

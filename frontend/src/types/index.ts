@@ -5,13 +5,16 @@ export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "EXPIRED" | "CANCELL
 
 export interface User {
   id: string;
-  email: string;
+  telegramUsername?: string | null;
+  telegramFirstName?: string | null;
+  telegramLastName?: string | null;
+  telegramPhotoUrl?: string | null;
   role: "CUSTOMER" | "CONTENT_MANAGER" | "ADMIN" | "DESIGNER";
   firstName?: string | null;
   lastName?: string | null;
   phone?: string | null;
-  isEmailVerified?: boolean;
   isActive?: boolean;
+  isPending?: boolean;
   createdAt?: string;
   updatedAt?: string;
   _count?: {
@@ -270,6 +273,7 @@ export interface Order {
   contactPhone?: string | null;
   customerName?: string | null;
   customerNote?: string | null;
+  user?: { id: string; telegramUsername?: string | null; firstName?: string | null; lastName?: string | null; phone?: string | null } | null;
   createdAt: string;
   paidAt?: string | null;
   items: OrderItem[];
@@ -373,7 +377,7 @@ export interface DashboardStats {
   recentOrders: Array<{
     id: string;
     orderNumber: string;
-    customerEmail: string;
+    customerEmail: string | null;
     totalAmount: number;
     currency: string;
     status: OrderStatus;
@@ -382,7 +386,7 @@ export interface DashboardStats {
   }>;
   recentUsers: Array<{
     id: string;
-    email: string;
+    telegramUsername: string | null;
     role: string;
     firstName?: string | null;
     lastName?: string | null;
