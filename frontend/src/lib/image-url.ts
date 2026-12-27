@@ -9,11 +9,15 @@ const FORBIDDEN_HOSTS = new Set([
 
 const DEPRECATED_LEGACY_IMAGE_HOSTS = new Set([
   "susoqzykfmwivajdkvtb.storage.supabase.co",
+  // Случайный сторонний плейсхолдер (picsum.photos/seed/...): показывает чужую,
+  // не относящуюся к товару фотографию — хуже, чем фирменная заглушка ниже.
+  "picsum.photos",
 ]);
 
 /**
- * Определяет устаревшие недоступные URL из старого Supabase Storage (HTTP 540 / ERR_BLOCKED_BY_ORB),
- * чтобы витрина не генерировала сетевые ошибки и корректно показывала фирменную заглушку.
+ * Определяет устаревшие/недопустимые URL (старый Supabase Storage — HTTP 540 /
+ * ERR_BLOCKED_BY_ORB, либо сторонний случайный плейсхолдер вроде picsum.photos),
+ * чтобы витрина не показывала чужое фото и корректно переключалась на фирменную заглушку.
  */
 export function isDeprecatedStorageUrl(rawUrl?: string | null): boolean {
   if (!rawUrl || typeof rawUrl !== "string") return false;
@@ -99,6 +103,13 @@ export function validateClientImageUrl(rawUrl: string): {
     return {
       valid: false,
       reason: "Локальные, приватные и mock-storage адреса для фотографий запрещены",
+    };
+  }
+
+  if (host === "picsum.photos") {
+    return {
+      valid: false,
+      reason: "picsum.photos — случайный сторонний плейсхолдер, а не фото товара. Загрузите реальное фото в Cloudflare R2.",
     };
   }
 
